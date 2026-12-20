@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Farben für Kategorien und Graph. Die drei Kategorienfarben sind auf
+ * Farbsehschwäche geprüft (jeweils alle Paare gegeneinander, hell auf #ffffff,
+ * dunkel auf #1c1917). Mehr als drei Farben würden im Graphen nicht mehr sicher
+ * unterscheidbar sein, deshalb sind weitere Kategorien neutral.
+ */
+:root {
+  color-scheme: light dark;
+
+  --cat-1: light-dark(#257de0, #338ced);
+  --cat-2: light-dark(#f47230, #e76624);
+  --cat-3: light-dark(#00b894, #00a888);
+  --cat-neutral: light-dark(#a8a29e, #78716c);
+
+  --graph-surface: light-dark(#ffffff, #1c1917);
+  --graph-node-bg: light-dark(#ffffff, #292524);
+  --graph-node-border: light-dark(#d6d3d1, #44403c);
+  --graph-text: light-dark(#1c1917, #f5f5f4);
+  --graph-text-muted: light-dark(#57534e, #a8a29e);
+  --graph-edge: light-dark(#78716c, #a8a29e);
+}
+
+/* ---------- Graph ---------- */
+
+.family-graph .react-flow {
+  --xy-background-color: var(--graph-surface);
+}
+
+.graph-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.person-node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 156px;
+  height: 64px;
+  padding: 6px 10px 6px 16px;
+  overflow: hidden;
+  border: 1px solid var(--graph-node-border);
+  border-radius: 8px;
+  background: var(--graph-node-bg);
+  box-shadow: inset 5px 0 0 var(--accent);
+  color: var(--graph-text);
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.person-node:hover {
+  border-color: var(--graph-text-muted);
+}
+
+.person-node:focus-visible {
+  outline: 2px solid var(--cat-1);
+  outline-offset: 2px;
+}
+
+.person-node--mortal {
+  border-style: dashed;
+  border-color: var(--graph-text-muted);
+}
+
+.person-node--focus {
+  border: 2px solid var(--graph-text);
+}
+
+.person-node__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.person-node__greek,
+.person-node__category {
+  font-size: 11.5px;
+  color: var(--graph-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.union-node {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--graph-edge);
+}
+
+.union-node--single {
+  border: 2px solid var(--graph-edge);
+  background: var(--graph-surface);
+}
+
+.union-node--legend {
+  flex: none;
+  margin-inline: 4px;
+}
+
+.graph-edge {
+  stroke: var(--graph-edge) !important;
+  stroke-width: 1.5;
+}
+
+.graph-edge--contested {
+  stroke-dasharray: 5 4;
+}
+
+.graph-edge-arrow {
+  fill: var(--graph-edge);
+}
+
+.graph-edge-label {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 4px;
+  background: var(--graph-surface);
+  color: var(--graph-text-muted);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.graph-panel {
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--graph-node-border);
+  border-radius: 8px;
+  background: var(--graph-node-bg);
+  color: var(--graph-text);
+  font-size: 13px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.graph-select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--graph-node-border);
+  border-radius: 6px;
+  background: var(--graph-surface);
+  color: var(--graph-text);
+}
+
+.graph-select:disabled {
+  opacity: 0.5;
+}
+
+.legend-swatch {
+  flex: none;
+  width: 20px;
+  height: 14px;
+  border: 1px solid var(--graph-node-border);
+  border-radius: 3px;
+  background: var(--graph-node-bg);
+  box-shadow: inset 5px 0 0 var(--accent);
+}
+
+.legend-swatch--mortal {
+  border-style: dashed;
+  border-color: var(--graph-text-muted);
+}
+
+.legend-line {
+  flex: none;
+  width: 20px;
+  border-top: 1.5px solid var(--graph-edge);
+}
+
+.legend-line--contested {
+  border-top-style: dashed;
+}

@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadFamily } from '../lib/data';
+import { CATEGORIES, categoryColor, type CategoryKey } from '../lib/categories';
+import { figureUrl, graphUrl, withBase } from '../lib/url';
+
+const family = await loadFamily();
+const groups = (Object.keys(CATEGORIES) as CategoryKey[])
+  .map((key) => ({ key, persons: family.persons.filter((p) => p.category === key) }))
+  .filter((g) => g.persons.length > 0);
+---
+
+<BaseLayout>
+  <section class="mx-auto max-w-6xl px-4 pt-16 pb-12">
+    <h1 class="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
+      Götter &amp; Gestalten der griechischen Mythologie
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-stone-600 dark:text-stone-300">
+      Wer stammt von wem ab? Die antiken Dichter waren sich da oft nicht einig. Der interaktive Stammbaum zeigt die
+      Verwandtschaften der Götter, Titanen und Sterblichen – mit Belegstellen und abweichenden Überlieferungen.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={graphUrl()}
+        class="rounded-md bg-stone-900 px-4 py-2 font-medium text-stone-50 hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+      >
+        Stammbaum erkunden
+      </a>
+      <a
+        href={withBase('figuren/')}
+        class="rounded-md border border-stone-300 px-4 py-2 font-medium hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-900"
+      >
+        Alle {family.persons.length} Figuren
+      </a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-12">
+    <h2 class="font-serif text-2xl font-semibold">Kein Baum, sondern ein Netz</h2>
+    <p class="mt-3 max-w-3xl text-stone-600 dark:text-stone-300">
+      Bei Hesiod entsteigt <a class="underline" href={figureUrl('aphrodite')}>Aphrodite</a> dem Meeresschaum um das
+      Glied des Uranos – bei Homer ist sie die Tochter von Zeus und Dione. Hera bringt Hephaistos bei Hesiod ganz allein
+      zur Welt, und über Harmonia ist Zeus zugleich Vater und Ururgroßvater des Dionysos. Solche Beziehungen passen in
+      keinen klassischen Stammbaum. Hier werden sie als Graph dargestellt, und jede Quelle lässt sich einzeln ein- und
+      ausblenden.
+    </p>
+    <a href={graphUrl('aphrodite')} class="mt-4 inline-block font-medium underline">
+      Aphrodites Abstammung im Stammbaum ansehen →
+    </a>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-16">
+    <h2 class="font-serif text-2xl font-semibold">Nach Gruppen</h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        groups.map((g) => (
+          <li class="rounded-lg border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+            <a href={withBase(`figuren/#${g.key}`)} class="flex items-center gap-2 font-semibold hover:underline">
+              <span class="legend-swatch" style={`--accent: ${categoryColor(g.key)}`} />
+              {CATEGORIES[g.key].label}
+              <span class="font-normal text-stone-500 dark:text-stone-400">({g.persons.length})</span>
+            </a>
+            <p class="mt-2 text-sm text-stone-600 dark:text-stone-300">
+              {g.persons
+                .slice(0, 6)
+                .map((p) => p.name)
+                .join(', ')}
+              {g.persons.length > 6 && ' …'}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

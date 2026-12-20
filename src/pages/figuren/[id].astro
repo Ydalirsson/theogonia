@@ -1,0 +1,170 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FamilyGraph from '../../components/graph/FamilyGraph';
+import { loadFamily } from '../../lib/data';
+import { relationsOf } from '../../lib/family';
+import { CATEGORIES, categoryColor } from '../../lib/categories';
+import { figureUrl, graphUrl, withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const figures = await getCollection('figures');
+  return figures.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'figures'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const family = await loadFamily();
+const relations = relationsOf(family, entry.id);
+const figure = entry.data;
+
+const persons = new Map(family.persons.map((p) => [p.id, p]));
+const sources = new Map(family.sources.map((s) => [s.id, s]));
+const nameOf = (id: string) => persons.get(id)?.name ?? id;
+const cite = (sourceId: string, ref?: string) => {
+  const s = sources.get(sourceId);
+  return s ? `${s.author}, ${s.title}${ref ? ` ${ref}` : ''}` : sourceId;
+};
+const authors = (ids: string[]) => [...new Set(ids.map((id) => sources.get(id)?.author ?? id))].join(', ');
+
+const facts = [
+  { label: 'Römisch', value: figure.roman },
+  { label: 'Beinamen', value: figure.aliases.join(', ') },
+  { label: 'Zuständig für', value: figure.domains.join(', ') },
+  { label: 'Symbole', value: figure.symbols.join(', ') },
+].filter((f) => f.value);
+---
+
+<BaseLayout title={figure.name} description={`${figure.name} in der griechischen Mythologie: Abstammung, Familie und Mythen.`}>
+  <div class="mx-auto max-w-6xl px-4 py-10">
+    <nav aria-label="Brotkrumen" class="text-sm text-stone-500 dark:text-stone-400">
+      <a href={withBase('figuren/')} class="hover:underline">Figuren</a> › {figure.name}
+    </nav>
+
+    <header class="mt-3">
+      <h1 class="font-serif text-4xl font-semibold tracking-tight">
+        {figure.name}
+        {figure.greek && <span class="ml-2 text-2xl font-normal text-stone-500 dark:text-stone-400" lang="grc">{figure.greek}</span>}
+      </h1>
+      <p class="mt-2 flex items-center gap-2 text-stone-600 dark:text-stone-300">
+        <span class="legend-swatch" style={`--accent: ${categoryColor(figure.category)}`} />
+        {CATEGORIES[figure.category].label}
+      </p>
+    </header>
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <article class="prose prose-stone max-w-none dark:prose-invert">
+        <Content />
+      </article>
+
+      <aside class="space-y-6 text-sm">
+        {
+          facts.length > 0 && (
+            <dl class="space-y-2">
+              {facts.map((f) => (
+                <div>
+                  <dt class="font-semibold">{f.label}</dt>
+                  <dd class="text-stone-600 dark:text-stone-300">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+
+        <section>
+          <h2 class="font-semibold">Abstammung</h2>
+          {
+            relations.parents.length === 0 ? (
+              <p class="mt-1 text-stone-600 dark:text-stone-300">Keine Eltern überliefert bzw. erfasst.</p>
+            ) : (
+              <ul class="mt-1 space-y-2">
+                {relations.parents.map((p) => (
+                  <li>
+                    {p.parents.map((id, i) => (
+                      <>
+                        {i > 0 && ' & '}
+                        <a class="underline" href={figureUrl(id)}>{nameOf(id)}</a>
+                      </>
+                    ))}
+                    {p.parents.length === 1 && ' (allein)'}
+                    <span class="block text-stone-500 dark:text-stone-400">
+                      {cite(p.source, p.ref)}
+                      {p.note && ` – ${p.note}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </section>
+
+        {
+          relations.partners.length > 0 && (
+            <section>
+              <h2 class="font-semibold">Partner</h2>
+              <ul class="mt-1 space-y-1">
+                {relations.partners.map((p) => (
+                  <li>
+                    <a class="underline" href={figureUrl(p.id)}>{nameOf(p.id)}</a>
+                    <span class="text-stone-500 dark:text-stone-400"> ({authors(p.sources)})</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          relations.children.length > 0 && (
+            <section>
+              <h2 class="font-semibold">Kinder</h2>
+              <ul class="mt-1 space-y-1">
+                {relations.children.map((c) => (
+                  <li>
+                    <a class="underline" href={figureUrl(c.id)}>{nameOf(c.id)}</a>
+                    {c.otherParent ? ` mit ${nameOf(c.otherParent)}` : ' (allein)'}
+                    <span class="text-stone-500 dark:text-stone-400"> ({cite(c.source, c.ref)})</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          relations.siblings.length > 0 && (
+            <section>
+              <h2 class="font-semibold">Geschwister</h2>
+              <p class="mt-1">
+                {relations.siblings.map((id, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <a class="underline" href={figureUrl(id)}>{nameOf(id)}</a>
+                  </>
+                ))}
+              </p>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+
+    <section class="mt-12">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="font-serif text-2xl font-semibold">Familie im Stammbaum</h2>
+        <a href={graphUrl(entry.id)} class="text-sm font-medium underline">Im großen Stammbaum öffnen →</a>
+      </div>
+      <div class="mt-4 h-[32rem] overflow-hidden rounded-lg border border-stone-200 dark:border-stone-800">
+        <FamilyGraph client:only="react" focus={entry.id} depth={1} legendOpen={false}>
+          <div slot="fallback" class="flex h-full items-center justify-center text-sm text-stone-500">
+            Stammbaum wird geladen …
+          </div>
+        </FamilyGraph>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,22 @@
+# Antike Quellen. Der Schlüssel ist die ID, auf die Figuren mit `source:` verweisen.
+# `year` ist nur ein Näherungswert für die chronologische Sortierung (negativ = v. Chr.).
+homer-ilias:
+  author: Homer
+  title: Ilias
+  date: 8./7. Jh. v. Chr.
+  year: -730
+homer-odyssee:
+  author: Homer
+  title: Odyssee
+  date: 8./7. Jh. v. Chr.
+  year: -720
+hesiod-theogonie:
+  author: Hesiod
+  title: Theogonie
+  date: um 700 v. Chr.
+  year: -700
+apollodor-bibliotheke:
+  author: Pseudo-Apollodor
+  title: Bibliotheke
+  date: 1./2. Jh. n. Chr.
+  year: 100

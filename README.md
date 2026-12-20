@@ -1,0 +1,126 @@
+# Götterstammbaum
+
+Eine Info-Website über die Götter, Titanen und Gestalten der griechischen Mythologie. Herzstück ist ein
+interaktiver Stammbaum, der Verwandtschaften als **Graph** darstellt – inklusive widersprüchlicher Überlieferungen
+mit Belegstellen aus den antiken Quellen.
+
+## Tech-Stack
+
+| Bereich         | Technologie                                                                          |
+| --------------- | ------------------------------------------------------------------------------------ |
+| Framework       | [Astro](https://astro.build) (statische Seiten, interaktive Teile als React-Islands) |
+| Inhalte         | Astro Content Collections – eine Markdown-Datei pro Figur, Schema mit Zod            |
+| Graph-Ansicht   | [React Flow](https://reactflow.dev) (`@xyflow/react`)                                |
+| Graph-Layout    | [ELK](https://eclipse.dev/elk/) (`elkjs`, Algorithmus „layered“)                     |
+| Styling         | Tailwind CSS 4 + Typography-Plugin                                                   |
+| Hosting         | GitHub Pages über GitHub Actions                                                     |
+
+## Schnellstart
+
+Voraussetzung: Node.js 22 (siehe `.nvmrc`).
+
+```bash
+npm install
+npm run dev       # Entwicklungsserver auf http://localhost:4321
+npm run check     # Typprüfung
+npm run build     # statische Seite nach dist/
+npm run preview   # gebaute Seite lokal ansehen
+```
+
+## Projektstruktur
+
+```
+├── .github/workflows/deploy.yml   Build, Typprüfung und Deployment auf GitHub Pages
+├── public/                        statische Dateien (Favicon, später Bilder)
+└── src/
+    ├── content.config.ts          Schema der Content Collections
+    ├── content/
+    │   ├── figures/*.md           eine Datei pro Figur (Dateiname = ID)
+    │   └── sources.yaml           antike Quellen (Hesiod, Homer, …)
+    ├── lib/
+    │   ├── family.ts              Graph-Modell: Aufbau, Prüfung, Filter, Fokus-Ausschnitt
+    │   ├── data.ts                lädt die Collections und baut das Graph-Modell
+    │   ├── categories.ts          Kategorien (Titanen, Olympier, …) und ihre Farben
+    │   ├── site.ts                Titel und Beschreibung der Seite
+    │   └── url.ts                 Links unter Berücksichtigung des Basis-Pfads
+    ├── components/graph/
+    │   ├── FamilyGraph.tsx        interaktiver Stammbaum (React-Island)
+    │   ├── elements.tsx           Knoten- und Kantentypen
+    │   └── layout.ts              automatisches Layout mit ELK
+    ├── layouts/BaseLayout.astro
+    ├── pages/
+    │   ├── index.astro            Startseite
+    │   ├── stammbaum.astro        Vollbild-Stammbaum (?fokus=zeus&tiefe=2)
+    │   ├── figuren/index.astro    Übersicht aller Figuren
+    │   ├── figuren/[id].astro     Detailseite je Figur
+    │   └── data/family.json.ts    Graph-Daten als statisches JSON für den Browser
+    └── styles/global.css
+```
+
+## Eine Figur hinzufügen
+
+Neue Datei `src/content/figures/<id>.md` anlegen. Die ID ist der Dateiname und wird für Verweise genutzt
+(nur Kleinbuchstaben, Ziffern, Bindestriche).
+
+```markdown
+---
+name: Aphrodite
+greek: Ἀφροδίτη
+roman: Venus
+aliases: [Kypris, Kythereia]
+category: olympian # primordial | titan | olympian | deity | nymph | mortal
+domains: [Liebe, Schönheit]
+symbols: [Taube, Myrte]
+parentage: # mehrere Einträge = abweichende Überlieferungen
+  - parents: [uranos] # ein Elternteil ist erlaubt
+    source: hesiod-theogonie # ID aus sources.yaml
+    ref: "188–200" # Belegstelle (optional)
+    note: aus dem Meeresschaum geboren # optional
+  - parents: [dione, zeus]
+    source: homer-ilias
+    ref: "5.370–371"
+partners: # nur für Paare ohne gemeinsame Kinder
+  - id: hephaistos
+    source: homer-odyssee
+---
+
+Fließtext über die Figur (Markdown).
+```
+
+Paare mit Kindern ergeben sich automatisch aus `parentage` und müssen nicht unter `partners` stehen.
+Verweist eine Angabe auf eine unbekannte Figur oder Quelle, **bricht der Build mit einer Fehlermeldung ab**.
+
+## Datenmodell des Graphen
+
+Eltern werden nicht direkt mit ihren Kindern verbunden. Jede Verbindung (ein oder zwei Elternteile) ist ein eigener
+kleiner Knoten:
+
+```
+Zeus ──┐
+       ├──(●)──┬──> Ares
+Hera ──┘       └──> Hephaistos   (laut Homer)
+
+Hera ────(○)─────> Hephaistos    (laut Hesiod, ohne Vater)
+```
+
+Damit lassen sich Geburten mit nur einem Elternteil, viele Partner und widersprüchliche Quellen einheitlich
+abbilden. Hat ein Kind mehrere Abstammungen, zeigt der Graph die Kanten gestrichelt und mit dem Namen der Quelle an.
+Jede Quelle lässt sich in der Legende ein- und ausblenden.
+
+## Deployment auf GitHub Pages
+
+1. Repository auf GitHub anlegen und pushen.
+2. In den Repository-Einstellungen unter **Settings → Pages → Build and deployment** als Quelle
+   **GitHub Actions** wählen.
+3. Jeder Push auf `main` baut und veröffentlicht die Seite. Pull Requests werden nur gebaut und geprüft.
+
+URL und Unterpfad (`/<repo-name>/`) ermittelt der Workflow automatisch; lokal läuft die Seite unter `/`.
+
+## Mögliche nächste Schritte
+
+- Weitere Figuren und Quellen ergänzen (z. B. Atlas, Prometheus, Herakles, Ovid, Hyginus).
+- Grunddaten aus [Wikidata](https://www.wikidata.org) importieren (Eigenschaften P22 Vater, P25 Mutter,
+  P26 Ehepartner, P40 Kind; Lizenz CC0) und anschließend redaktionell prüfen.
+- Volltextsuche mit [Pagefind](https://pagefind.app) (statisch, ohne Server).
+- Bilder von [Wikimedia Commons](https://commons.wikimedia.org) (Vasenmalerei, Statuen – Lizenz pro Bild prüfen).
+- Suche nach Verwandtschaftspfaden („Wie sind Herakles und Achilleus verwandt?“), z. B. mit `graphology`.

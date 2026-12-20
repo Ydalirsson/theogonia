@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { SITE } from '../lib/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Ohne Fußzeile, z. B. für die Vollbild-Ansicht des Stammbaums. */
+  bare?: boolean;
+}
+
+const { title, description = SITE.description, bare = false } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+
+const nav = [
+  { href: withBase('figuren/'), label: 'Figuren' },
+  { href: withBase('stammbaum/'), label: 'Stammbaum' },
+];
+const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+  </head>
+  <body class="flex min-h-dvh flex-col bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+    <header class="border-b border-stone-200 dark:border-stone-800">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+        <a href={withBase()} class="font-serif text-lg font-semibold tracking-tight">{SITE.title}</a>
+        <nav aria-label="Hauptnavigation">
+          <ul class="flex gap-5 text-sm">
+            {
+              nav.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                    class="hover:underline aria-[current=page]:font-semibold"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    {
+      !bare && (
+        <footer class="border-t border-stone-200 py-6 text-sm text-stone-500 dark:border-stone-800 dark:text-stone-400">
+          <div class="mx-auto max-w-6xl px-4">
+            Angaben zur Abstammung mit Belegstellen aus antiken Quellen – Abweichungen zwischen den Autoren sind
+            gewollt und werden im Stammbaum sichtbar gemacht.
+          </div>
+        </footer>
+      )
+    }
+  </body>
+</html>
