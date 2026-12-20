@@ -32,6 +32,7 @@ const cite = (sourceId: string, ref?: string) => {
 const authors = (ids: string[]) => [...new Set(ids.map((id) => sources.get(id)?.author ?? id))].join(', ');
 
 const facts = [
+  { label: 'Einzeln', value: figure.members.join(', ') },
   { label: 'Römisch', value: figure.roman },
   { label: 'Beinamen', value: figure.aliases.join(', ') },
   { label: 'Zuständig für', value: figure.domains.join(', ') },

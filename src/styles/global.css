@@ -96,6 +96,18 @@
   background: var(--graph-surface);
 }
 
+.union-node__label {
+  position: absolute;
+  border-radius: 4px;
+  text-align: center;
+  background: var(--graph-surface);
+  color: var(--graph-text-muted);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .union-node--legend {
   flex: none;
   margin-inline: 4px;

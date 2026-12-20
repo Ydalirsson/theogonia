@@ -19,8 +19,8 @@ import { figureUrl } from '../../lib/url';
 import type { EdgeLabel } from './layout';
 
 export type PersonNodeType = Node<{ person: Person; isFocus: boolean }, 'person'>;
-export type UnionNodeType = Node<{ title: string; single: boolean }, 'union'>;
-export type ElkEdgeType = Edge<{ points: ElkPoint[]; label?: EdgeLabel; arrow: boolean }, 'elk'>;
+export type UnionNodeType = Node<{ title: string; single: boolean; label?: EdgeLabel }, 'union'>;
+export type ElkEdgeType = Edge<{ points: ElkPoint[]; label?: EdgeLabel; arrow: boolean; contested: boolean }, 'elk'>;
 
 /** Handles braucht React Flow, um Kanten zuzuordnen; den Verlauf berechnet aber ELK. */
 function HiddenHandles() {
@@ -68,6 +68,14 @@ export function UnionNode({ data }: NodeProps<UnionNodeType>) {
     <>
       <HiddenHandles />
       <div className={`union-node${data.single ? ' union-node--single' : ''}`} title={data.title} />
+      {data.label && (
+        <span
+          className="union-node__label"
+          style={{ left: data.label.x, top: data.label.y, width: data.label.width, height: data.label.height }}
+        >
+          {data.label.text}
+        </span>
+      )}
     </>
   );
 }
@@ -109,14 +117,14 @@ function arrowHead(points: ElkPoint[], size = 7): string {
 
 export function ElkEdge({ id, data }: EdgeProps<ElkEdgeType>) {
   if (!data || data.points.length < 2) return null;
-  const { points, label, arrow } = data;
+  const { points, label, arrow, contested } = data;
 
   return (
     <>
       <BaseEdge
         id={id}
         path={roundedPath(points, 6)}
-        className={label ? 'graph-edge graph-edge--contested' : 'graph-edge'}
+        className={contested ? 'graph-edge graph-edge--contested' : 'graph-edge'}
       />
       {arrow && <polygon points={arrowHead(points)} className="graph-edge-arrow" />}
       {label && (

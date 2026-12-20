@@ -37,6 +37,8 @@ export interface LaidOutNode {
   kind: 'person' | 'union';
   x: number;
   y: number;
+  /** Quelle am Verbindungspunkt (siehe unten); Position relativ zum Knoten. */
+  label?: EdgeLabel;
 }
 
 export interface LaidOutEdge {
@@ -47,6 +49,8 @@ export interface LaidOutEdge {
   kind: 'parent' | 'child';
   points: ElkPoint[];
   label?: EdgeLabel;
+  /** Kind hat mehrere sichtbare Abstammungen → gestrichelt. */
+  contested: boolean;
 }
 
 const elk = new ELK();
@@ -60,6 +64,8 @@ export async function computeLayout(
 ): Promise<{ nodes: LaidOutNode[]; edges: LaidOutEdge[] }> {
   const nodeIds = new Set([...personIds, ...unions.map((u) => u.id)]);
   const kinds = new Map<string, LaidOutEdge['kind']>();
+  const contestedEdges = new Set<string>();
+  const unionLabels = new Map<string, string>();
 
   // Hat ein Kind mehrere sichtbare Abstammungen, beschriften wir die Kanten mit der Quelle.
   const parentUnionCount = new Map<string, number>();
@@ -70,10 +76,17 @@ export async function computeLayout(
   }
 
   const edges: ElkExtendedEdge[] = [];
-  const addEdge = (source: string, target: string, kind: LaidOutEdge['kind'], labelText?: string) => {
+  const addEdge = (
+    source: string,
+    target: string,
+    kind: LaidOutEdge['kind'],
+    contested = false,
+    labelText?: string,
+  ) => {
     if (!nodeIds.has(source) || !nodeIds.has(target)) return;
     const id = `${source}->${target}`;
     kinds.set(id, kind);
+    if (contested) contestedEdges.add(id);
     edges.push({
       id,
       sources: [source],
@@ -93,9 +106,16 @@ export async function computeLayout(
       set.add(sourceLabel(d.source));
       sourcesByChild.set(d.child, set);
     }
+    // Stammen alle Kinder dieser Verbindung aus derselben Quelle, steht die Quelle einmal
+    // am Verbindungspunkt statt an jeder einzelnen Kante (z. B. die vier Söhne des Iapetos).
+    const isContested = (child: string) => (parentUnionCount.get(child) ?? 0) > 1;
+    const unionSources = new Set(u.descents.map((d) => sourceLabel(d.source)));
+    const labelAtUnion = unionSources.size === 1 && [...sourcesByChild.keys()].some(isContested);
+    if (labelAtUnion) unionLabels.set(u.id, [...unionSources][0]);
+
     for (const [child, labels] of sourcesByChild) {
-      const contested = (parentUnionCount.get(child) ?? 0) > 1;
-      addEdge(u.id, child, 'child', contested ? [...labels].join(', ') : undefined);
+      const contested = isContested(child);
+      addEdge(u.id, child, 'child', contested, contested && !labelAtUnion ? [...labels].join(', ') : undefined);
     }
   }
 
@@ -104,7 +124,17 @@ export async function computeLayout(
     layoutOptions: LAYOUT_OPTIONS,
     children: [
       ...personIds.map((id) => ({ id, ...PERSON_SIZE })),
-      ...unions.map((u) => ({ id: u.id, ...UNION_SIZE })),
+      ...unions.map((u): ElkNode => {
+        const text = unionLabels.get(u.id);
+        if (!text) return { id: u.id, ...UNION_SIZE };
+        // Beschriftung außerhalb rechts neben dem Punkt; ELK hält dafür Abstand zu Nachbarn.
+        return {
+          id: u.id,
+          ...UNION_SIZE,
+          labels: [{ text, width: estimateLabelWidth(text), height: LABEL_HEIGHT }],
+          layoutOptions: { 'elk.nodeLabels.placement': 'OUTSIDE V_CENTER H_RIGHT' },
+        };
+      }),
     ],
     edges,
   };
@@ -118,6 +148,15 @@ export async function computeLayout(
       kind: unionIds.has(n.id) ? 'union' : 'person',
       x: n.x ?? 0,
       y: n.y ?? 0,
+      label: n.labels?.[0]?.text
+        ? {
+            text: n.labels[0].text,
+            x: n.labels[0].x ?? UNION_SIZE.width + 4,
+            y: n.labels[0].y ?? 0,
+            width: n.labels[0].width ?? 0,
+            height: n.labels[0].height ?? LABEL_HEIGHT,
+          }
+        : undefined,
     })),
     edges: (result.edges ?? []).map((e) => {
       const section = e.sections?.[0];
@@ -127,6 +166,7 @@ export async function computeLayout(
         source: e.sources[0],
         target: e.targets[0],
         kind: kinds.get(e.id) ?? 'child',
+        contested: contestedEdges.has(e.id),
         points: section ? [section.startPoint, ...(section.bendPoints ?? []), section.endPoint] : [],
         label: label?.text
           ? {

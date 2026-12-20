@@ -13,7 +13,7 @@ mit Belegstellen aus den antiken Quellen.
 | Graph-Ansicht   | [React Flow](https://reactflow.dev) (`@xyflow/react`)                                |
 | Graph-Layout    | [ELK](https://eclipse.dev/elk/) (`elkjs`, Algorithmus „layered“)                     |
 | Styling         | Tailwind CSS 4 + Typography-Plugin                                                   |
-| Hosting         | GitHub Pages über GitHub Actions                                                     |
+| CI              | GitHub Actions (Typprüfung + Build; Veröffentlichung auf GitHub Pages optional)      |
 
 ## Schnellstart
 
@@ -30,7 +30,7 @@ npm run preview   # gebaute Seite lokal ansehen
 ## Projektstruktur
 
 ```
-├── .github/workflows/deploy.yml   Build, Typprüfung und Deployment auf GitHub Pages
+├── .github/workflows/ci.yml       Typprüfung und Build (GitHub Pages optional)
 ├── public/                        statische Dateien (Favicon, später Bilder)
 └── src/
     ├── content.config.ts          Schema der Content Collections
@@ -82,6 +82,7 @@ parentage: # mehrere Einträge = abweichende Überlieferungen
 partners: # nur für Paare ohne gemeinsame Kinder
   - id: hephaistos
     source: homer-odyssee
+members: [] # nur für Gruppen wie die Musen: die einzelnen Namen
 ---
 
 Fließtext über die Figur (Markdown).
@@ -107,18 +108,28 @@ Damit lassen sich Geburten mit nur einem Elternteil, viele Partner und widerspr�
 abbilden. Hat ein Kind mehrere Abstammungen, zeigt der Graph die Kanten gestrichelt und mit dem Namen der Quelle an.
 Jede Quelle lässt sich in der Legende ein- und ausblenden.
 
-## Deployment auf GitHub Pages
+## Gruppen
 
-1. Repository auf GitHub anlegen und pushen.
-2. In den Repository-Einstellungen unter **Settings → Pages → Build and deployment** als Quelle
-   **GitHub Actions** wählen.
-3. Jeder Push auf `main` baut und veröffentlicht die Seite. Pull Requests werden nur gebaut und geprüft.
+Göttergruppen wie Musen, Horen, Moiren und Chariten sind jeweils **ein** Knoten (z. B. `musen.md`), die einzelnen
+Namen stehen in `members`. So bleibt der Stammbaum lesbar. Bei Bedarf lässt sich jede Gruppe später in einzelne
+Figuren aufteilen.
 
-URL und Unterpfad (`/<repo-name>/`) ermittelt der Workflow automatisch; lokal läuft die Seite unter `/`.
+## GitHub Actions und GitHub Pages (optional)
+
+Der Workflow `.github/workflows/ci.yml` prüft und baut die Seite bei jedem Push und Pull Request.
+Veröffentlicht wird nur, wenn du es ausdrücklich einschaltest:
+
+1. Unter **Settings → Secrets and variables → Actions → Variables** die Repository-Variable
+   `DEPLOY_PAGES` mit dem Wert `true` anlegen.
+2. Unter **Settings → Pages → Build and deployment** als Quelle **GitHub Actions** wählen.
+
+Danach veröffentlicht jeder Push auf `main` die Seite. URL und Unterpfad (`/<repo-name>/`) ermittelt der Workflow
+automatisch; lokal läuft die Seite unter `/`.
 
 ## Mögliche nächste Schritte
 
-- Weitere Figuren und Quellen ergänzen (z. B. Atlas, Prometheus, Herakles, Ovid, Hyginus).
+- Weitere Figuren und Quellen ergänzen (z. B. Hekate, Nereus und die Nereiden, Heroen wie Perseus und Theseus;
+  Quellen wie Aischylos, Ovid, Hyginus).
 - Grunddaten aus [Wikidata](https://www.wikidata.org) importieren (Eigenschaften P22 Vater, P25 Mutter,
   P26 Ehepartner, P40 Kind; Lizenz CC0) und anschließend redaktionell prüfen.
 - Volltextsuche mit [Pagefind](https://pagefind.app) (statisch, ohne Server).

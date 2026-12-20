@@ -29,6 +29,8 @@ const figures = defineCollection({
     category: z.enum(CATEGORY_KEYS),
     domains: z.array(z.string()).default([]),
     symbols: z.array(z.string()).default([]),
+    /** Für Gruppen wie die Musen: die einzelnen Mitglieder (werden nicht als eigene Knoten gezeigt). */
+    members: z.array(z.string()).default([]),
     /**
      * Abstammung. Mehrere Einträge = widersprüchliche Überlieferungen.
      * Ein Eintrag mit nur einem Elternteil ist erlaubt (z. B. Hephaistos bei Hesiod).

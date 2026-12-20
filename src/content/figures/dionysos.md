@@ -10,6 +10,10 @@ parentage:
   - parents: [semele, zeus]
     source: hesiod-theogonie
     ref: "940–942"
+partners:
+  - id: ariadne
+    source: hesiod-theogonie
+    ref: "947–949"
 ---
 
 Dionysos ist der Gott des Weins, des Rausches und des Theaters. Seine Mutter Semele ist eine Sterbliche: Von Hera angestiftet, bittet sie Zeus, sich ihr in seiner wahren Gestalt zu zeigen, und verbrennt im Glanz seiner Blitze. Zeus rettet das ungeborene Kind und trägt es in seinem Schenkel aus.

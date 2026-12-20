@@ -156,6 +156,7 @@ function Graph({
               data: {
                 title: parents.length === 1 ? `Nur ${name(parents[0])}` : parents.map(name).join(' & '),
                 single: parents.length === 1,
+                label: n.label,
               },
             };
           }),
@@ -167,7 +168,7 @@ function Graph({
               source: e.source,
               target: e.target,
               type: 'elk',
-              data: { points: e.points, label: e.label, arrow: e.kind === 'child' },
+              data: { points: e.points, label: e.label, arrow: e.kind === 'child', contested: e.contested },
             }),
           ),
         );
@@ -185,14 +186,35 @@ function Graph({
     };
   }, [data, subgraph, focus, personsById, authorBySource]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * Rand fürs Einpassen (in Pixeln – seit React Flow 13 sind Zahlen keine Anteile mehr).
+   * Die Fläche unter dem Panel oben links wird freigehalten: links daneben oder darunter,
+   * je nachdem, wobei weniger Platz verloren geht.
+   */
+  const fitPadding = () => {
+    const base = 32;
+    const panel = panelRef.current?.getBoundingClientRect();
+    const box = containerRef.current?.getBoundingClientRect();
+    if (!panel || !box || panel.width === 0) return base;
+    const left = panel.right - box.left + 16;
+    const top = panel.bottom - box.top + 16;
+    return left * box.height < top * box.width
+      ? { top: base, right: base, bottom: base, left }
+      : { top, right: base, bottom: base, left: base };
+  };
+
   // Nach jedem neuen Layout den Ausschnitt einpassen (sobald React Flow die Knoten gerendert hat).
   useEffect(() => {
     if (!needsFit.current) return;
     needsFit.current = false;
     const frame = requestAnimationFrame(() => {
-      // Seit React Flow 13 sind Zahlen Pixel, nicht Anteile.
-      // minZoom: lieber lesbar bleiben und schwenken als alles winzig zeigen (v. a. auf dem Handy).
-      void fitView({ padding: 32, duration: 250, minZoom: 0.45 });
+      // Auf schmalen Bildschirmen lieber lesbar bleiben und schwenken als alles winzig zeigen;
+      // auf dem Desktop darf die Gesamtansicht weiter herauszoomen, damit sie vollständig passt.
+      const narrow = (containerRef.current?.clientWidth ?? 0) < 768;
+      void fitView({ padding: fitPadding(), duration: 250, minZoom: narrow ? 0.45 : 0.2 });
     });
     return () => cancelAnimationFrame(frame);
   }, [nodes, fitView]);
@@ -207,7 +229,7 @@ function Graph({
   };
 
   return (
-    <div className="family-graph h-full w-full">
+    <div ref={containerRef} className="family-graph h-full w-full">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -222,9 +244,12 @@ function Graph({
         aria-label="Stammbaum der griechischen Götter"
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
-        <Controls showInteractive={false} />
+        <Controls
+          showInteractive={false}
+          onFitView={() => void fitView({ padding: fitPadding(), duration: 250 })}
+        />
 
-        <Panel position="top-left" className="flex flex-col items-start gap-2">
+        <Panel ref={panelRef} position="top-left" className="flex flex-col items-start gap-2">
           {showFocusControls && (
             <div className="graph-panel flex flex-wrap items-end gap-3">
               <label className="flex flex-col gap-1">

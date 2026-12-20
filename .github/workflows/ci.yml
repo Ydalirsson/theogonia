@@ -1,4 +1,8 @@
-name: Build & Deploy
+name: CI
+
+# Prüft und baut bei jedem Push und Pull Request.
+# Veröffentlichen auf GitHub Pages ist optional: dazu unter Settings → Secrets and variables → Actions
+# die Repository-Variable DEPLOY_PAGES=true anlegen und unter Settings → Pages "GitHub Actions" wählen.
 
 on:
   push:
@@ -29,7 +33,7 @@ jobs:
       # Ermittelt URL und Unterpfad der GitHub-Pages-Seite (z. B. /<repo-name>).
       - name: Configure Pages
         id: pages
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.DEPLOY_PAGES == 'true'
         uses: actions/configure-pages@v6
 
       - name: Typprüfung
@@ -42,12 +46,12 @@ jobs:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.DEPLOY_PAGES == 'true'
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_PAGES == 'true'
     needs: build
     runs-on: ubuntu-latest
     permissions:
