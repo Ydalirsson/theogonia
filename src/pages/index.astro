@@ -1,6 +1,61 @@
 ---
-/** Die Startseite „/“ zeigt die griechische Mythologie; zu den anderen führt die Auswahl im Seitenkopf. */
-import GreekHome from '../components/greek/Home.astro';
+/** Startseite: Auswahl der Mythologie. Jede Hälfte trägt schon das Aussehen ihres Bereichs. */
+import { EMBLEMS } from '../components/homes';
+import Document from '../layouts/Document.astro';
+import { loadEpochs, loadFamily } from '../lib/data';
+import { MYTHOLOGIES, MYTHOLOGY_KEYS } from '../lib/mythologies';
+import { SITE } from '../lib/site';
+import { urlsFor } from '../lib/url';
+
+const choices = await Promise.all(
+  MYTHOLOGY_KEYS.map(async (key) => ({
+    key,
+    ...MYTHOLOGIES[key],
+    Emblem: EMBLEMS[key],
+    href: urlsFor(key).sectionUrl(),
+    figures: (await loadFamily(key)).persons.length,
+    epochs: (await loadEpochs(key)).length,
+  })),
+);
+const list = new Intl.ListFormat('de').format(choices.map((c) => c.inflected));
 ---
 
-<GreekHome />
+<Document
+  description={`Interaktive Stammbäume der ${list} Mythologie, mit Figuren, Zeitstrahl und Quellenangaben.`}
+  themeColor="#ffffff"
+>
+  <header class="choice-header">
+    <p>{SITE.title}</p>
+    <h1>Welche Götter suchst du?</h1>
+  </header>
+  <main class="choices">
+    {
+      choices.map(({ key, label, motto, href, figures, epochs, Emblem }) => (
+        <section class="choice" data-mythology={key} aria-labelledby={`wahl-${key}`}>
+          <div class="choice__stage">
+            <div class="choice__emblem">
+              <Emblem />
+            </div>
+          </div>
+          <div class="ledge" />
+          <div class="choice__text">
+            <h2 id={`wahl-${key}`} class="font-display text-[1.75rem] leading-none sm:text-5xl">
+              {label}
+            </h2>
+            <p class="mt-3 text-balance sm:text-lg">{motto}.</p>
+            <p class="mt-1 text-sm text-brand-pale sm:text-base">
+              {figures} Figuren, {epochs} Epochen
+            </p>
+            <a
+              href={href}
+              aria-label={`${label}: ansehen`}
+              class="choice__link mt-5 inline-block bg-white px-5 py-2.5 font-bold text-brand hover:bg-stone-100 sm:px-6 sm:py-3 sm:text-lg"
+            >
+              Ansehen
+            </a>
+          </div>
+        </section>
+      ))
+    }
+  </main>
+</Document>

@@ -1,8 +1,8 @@
 ---
-import '../styles/global.css';
 import { SITE } from '../lib/site';
 import { MYTHOLOGIES, MYTHOLOGY_KEYS, type MythologyKey } from '../lib/mythologies';
 import { urlsFor, withBase } from '../lib/url';
+import Document from './Document.astro';
 
 interface Props {
   mythology: MythologyKey;
@@ -15,10 +15,6 @@ interface Props {
 const { mythology, title, description = MYTHOLOGIES[mythology].description, bare = false } = Astro.props;
 const { sectionUrl } = urlsFor(mythology);
 const { themeColor, backdrop, sourceEra } = MYTHOLOGIES[mythology];
-const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
-// Die Startseite „/“ zeigt dasselbe wie die der ersten Mythologie, für Suchmaschinen zählt deren Adresse.
-const path = Astro.url.pathname === withBase() ? sectionUrl() : Astro.url.pathname;
-const canonical = Astro.site ? new URL(path, Astro.site) : undefined;
 
 const nav = [
   { href: sectionUrl('figuren/'), label: 'Figuren' },
@@ -30,82 +26,74 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
 const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl().length) ?? '';
 ---
 
-<!doctype html>
-<html lang={SITE.lang} data-mythology={mythology}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content={themeColor} />
-    <title>{pageTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
-    {canonical && <link rel="canonical" href={canonical} />}
-  </head>
-  <body class="flex min-h-dvh flex-col text-stone-900">
-    <header class="relative overflow-hidden bg-brand text-white">
-      {
-        MYTHOLOGY_KEYS.length > 1 && (
-          <nav class="mythology-bar" aria-label="Mythologie">
-            <ul class="mx-auto flex h-full max-w-6xl items-center gap-5 px-4">
-              {MYTHOLOGY_KEYS.map((key) => (
-                <li>
-                  <a
-                    href={urlsFor(key).sectionUrl(rubric)}
-                    aria-current={key === mythology ? 'true' : undefined}
-                    class="underline-offset-4 hover:underline aria-[current]:font-bold"
-                  >
-                    {MYTHOLOGIES[key].label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )
-      }
-      <div class="site-bar relative mx-auto max-w-6xl px-4">
-        <a href={sectionUrl()} class="font-display text-2xl leading-none sm:text-3xl">{SITE.title}</a>
-        <nav aria-label="Hauptnavigation">
-          <ul class="flex gap-5 sm:gap-6">
-            {
-              nav.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    aria-current={isCurrent(item.href) ? 'page' : undefined}
-                    class="inline-block py-2 decoration-2 underline-offset-[0.4em] hover:underline aria-[current=page]:underline"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
+<Document mythology={mythology} title={title} description={description} themeColor={themeColor}>
+  <header class="relative overflow-hidden bg-brand text-white">
+    {
+      MYTHOLOGY_KEYS.length > 1 && (
+        <nav class="mythology-bar" aria-label="Mythologie">
+          <ul class="mx-auto flex h-full max-w-6xl items-center gap-5 px-4">
+            <li>
+              <a href={withBase()} class="underline-offset-4 hover:underline">
+                Übersicht
+              </a>
+            </li>
+            {MYTHOLOGY_KEYS.map((key) => (
+              <li>
+                <a
+                  href={urlsFor(key).sectionUrl(rubric)}
+                  aria-current={key === mythology ? 'true' : undefined}
+                  class="underline-offset-4 hover:underline aria-[current]:font-bold"
+                >
+                  {MYTHOLOGIES[key].label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
-      </div>
-      <slot name="band" />
-    </header>
-    <div class="ornament"></div>
-
-    <main class="flex-1">
-      <slot />
-    </main>
-
-    {
-      !bare && (
-        <>
-        <div class="ornament"></div>
-        <footer class="bg-brand py-10 text-white">
-          <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4">
-            <p class="max-w-xl text-sm leading-relaxed">
-              Angaben zur Abstammung mit Belegstellen aus {sourceEra} Quellen. Abweichungen zwischen den Autoren sind
-              gewollt und werden im Stammbaum sichtbar gemacht.
-            </p>
-            <span aria-hidden="true" lang={backdrop.lang} class="font-display text-4xl font-bold tracking-wider text-brand-pale">{backdrop.end}</span>
-          </div>
-        </footer>
-        </>
       )
     }
-  </body>
-</html>
+    <div class="site-bar relative mx-auto max-w-6xl px-4">
+      <a href={sectionUrl()} class="font-display text-2xl leading-none sm:text-3xl">{SITE.title}</a>
+      <nav aria-label="Hauptnavigation">
+        <ul class="flex gap-5 sm:gap-6">
+          {
+            nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  class="inline-block py-2 decoration-2 underline-offset-[0.4em] hover:underline aria-[current=page]:underline"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+    <slot name="band" />
+  </header>
+  <div class="ornament"></div>
+
+  <main class="flex-1">
+    <slot />
+  </main>
+
+  {
+    !bare && (
+      <>
+      <div class="ornament"></div>
+      <footer class="bg-brand py-10 text-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4">
+          <p class="max-w-xl text-sm leading-relaxed">
+            Angaben zur Abstammung mit Belegstellen aus {sourceEra} Quellen. Abweichungen zwischen den Autoren sind
+            gewollt und werden im Stammbaum sichtbar gemacht.
+          </p>
+          <span aria-hidden="true" lang={backdrop.lang} class="font-display text-4xl font-bold tracking-wider text-brand-pale">{backdrop.end}</span>
+        </div>
+      </footer>
+      </>
+    )
+  }
+</Document>

@@ -186,7 +186,7 @@
  * Nordisch: Falunrot auf Granit. Mit solchem Rot waren viele Runensteine ausgemalt. Auch diese drei Gruppenfarben sind
  * auf Farbsehschwäche geprüft.
  */
-:root[data-mythology='norse'] {
+[data-mythology='norse'] {
   --font-display: 'Skranji', 'Noto Sans Runic', fantasy;
   --font-script: 'Noto Sans Runic', sans-serif;
 
@@ -222,7 +222,7 @@
 }
 
 /* Die Runenschrift gibt es nur in einer Stärke, große Zierrunen brauchen mehr Gewicht. */
-:root[data-mythology='norse'] .backdrop-word {
+[data-mythology='norse'] .backdrop-word {
   -webkit-text-stroke: 0.035em;
 }
 
@@ -461,6 +461,95 @@ a.underline:hover {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ---------- Auswahl auf der Startseite ---------- */
+
+.choice-header {
+  padding: 1.125rem 1rem 1.25rem;
+  background: #fff;
+  color: #20242a;
+  text-align: center;
+}
+
+.choice-header p {
+  color: #5a616b;
+}
+
+.choice-header h1 {
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.choices {
+  display: grid;
+  flex: 1;
+  /* Auch auf dem Handy nebeneinander, damit niemand die zweite Hälfte übersieht. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr auto auto;
+}
+
+@media (width >= 60rem) {
+  .choices {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  }
+}
+
+/* Bild, Sims und Text liegen in gemeinsamen Zeilen, damit alle Hälften auf gleicher Höhe stehen. */
+.choice {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  background: var(--page-color) var(--page-image);
+}
+
+.choice__stage {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 2rem 1rem 0;
+}
+
+/* So hoch, dass Bild und Knopf zusammen auf den Bildschirm passen; der Fuß steht auf dem Sims. */
+.choice__emblem {
+  position: relative;
+  z-index: 1;
+  width: clamp(8rem, calc((100dvh - 25.5rem) * 0.59), min(24rem, 38vw));
+  margin-bottom: -22px;
+}
+
+/* Die ganze Hälfte ist anklickbar; Namen auf Amphore und Stein bleiben eigene Links. */
+.choice__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Klein sind die Namen zu fein zum Antippen. */
+@media (width < 48rem) {
+  .choice__emblem,
+  .choice__emblem * {
+    pointer-events: none !important;
+  }
+
+  .choice__stage {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* In der Auswahl genügt das Ziehen; die Knöpfe zum Drehen stehen auf der griechischen Startseite. */
+.choice .amphora__controls {
+  display: none;
+}
+
+.choice__text {
+  padding: 1.75rem 0.75rem 2.25rem;
+  background: var(--color-brand);
+  color: #fff;
+  text-align: center;
 }
 
 /* ---------- Runenstein ---------- */

@@ -1,0 +1,35 @@
+---
+/** Grundgerüst jeder Seite: Kopfdaten, Stile und die Mythologie, deren Aussehen gilt. */
+import '../styles/global.css';
+import { SITE } from '../lib/site';
+import type { MythologyKey } from '../lib/mythologies';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description: string;
+  themeColor: string;
+  mythology?: MythologyKey;
+}
+
+const { title, description, themeColor, mythology } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang={SITE.lang} data-mythology={mythology}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content={themeColor} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    {canonical && <link rel="canonical" href={canonical} />}
+  </head>
+  <body class="flex min-h-dvh flex-col text-stone-900">
+    <slot />
+  </body>
+</html>

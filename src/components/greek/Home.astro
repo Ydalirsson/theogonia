@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadFamily } from '../../lib/data';
+import { MYTHOLOGIES } from '../../lib/mythologies';
 import { urlsFor } from '../../lib/url';
 import GroupMenu from '../GroupMenu.astro';
 import Amphora from './Amphora.astro';
@@ -14,7 +15,7 @@ const family = await loadFamily('greek');
   <section class="mx-auto grid max-w-6xl items-end gap-x-10 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
     <div class="pt-12 pb-10 md:self-center md:py-16">
       <h1 class="font-display text-5xl leading-[1.04] text-balance text-brand sm:text-6xl lg:text-7xl">
-        In Stein gemeißelt ist hier nichts
+        {MYTHOLOGIES.greek.motto}
       </h1>
       <p class="mt-7 max-w-lg text-lg leading-relaxed text-stone-700 sm:text-xl sm:leading-relaxed">
         Wer stammt von wem ab? Die antiken Dichter waren sich oft nicht einig. Der Stammbaum zeigt ihre Versionen

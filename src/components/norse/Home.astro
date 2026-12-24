@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadFamily } from '../../lib/data';
+import { MYTHOLOGIES } from '../../lib/mythologies';
 import { runes } from '../../lib/scripts';
 import { urlsFor } from '../../lib/url';
 import GroupMenu from '../GroupMenu.astro';
@@ -15,7 +16,7 @@ const gods = family.persons.filter((p) => p.original && ['aesir', 'vanir'].inclu
   <section class="mx-auto grid max-w-6xl items-end gap-x-10 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
     <div class="pt-12 pb-10 md:self-center md:py-16">
       <h1 class="font-display text-5xl leading-[1.06] text-balance text-brand sm:text-6xl lg:text-7xl">
-        Das Ende steht schon fest
+        {MYTHOLOGIES.norse.motto}
       </h1>
       <p class="mt-7 max-w-lg text-lg leading-relaxed text-stone-700 sm:text-xl sm:leading-relaxed">
         Odin weiß, dass ihn der Wolf Fenrir verschlingen wird. Trotzdem sammelt er Helden, sucht Weisheit und gibt

@@ -2,7 +2,7 @@
  * Alle Mythologien der Seite. Der Schlüssel ist zugleich der Ordner unter src/content/.
  *
  * Eine neue Mythologie braucht einen Eintrag hier, einen Ordner mit Figuren, Quellen und Epochen und eine
- * Startseite in src/pages/[mythology]/index.astro. Figurenliste, Stammbaum und Zeitstrahl entstehen von selbst.
+ * Startseite samt Erkennungszeichen in src/components/homes.ts. Figurenliste, Stammbaum und Zeitstrahl entstehen von selbst.
  */
 import { greekCapitals, runes } from './scripts';
 
@@ -37,6 +37,8 @@ export interface Mythology {
   /** Gebeugt für Sätze wie „in der … Mythologie“. */
   inflected: string;
   description: string;
+  /** Leitsatz auf der Startseite und in der Auswahl. */
+  motto: string;
   /** Sprache der Originalnamen (BCP 47). */
   lang: string;
   /** Figur, bei der das Fenster des Stammbaums startet. */
@@ -73,6 +75,7 @@ export const MYTHOLOGIES = defineMythologies({
     inflected: 'griechischen',
     description:
       'Götter, Titanen und Heldinnen der griechischen Mythologie – mit interaktivem Stammbaum und Quellenangaben.',
+    motto: 'In Stein gemeißelt ist hier nichts',
     lang: 'grc',
     center: 'zeus',
     categories: {
@@ -114,6 +117,7 @@ export const MYTHOLOGIES = defineMythologies({
     inflected: 'nordischen',
     description:
       'Asen, Wanen, Riesen und Helden der nordischen Mythologie – mit interaktivem Stammbaum und Belegen aus Edda und Sagas.',
+    motto: 'Das Ende steht schon fest',
     lang: 'non',
     center: 'odin',
     categories: {

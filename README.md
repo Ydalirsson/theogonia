@@ -54,6 +54,7 @@ npm run preview   # gebaute Seite lokal ansehen
     │   └── url.ts                 Links innerhalb einer Mythologie, mit Basis-Pfad
     ├── components/
     │   ├── GroupMenu.astro        Gruppen als Speisekarte
+    │   ├── homes.ts               Startseite und Erkennungszeichen je Mythologie
     │   ├── graph/                 interaktiver Stammbaum, gilt für alle Mythologien
     │   │   ├── FamilyGraph.tsx    React-Island mit Auswahl, Filter und Legende
     │   │   ├── elements.tsx       Knoten- und Kantentypen
@@ -61,9 +62,11 @@ npm run preview   # gebaute Seite lokal ansehen
     │   │   └── layout.client.ts   Layout im Browser: vorberechnet laden oder live berechnen
     │   ├── greek/                 nur griechisch: Startseite, Amphore, Inschrift, antike Jahreszahlen
     │   └── norse/                 nur nordisch: Startseite und Runenstein
-    ├── layouts/BaseLayout.astro
+    ├── layouts/
+    │   ├── Document.astro         Grundgerüst mit Kopfdaten
+    │   └── BaseLayout.astro       Kopfleiste, Navigation und Fußzeile innerhalb einer Mythologie
     ├── pages/
-    │   ├── index.astro            Startseite
+    │   ├── index.astro            Startseite mit der Auswahl der Mythologie
     │   └── [mythology]/           dieselben Seiten je Mythologie, z. B. /griechisch/…
     │       ├── index.astro        Startseite der Mythologie
     │       ├── figuren/           Übersicht und Detailseite je Figur
@@ -154,13 +157,13 @@ heute und zu Trojas Fall wird beim Build berechnet.
    Aussehen, Startfigur des Stammbaums, Texte und Zierschrift. `norse` ist ein gutes Vorbild.
 2. Den Ordner `src/content/egyptian/` anlegen, aufgebaut wie `greek`: `figures/<gruppe>/<id>.md`, `sources.yaml` und
    `epochs.yaml`. Verweise gelten nur innerhalb einer Mythologie, gleiche IDs in verschiedenen sind erlaubt.
-3. Eine Startseite gestalten, z. B. `src/components/egyptian/Home.astro`, und in `src/pages/[mythology]/index.astro`
-   eintragen.
-4. In `src/styles/global.css` unter `:root[data-mythology='egyptian']` Farben, Schriften, Hintergrund und Zierband
+3. Eine Startseite und ein Erkennungszeichen gestalten, z. B. `src/components/egyptian/Home.astro`, und in
+   `src/components/homes.ts` eintragen.
+4. In `src/styles/global.css` unter `[data-mythology='egyptian']` Farben, Schriften, Hintergrund und Zierband
    festlegen. Was dort fehlt, sieht aus wie im griechischen Teil.
 
-Figurenliste, Detailseiten, Stammbaum und Zeitstrahl entstehen dann von selbst, und im Seitenkopf erscheint die Auswahl
-der Mythologie.
+Figurenliste, Detailseiten, Stammbaum und Zeitstrahl entstehen dann von selbst, und die Mythologie erscheint im
+Seitenkopf und auf der Startseite zur Auswahl.
 
 ## Datenmodell des Graphen
 
