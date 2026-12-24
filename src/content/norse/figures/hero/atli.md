@@ -1,0 +1,14 @@
+---
+name: Atli
+original: Atli
+aliases: [Etzel, Attila]
+parentage:
+  - parents: [budli]
+    otherParent: ungenannt
+    source: voelsunga-saga
+    ref: "25"
+---
+
+Atli lädt Gudruns Brüder ein, um ihnen den Schatz Fafnirs abzunehmen, und lässt sie töten. Gudrun ersticht ihn dafür im Schlaf.
+
+Hinter ihm steht der Hunnenkönig Attila, der 453 in der Nacht nach seiner Hochzeit starb. Schon bald erzählte man, seine Braut habe ihn umgebracht.

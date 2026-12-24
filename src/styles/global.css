@@ -93,6 +93,22 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
+@font-face {
+  font-family: 'Skranji';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/skranji-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Noto Sans Runic';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-runic-400-normal.woff2') format('woff2');
+  unicode-range: U+16A0-16F8;
+}
+
 @theme {
   /*
    * Caesar Dressing sieht aus wie ein Tavernenschild und steht nur in Überschriften und auf der Amphore. Sie kennt
@@ -101,6 +117,8 @@
    */
   --font-sans: 'Alegreya Sans', system-ui, sans-serif;
   --font-display: 'Caesar Dressing', 'GFS Neohellenic', fantasy;
+  /* Zierbuchstaben in alter Schrift */
+  --font-script: 'GFS Neohellenic', sans-serif;
 
   /* Neutrale Töne mit Blaustich, passend zum Ägäisblau. */
   --color-stone-50: #f4f8fc;
@@ -115,9 +133,10 @@
   --color-stone-900: #0a2a55;
   --color-stone-950: #061b3a;
 
-  --color-aegean: #0b4a96;
-  --color-aegean-light: #2262b3;
-  --color-clay: #b4532a;
+  --color-brand: #0b4a96;
+  --color-brand-light: #2262b3;
+  --color-brand-pale: #8db4e2;
+  --color-accent: #b4532a;
 }
 
 /*
@@ -127,18 +146,24 @@
 :root {
   color-scheme: light;
 
-  --cat-1: #0b4a96;
+  --cat-1: var(--color-brand);
   --cat-2: #c9562f;
   --cat-3: #2a9fb5;
   --cat-neutral: #a9b8ca;
-  --cat-strong: #0a2a55;
+  --cat-strong: var(--color-stone-900);
 
-  --graph-surface: #eceff1;
+  --page-color: #eceff1;
+  --ledge-shade: #dbe3eb;
+  --ledge-edge: #c3cfdb;
+  --page-image: url('../assets/marmor.svg') center / cover fixed;
+  --ornament: url('../assets/maeander.svg');
+
+  --graph-surface: var(--page-color);
   --graph-node-bg: #ffffff;
   --graph-node-border: #bccbdc;
-  --graph-text: #0a2a55;
-  --graph-text-muted: #4d6283;
-  --graph-edge: #7f95b1;
+  --graph-text: var(--color-stone-900);
+  --graph-text-muted: var(--color-stone-500);
+  --graph-edge: var(--color-stone-400);
 
   /* Kopfleiste und Mäanderband zusammen; die Stammbaum-Seite füllt den Rest der Höhe. */
   --bar-height: 3.5rem;
@@ -155,6 +180,50 @@
   height: var(--mythology-height);
   background: var(--color-stone-900);
   font-size: 0.9375rem;
+}
+
+/*
+ * Nordisch: Falunrot auf Granit. Mit solchem Rot waren viele Runensteine ausgemalt. Auch diese drei Gruppenfarben sind
+ * auf Farbsehschwäche geprüft.
+ */
+:root[data-mythology='norse'] {
+  --font-display: 'Skranji', 'Noto Sans Runic', fantasy;
+  --font-script: 'Noto Sans Runic', sans-serif;
+
+  --color-brand: #7c2318;
+  --color-brand-light: #95392b;
+  --color-brand-pale: #d99a86;
+  --color-accent: #1d4f73;
+
+  --color-stone-50: #f8f6f3;
+  --color-stone-100: #eeeae5;
+  --color-stone-200: #dcd5cd;
+  --color-stone-300: #c3b8ad;
+  --color-stone-400: #9c8e82;
+  --color-stone-500: #6b5a52;
+  --color-stone-600: #54443c;
+  --color-stone-700: #403029;
+  --color-stone-800: #32231d;
+  --color-stone-900: #2b1d18;
+  --color-stone-950: #1c110d;
+
+  --cat-1: #1d4f73;
+  --cat-2: #9c2f1c;
+  --cat-3: #b97f0c;
+  --cat-neutral: #bdb0a4;
+
+  --page-color: #e9e7e3;
+  --ledge-shade: #d3ccc4;
+  --ledge-edge: #bfb5aa;
+  --page-image: url('../assets/granit.svg') center top / 800px;
+  --ornament: url('../assets/flechtband.svg');
+
+  --graph-node-border: #cdc3b9;
+}
+
+/* Die Runenschrift gibt es nur in einer Stärke, große Zierrunen brauchen mehr Gewicht. */
+:root[data-mythology='norse'] .backdrop-word {
+  -webkit-text-stroke: 0.035em;
 }
 
 /* Auf schmalen Geräten steht die Navigation unter dem Titel. */
@@ -182,7 +251,7 @@
 body {
   /* Ziffern auf einer Höhe statt mit Unterlängen, besser für Belegstellen. */
   font-variant-numeric: lining-nums;
-  background: #eceff1 url('../assets/marmor.svg') center / cover fixed;
+  background: var(--page-color) var(--page-image);
 }
 
 a.underline {
@@ -191,24 +260,24 @@ a.underline {
 }
 
 a.underline:hover {
-  color: var(--color-clay);
+  color: var(--color-accent);
   text-decoration-color: currentColor;
 }
 
 /* Das Typografie-Plugin bringt eigene, bräunliche Grautöne mit. */
 .prose {
   --tw-prose-body: var(--color-stone-700);
-  --tw-prose-headings: var(--color-aegean);
-  --tw-prose-links: var(--color-aegean);
+  --tw-prose-headings: var(--color-brand);
+  --tw-prose-links: var(--color-brand);
   --tw-prose-bold: var(--color-stone-900);
   --tw-prose-bullets: var(--color-stone-400);
 }
 
 /* ---------- Mäander und griechische Zierschrift ---------- */
 
-.meander {
+.ornament {
   height: 18px;
-  background: #fff url('../assets/maeander.svg') left center / 21px 18px round no-repeat;
+  background: #fff var(--ornament) left center / 21px 18px round no-repeat;
 }
 
 /* Große Buchstaben im Hintergrund, reine Gestaltung */
@@ -216,10 +285,10 @@ a.underline:hover {
   position: absolute;
   right: 0.1em;
   bottom: -0.3em;
-  font: 700 clamp(6rem, 21vw, 17rem) / 1 'GFS Neohellenic', sans-serif;
+  font: 700 clamp(6rem, 21vw, 17rem) / 1 var(--font-script);
   letter-spacing: 0.02em;
   white-space: nowrap;
-  color: var(--color-aegean-light);
+  color: var(--color-brand-light);
   opacity: 0.75;
   pointer-events: none;
   user-select: none;
@@ -233,8 +302,8 @@ a.underline:hover {
  */
 .inscription {
   --cell: clamp(1.25rem, 2.35vw, 2.1rem);
-  font: 700 calc(var(--cell) * 0.86) / var(--cell) 'GFS Neohellenic', sans-serif;
-  color: #8db4e2;
+  font: 700 calc(var(--cell) * 0.86) / var(--cell) var(--font-script);
+  color: var(--color-brand-pale);
   overflow-wrap: anywhere;
 }
 
@@ -277,7 +346,7 @@ a.underline:hover {
 }
 
 .amphora .blue {
-  fill: var(--color-aegean);
+  fill: var(--color-brand);
 }
 
 .amphora .white {
@@ -304,7 +373,7 @@ a.underline:hover {
 
 .amphora__handles path {
   fill: none;
-  stroke: var(--color-aegean);
+  stroke: var(--color-brand);
   stroke-width: 19;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -317,7 +386,7 @@ a.underline:hover {
 .amphora__row {
   font-family: var(--font-display);
   font-kerning: none;
-  fill: var(--color-aegean);
+  fill: var(--color-brand);
 }
 
 .amphora__row--on-blue {
@@ -342,7 +411,7 @@ a.underline:hover {
 }
 
 .amphora__row a:is(:hover, :focus-visible) {
-  fill: var(--color-clay);
+  fill: var(--color-accent);
 }
 
 .amphora__row--on-blue a:is(:hover, :focus-visible) {
@@ -382,7 +451,7 @@ a.underline:hover {
 
 .amphora__controls button:hover {
   background: #fff;
-  color: var(--color-aegean);
+  color: var(--color-brand);
 }
 
 .amphora__controls svg {
@@ -394,18 +463,96 @@ a.underline:hover {
   stroke-linejoin: round;
 }
 
-/* Sims, auf dem die Amphore steht */
+/* ---------- Runenstein ---------- */
+
+/* Runen sind schmaler als griechische Großbuchstaben und stehen enger. */
+.inscription--runes {
+  --cell: clamp(1.375rem, 2.4vw, 2.1rem);
+}
+
+.inscription--runes span {
+  width: calc(var(--cell) * 0.72);
+}
+
+.runestone svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.runestone__shadow {
+  fill: var(--color-stone-900);
+  opacity: 0.35;
+  filter: blur(7px);
+}
+
+.runestone__body {
+  fill: #f4efe8;
+  stroke: var(--color-brand);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.runestone__red {
+  fill: var(--color-brand);
+}
+
+.runestone__cut {
+  fill: none;
+  stroke: #f4efe8;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.runestone__names {
+  font: 400 29px var(--font-display);
+  fill: var(--color-brand);
+}
+
+.runestone__names a:is(:hover, :focus-visible) {
+  fill: var(--color-accent);
+  text-decoration: underline;
+}
+
+.runestone__names a {
+  outline: none;
+}
+
+.runestone__divider {
+  font-size: 20px;
+  opacity: 0.7;
+}
+
+.runestone__hammer path,
+.runestone__hammer circle {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.runestone__runes {
+  font: 400 44px var(--font-script);
+  fill: var(--color-brand);
+  stroke: var(--color-brand);
+  stroke-width: 2;
+  letter-spacing: 6px;
+}
+
+/* Sims, auf dem Amphore und Runenstein stehen */
 .ledge {
   height: 34px;
-  background: linear-gradient(#fdfefe, #dbe3eb);
-  box-shadow: 0 -1px 0 #c3cfdb;
+  background: linear-gradient(#fdfefe, var(--ledge-shade));
+  box-shadow: 0 -1px 0 var(--ledge-edge);
 }
 
 /* ---------- Speisekarte ---------- */
 
 .menu {
-  border: 2px solid var(--color-aegean);
-  outline: 1px solid var(--color-aegean);
+  border: 2px solid var(--color-brand);
+  outline: 1px solid var(--color-brand);
   outline-offset: 4px;
   background: #fff;
 }
@@ -427,18 +574,18 @@ a.underline:hover {
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--color-stone-300);
   background: #fff;
-  color: var(--color-aegean);
+  color: var(--color-brand);
   font-weight: 700;
 }
 
 .epoch-link:hover {
-  border-color: var(--color-aegean);
-  box-shadow: inset 0 -3px 0 var(--color-aegean);
+  border-color: var(--color-brand);
+  box-shadow: inset 0 -3px 0 var(--color-brand);
 }
 
 .epoch-link span {
   color: var(--color-stone-500);
-  font-family: 'GFS Neohellenic', sans-serif;
+  font-family: var(--font-script);
 }
 
 /* Übersicht im Maßstab, nur wo Platz für die Beschriftungen ist */
@@ -458,7 +605,7 @@ a.underline:hover {
 
 .scale__undated {
   padding-right: 1rem;
-  border-bottom: 4px dotted var(--color-aegean);
+  border-bottom: 4px dotted var(--color-brand);
   margin-top: -2.9rem;
   padding-bottom: 0.4rem;
   color: var(--color-stone-600);
@@ -468,7 +615,7 @@ a.underline:hover {
 .scale__axis {
   position: relative;
   height: 4px;
-  background: var(--color-aegean);
+  background: var(--color-brand);
 }
 
 .scale__century {
@@ -494,7 +641,7 @@ a.underline:hover {
   position: absolute;
   top: 2px;
   width: 0;
-  color: var(--color-aegean);
+  color: var(--color-brand);
 }
 
 /* Punkt auf der Linie und Strich zur Beschriftung */
@@ -506,7 +653,7 @@ a.underline:hover {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--color-aegean);
+  background: var(--color-brand);
 }
 
 .scale__mark::after {
@@ -515,7 +662,7 @@ a.underline:hover {
   left: -0.5px;
   width: 1px;
   height: 26px;
-  background: var(--color-aegean);
+  background: var(--color-brand);
 }
 
 .scale__mark--above::after {
@@ -571,7 +718,7 @@ a.underline:hover {
   bottom: 0;
   left: calc(var(--line) - 2px);
   width: 4px;
-  background: var(--color-aegean);
+  background: var(--color-brand);
 }
 
 .epoch {
@@ -595,9 +742,9 @@ a.underline:hover {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: var(--color-aegean);
+  background: var(--color-brand);
   color: #fff;
-  font: 700 1.25rem/1 'GFS Neohellenic', sans-serif;
+  font: 700 1.25rem/1 var(--font-script);
 }
 
 .event {
@@ -627,14 +774,14 @@ a.underline:hover {
   flex: none;
   width: 18px;
   height: 18px;
-  border: 4px solid var(--color-aegean);
+  border: 4px solid var(--color-brand);
   border-radius: 50%;
-  background: #eceff1;
+  background: var(--page-color);
 }
 
 .point--dated::before,
 .event--dated::before {
-  background: var(--color-aegean);
+  background: var(--color-brand);
 }
 
 .event__time {
@@ -643,7 +790,7 @@ a.underline:hover {
 }
 
 .event__year {
-  color: var(--color-aegean);
+  color: var(--color-brand);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
@@ -671,8 +818,8 @@ a.underline:hover {
 }
 
 .event:target .event__card {
-  border-color: var(--color-aegean);
-  box-shadow: inset 5px 0 0 var(--color-aegean);
+  border-color: var(--color-brand);
+  box-shadow: inset 5px 0 0 var(--color-brand);
 }
 
 @media (width >= 48rem) {
@@ -978,7 +1125,7 @@ a.underline:hover {
 }
 
 .graph-panel input {
-  accent-color: var(--color-aegean);
+  accent-color: var(--color-brand);
 }
 
 /* Karten erst zeigen, wenn das Fenster am richtigen Ort steht, sonst blitzt kurz die obere Ecke auf. */
@@ -1063,10 +1210,10 @@ a.underline:hover {
 }
 
 .person--pinned.person--pinned {
-  outline-color: var(--color-aegean);
+  outline-color: var(--color-brand);
 }
 
 .graph-edge--active {
-  stroke: var(--color-aegean) !important;
+  stroke: var(--color-brand) !important;
   stroke-width: 2;
 }

@@ -524,7 +524,8 @@ function Graph({
                   <label key={s.id} className="mt-1 flex items-center gap-2">
                     <input type="checkbox" checked={activeSources.has(s.id)} onChange={() => toggleSource(s.id)} />
                     <span>
-                      {s.author}, <i>{s.title}</i>
+                      {s.author && `${s.author}, `}
+                      <i>{s.title}</i>
                     </span>
                   </label>
                 ))}
@@ -561,7 +562,7 @@ function Graph({
                 <span>
                   <strong>{activePerson.name}</strong>
                   {activePerson.icon && <FigureSymbol icon={activePerson.icon} />}
-                  {activePerson.original && <span lang={lang}> · {activePerson.original}</span>} ·{' '}
+                  {activePerson.original && activePerson.original !== activePerson.name && <span lang={lang}> · {activePerson.original}</span>} ·{' '}
                   {categories[activePerson.category]!.label}
                 </span>
                 {pinned && (

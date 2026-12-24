@@ -1,0 +1,236 @@
+# Zeitstrahl der nordischen Mythologie, Aufbau wie in greek/epochs.yaml. Jahreszahlen nennt keine Quelle, deshalb steht
+# unter `when` immer eine Angabe in Worten. Nur die Heldensage hat einen datierbaren Kern in der Völkerwanderung.
+
+eis:
+  order: 1
+  title: Aus Eis und Feuer
+  short: Eis und Feuer
+  span: vor der Welt
+  text: Am Anfang gähnt nur ein Abgrund, Ginnungagap. Im Norden liegt Eis, im Süden brennt Feuer.
+  events:
+    - title: Ymir erwacht im tauenden Eis
+      text: Wo Funken auf Reif treffen, entsteht der Urriese. Aus seinem Schweiß und seinen Füßen wachsen weitere Riesen.
+      when: als Eis und Feuer sich treffen
+      figures: [ymir, thrudgelmir]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 5; Lieder-Edda, Vafþrúðnismál 33
+    - title: Eine Kuh leckt den ersten Gott frei
+      text: Audhumla ernährt Ymir mit ihrer Milch und leckt selbst an salzigem Eis. Nach und nach kommt Buri zum Vorschein.
+      when: innerhalb von drei Tagen
+      figures: [audhumla, buri, ymir]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 6
+    - title: Odin wird geboren
+      text: Buris Sohn Bor heiratet die Riesin Bestla. Götter und Riesen sind also von Anfang an eine Familie.
+      when: zwei Generationen nach Buri
+      figures: [odin, vili, ve, bor, bestla]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 6
+
+welt:
+  order: 2
+  title: Die Welt wird gebaut
+  short: Schöpfung
+  span: der Anfang der Zeit
+  text: Erst jetzt entstehen Tag und Nacht. Vorher ließ sich gar keine Zeit messen.
+  events:
+    - title: Drei Brüder erschlagen Ymir
+      text: In seinem Blut ertrinken alle Riesen bis auf Bergelmir. Aus dem Körper wird die Welt, aus dem Schädel der Himmel.
+      when: die erste Tat der Götter
+      figures: [odin, vili, ve, ymir, bergelmir]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 7–8
+    - title: Sonne und Mond bekommen ihre Bahn
+      text: Sol und Mani lenken die Gestirne. Zwei Wölfe jagen hinter ihnen her, deshalb bleiben sie nie stehen.
+      when: seitdem gibt es Tage und Jahre
+      figures: [sol, mani, skoell, hati, nott, dag]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 10–12
+    - title: Zwei Baumstämme werden Menschen
+      text: Am Strand finden die Götter Ask und Embla und geben ihnen Atem, Verstand und Farbe.
+      when: nachdem die Welt steht
+      figures: [ask, embla, odin, hoenir, lodur]
+      source: Lieder-Edda, Völuspá 17–18; Snorri Sturluson, Prosa-Edda, Gylfaginning 9
+
+jugend:
+  order: 3
+  title: Die Götter richten sich ein
+  short: Junge Götter
+  span: ohne feste Reihenfolge
+  text: Asgard wird gebaut, der erste Krieg geführt, und Odin zahlt hohe Preise für sein Wissen.
+  events:
+    - title: Der erste Krieg der Welt
+      text: Asen und Wanen kämpfen, bis keiner gewinnen kann. Sie tauschen Geiseln aus, und so kommen Njörd, Freyr und Freyja nach Asgard.
+      when: der allererste Krieg
+      figures: [njoerd, freyr, freyja, hoenir, mimir, kvasir]
+      source: Lieder-Edda, Völuspá 21–24; Snorri Sturluson, Ynglinga saga 4
+    - title: Odin opfert ein Auge
+      text: Es ist der Preis für einen einzigen Schluck aus Mimirs Brunnen der Weisheit.
+      when: auf der Suche nach Wissen
+      figures: [odin, mimir]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 15; Lieder-Edda, Völuspá 28
+    - title: Odin hängt am Weltenbaum
+      text: Vom Speer verwundet, ohne Brot und Wasser, opfert er sich sich selbst. Danach kennt er die Runen.
+      when: neun volle Nächte lang
+      figures: [odin]
+      source: Lieder-Edda, Hávamál 138–139
+    - title: Der Met der Dichtung wird gestohlen
+      text: Aus dem Blut des Kvasir gebraut, von Gunnlöd bewacht, von Odin im Schnabel davongetragen. Seitdem können Menschen dichten.
+      when: drei Nächte bei Gunnlöd
+      figures: [kvasir, fjalar-und-galar, suttung, gunnloed, baugi, odin]
+      source: Snorri Sturluson, Prosa-Edda, Skáldskaparmál 1
+    - title: Loki bekommt ein Fohlen
+      text: Ein Riese baut den Göttern eine Mauer und verlangt Freyja, Sonne und Mond. Loki lenkt als Stute seinen Hengst ab und bringt später Sleipnir zur Welt.
+      when: in einem einzigen Winter
+      figures: [loki, svadilfari, sleipnir, freyja]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 42
+
+abenteuer:
+  order: 4
+  title: Thor, Loki und die Riesen
+  short: Abenteuer
+  span: ohne feste Reihenfolge
+  text: Loki stiftet Unheil, Thor räumt auf. In dieser Zeit wachsen auch die Kinder heran, die später die Welt zerstören.
+  events:
+    - title: Die Zwerge schmieden Thors Hammer
+      text: Loki hat Sif die Haare abgeschnitten und muss Ersatz beschaffen. Am Ende einer Wette besitzen die Götter sechs Schätze.
+      when: nach einem bösen Streich
+      figures: [sif, loki, brokk, sindri, ivaldis-soehne, thor]
+      source: Snorri Sturluson, Prosa-Edda, Skáldskaparmál 35
+    - title: Idun verschwindet
+      text: Ohne ihre Äpfel altern die Götter. Loki holt sie zurück, ihr Entführer stirbt, und dessen Tochter Skadi bekommt zum Ausgleich einen Mann.
+      when: als die Götter grau werden
+      figures: [idun, thiazi, loki, skadi, njoerd]
+      source: Snorri Sturluson, Prosa-Edda, Skáldskaparmál 1
+    - title: Der Wolf wird gefesselt
+      text: Odin wirft die Schlange ins Meer und schickt Hel in die Unterwelt. Den Wolf Fenrir binden die Götter. Es kostet Tyr die rechte Hand.
+      when: beim dritten Versuch
+      figures: [fenrir, tyr, midgardschlange, hel, angrboda, loki]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 34
+    - title: Thor angelt die Midgardschlange
+      text: Mit einem Ochsenkopf als Köder zieht er sie bis an die Bordwand. Der Riese Hymir bekommt Angst und kappt die Leine.
+      when: ein Vorgeschmack auf das Ende
+      figures: [thor, hymir, midgardschlange]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 48; Lieder-Edda, Hymiskviða
+    - title: Rig besucht die Menschen
+      text: Heimdall übernachtet bei drei Paaren und wird Vater von Thrall, Karl und Jarl, den Stammvätern von Knechten, Bauern und Adel.
+      when: jeweils drei Nächte
+      figures: [heimdall, thrall, karl, jarl, kon]
+      source: Lieder-Edda, Rígsþula
+
+helden:
+  order: 5
+  title: Die Zeit der Helden
+  short: Helden
+  span: im Kern 4. und 5. Jahrhundert n. Chr.
+  text: Hier berührt der Mythos die echte Geschichte. Drei Könige der Sage hat es wirklich gegeben, sie lebten in der Völkerwanderungszeit.
+  events:
+    - title: Odin gründet das Geschlecht der Wölsungen
+      text: Über seinen Sohn Sigi stammen alle großen Helden von ihm ab. Er hilft ihnen, und er lässt sie fallen, wenn er sie in Walhall braucht.
+      when: vier Generationen vor Sigurd
+      figures: [odin, sigi, rerir, voelsung, sigmund, signy]
+      source: Völsunga saga 1–3
+    - title: Sigurd tötet den Drachen
+      text: Fafnir warnt ihn sterbend, dass das Gold jedem den Tod bringt. Sigurd nimmt es trotzdem.
+      when: als junger Mann
+      figures: [sigurd, fafnir, regin]
+      source: Völsunga saga 18–19
+    - title: Sigurd wird ermordet
+      text: Brynhild erfährt, dass sie betrogen wurde, und verlangt seinen Tod. Danach steigt sie zu ihm auf den Scheiterhaufen.
+      when: wenige Jahre nach der Hochzeit
+      figures: [sigurd, brynhild, gudrun, gunnar, guttorm]
+      source: Völsunga saga 30–32
+    - title: Gunnar stirbt in der Schlangengrube
+      text: Atli will den Schatz, bekommt ihn nicht und wird von Gudrun getötet. Vorbild ist der Untergang des Burgundenreichs am Rhein.
+      when: "geschichtlicher Kern: um 436 n. Chr."
+      figures: [gunnar, hoegni, atli, gudrun, niflung]
+      source: Völsunga saga 37–39
+    - title: Jörmunrek lässt Svanhild töten
+      text: Ihre Brüder rächen sie und sterben dabei. In der Sage geschieht das nach Atlis Tod, in Wirklichkeit starb der Gotenkönig Ermanarich lange vor Attila.
+      when: "geschichtlicher Kern: um 376 n. Chr."
+      figures: [joermunrek, svanhild, hamdir, soerli, erp]
+      source: Völsunga saga 40–42
+
+balder:
+  order: 6
+  title: Balders Tod
+  short: Balders Tod
+  span: der Anfang vom Ende
+  text: Von hier an läuft alles auf den Untergang zu. Die Götter wissen es und können es nicht aufhalten.
+  events:
+    - title: Der Mistelzweig
+      text: Alles auf der Welt hat geschworen, Balder zu verschonen, nur die Mistel nicht. Loki gibt sie dem blinden Höd in die Hand.
+      when: nach Balders bösen Träumen
+      figures: [balder, hoed, loki, frigg, nanna]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 49
+    - title: Hermod reitet ins Totenreich
+      text: Hel gibt Balder frei, wenn alle Dinge um ihn weinen. Eine einzige Riesin weigert sich.
+      when: neun Nächte durch dunkle Täler
+      figures: [hermod, hel, balder, sleipnir]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 49
+    - title: Loki wird gefesselt
+      text: Er liegt unter einer Giftschlange, und Sigyn hält die Schale. Wenn sie die Schale leert, bebt die Erde.
+      when: bis zum Weltuntergang
+      figures: [loki, sigyn, nari, vali-lokissohn, skadi]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 50
+
+ragnaroek:
+  order: 7
+  title: Ragnarök
+  short: Ragnarök
+  span: steht noch bevor
+  text: Das Schicksal der Götter ist vorhergesagt, mit allen Zweikämpfen und ihrem Ausgang.
+  events:
+    - title: Drei Winter ohne Sommer
+      text: Im Fimbulwinter bringen Brüder einander um. Die Wölfe holen Sonne und Mond ein.
+      when: drei Winter hintereinander
+      figures: [skoell, hati, sol, mani]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 51; Lieder-Edda, Völuspá 45
+    - title: Heimdall bläst das Horn
+      text: Fenrir und Loki kommen frei, die Midgardschlange steigt an Land, Surt führt die Feuerriesen über die Brücke.
+      when: am Morgen der letzten Schlacht
+      figures: [heimdall, fenrir, loki, midgardschlange, surt]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 51
+    - title: Die letzten Zweikämpfe
+      text: Fenrir verschlingt Odin, und Vidar rächt ihn. Thor erschlägt die Schlange und stirbt an ihrem Gift. Freyr fällt gegen Surt. Tyr und Garm, Heimdall und Loki töten sich gegenseitig.
+      when: an einem einzigen Tag
+      figures: [odin, fenrir, vidar, thor, midgardschlange, freyr, surt, tyr, garm, heimdall, loki]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 51; Lieder-Edda, Völuspá 53–56
+    - title: Die Welt verbrennt
+      text: Surt wirft Feuer über die Erde. Sie versinkt im Meer, und die Sterne fallen vom Himmel.
+      when: zum Schluss
+      figures: [surt]
+      source: Lieder-Edda, Völuspá 57
+
+neu:
+  order: 8
+  title: Die neue Welt
+  short: Neue Welt
+  span: nach dem Ende
+  text: Die Erde steigt noch einmal grün aus dem Meer. Im Gras liegen die goldenen Spielsteine der alten Götter.
+  events:
+    - title: Balder kehrt zurück
+      text: Er und Höd sitzen versöhnt beisammen. Auch Vidar, Vali, Magni und Modi haben überlebt, und Thors Söhne erben den Hammer.
+      when: wenn die Felder ungesät Korn tragen
+      figures: [balder, hoed, vidar, vali, magni, modi]
+      source: Lieder-Edda, Völuspá 59–62; Snorri Sturluson, Prosa-Edda, Gylfaginning 53
+    - title: Zwei Menschen haben sich versteckt
+      text: Lif und Lifthrasir kommen aus dem Wald. Von ihnen stammen alle neuen Menschen ab.
+      when: am ersten Morgen danach
+      figures: [lif, lifthrasir]
+      source: Lieder-Edda, Vafþrúðnismál 45
+
+buch:
+  order: 9
+  title: Wie wir davon wissen
+  short: Die Bücher
+  span: 10. bis 13. Jahrhundert n. Chr.
+  text: Aufgeschrieben wurde das meiste erst, als niemand mehr an diese Götter glaubte. Fast alles stammt aus Island.
+  events:
+    - title: Island wird christlich
+      text: Das Parlament der Insel beschließt den neuen Glauben. Heimlich opfern bleibt vorerst erlaubt.
+      when: um das Jahr 1000
+      source: Ari Þorgilsson, Íslendingabók 7
+    - title: Snorri schreibt die Edda
+      text: Der Politiker und Dichter Snorri Sturluson erklärt jungen Dichtern die alten Geschichten, damit sie die Anspielungen verstehen.
+      when: um 1220
+      source: Snorri Sturluson, Prosa-Edda
+    - title: Die Götterlieder werden abgeschrieben
+      text: Eine einzige kleine Handschrift, der Codex Regius, bewahrt die meisten Lieder. Wo acht Blätter fehlen, klafft bis heute eine Lücke in der Sigurd-Sage.
+      when: um 1270
+      source: Codex Regius der Lieder-Edda

@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadFamily } from '../../lib/data';
+import { runes } from '../../lib/scripts';
+import { urlsFor } from '../../lib/url';
+import GroupMenu from '../GroupMenu.astro';
+import Runestone from './Runestone.astro';
+
+const { figureUrl, graphUrl, sectionUrl } = urlsFor('norse');
+const family = await loadFamily('norse');
+const gods = family.persons.filter((p) => p.original && ['aesir', 'vanir'].includes(p.category));
+---
+
+<BaseLayout mythology="norse">
+  <section class="mx-auto grid max-w-6xl items-end gap-x-10 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
+    <div class="pt-12 pb-10 md:self-center md:py-16">
+      <h1 class="font-display text-5xl leading-[1.06] text-balance text-brand sm:text-6xl lg:text-7xl">
+        Das Ende steht schon fest
+      </h1>
+      <p class="mt-7 max-w-lg text-lg leading-relaxed text-stone-700 sm:text-xl sm:leading-relaxed">
+        Odin weiß, dass ihn der Wolf Fenrir verschlingen wird. Trotzdem sammelt er Helden, sucht Weisheit und gibt
+        dafür ein Auge. Der Stammbaum zeigt, wer mit wem verwandt ist, der Zeitstrahl, wer wen am Ende tötet.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={graphUrl()} class="bg-brand px-6 py-3 text-lg font-semibold text-white hover:bg-stone-900">
+          Stammbaum erkunden
+        </a>
+        <a
+          href={sectionUrl('figuren/')}
+          class="bg-white px-6 py-3 text-lg font-semibold text-brand shadow-[inset_0_0_0_2px_var(--color-brand)] hover:bg-stone-100"
+        >
+          Alle {family.persons.length} Figuren
+        </a>
+      </div>
+    </div>
+    {/* Der Stein steht auf dem Sims, der auf diesen Abschnitt folgt. */}
+    <div class="relative z-10 mx-auto -mb-[22px] w-full max-w-[21rem] md:max-w-none md:pt-8">
+      <Runestone />
+    </div>
+  </section>
+
+  <div class="ledge"></div>
+  <section class="bg-brand pt-10 pb-14 text-white md:pt-7">
+    <div class="mx-auto max-w-6xl px-4">
+      <p class="max-w-md leading-relaxed">
+        Fünf Generationen auf einem Runenstein: Die Namen laufen durch den Leib der Schlange, vom ersten Gott Buri bis
+        zu Odins Enkeln. Jeder Name führt zu seiner Figur.
+      </p>
+      <p class="inscription inscription--runes mt-10">
+        {
+          gods.map((p) => (
+            <a href={figureUrl(p.id)} aria-label={p.name} title={p.name}>
+              {runes(p.original!).map((rune) => (
+                <span aria-hidden="true">{rune}</span>
+              ))}
+              <span aria-hidden="true">᛫</span>
+            </a>
+          ))
+        }
+      </p>
+      <p class="mt-6 max-w-md text-sm leading-relaxed">
+        Die Namen der Götter in Runen. Das jüngere Futhark der Wikingerzeit hatte nur 16 Zeichen, deshalb steht
+        dieselbe Rune für mehrere Laute. Punkte trennen die Wörter.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto grid max-w-6xl gap-x-12 gap-y-5 px-4 py-20 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <h2 class="font-display text-4xl leading-tight text-balance text-brand sm:text-5xl">
+      Todfeinde, aber eine Familie
+    </h2>
+    <div class="max-w-[62ch] text-lg leading-relaxed text-stone-700">
+      <p>
+        <a class="underline" href={figureUrl('odin')}>Odins</a> Mutter ist eine Riesin. Seinen Sohn{' '}
+        <a class="underline" href={figureUrl('vidar')}>Vidar</a> hat er mit einer Riesin, und auch Freyr und Njörd
+        heiraten welche. Am Ende stehen sich trotzdem beide Seiten zur letzten Schlacht gegenüber.
+      </p>
+      <p class="mt-4">
+        Am verwickeltsten ist die Familie von <a class="underline" href={figureUrl('loki')}>Loki</a>. Er ist Vater eines
+        Wolfs, einer Schlange und der Herrin der Toten. Und er ist Mutter: Als Stute bringt er Odins achtbeiniges Pferd
+        zur Welt.
+      </p>
+      <a href={graphUrl('loki')} class="mt-5 inline-block font-semibold text-brand underline">
+        Lokis Familie im Stammbaum ansehen
+      </a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-4xl px-5 pb-24">
+    <GroupMenu mythology="norse" title="Wen rufst du an?" />
+  </section>
+</BaseLayout>

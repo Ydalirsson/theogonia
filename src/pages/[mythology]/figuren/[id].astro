@@ -3,9 +3,8 @@ import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FigureSymbol from '../../../components/FigureSymbol.astro';
 import FamilyGraph from '../../../components/graph/FamilyGraph';
-import { capitals } from '../../../components/greek/capitals';
 import { loadFamily, loadFigures } from '../../../lib/data';
-import { relationsOf, UNNAMED_PARENT } from '../../../lib/family';
+import { citeSource, relationsOf, sourceLabel, UNNAMED_PARENT } from '../../../lib/family';
 import { categoryColor, MYTHOLOGIES, MYTHOLOGY_KEYS, swatchClass, type MythologyKey } from '../../../lib/mythologies';
 import { SYMBOLS } from '../../../lib/symbols';
 import { urlsFor } from '../../../lib/url';
@@ -25,7 +24,7 @@ interface Props {
 }
 
 const { mythology, id: figureId, entry } = Astro.props;
-const { categories, inflected, lang, backdrop } = MYTHOLOGIES[mythology];
+const { categories, inflected, lang, backdrop, transcribe } = MYTHOLOGIES[mythology];
 const { sectionUrl, figureUrl, graphUrl } = urlsFor(mythology);
 const { Content } = await render(entry);
 const family = await loadFamily(mythology);
@@ -38,9 +37,9 @@ const sources = new Map(family.sources.map((s) => [s.id, s]));
 const nameOf = (id: string) => persons.get(id)?.name ?? id;
 const cite = (sourceId: string, ref?: string) => {
   const s = sources.get(sourceId);
-  return s ? `${s.author}, ${s.title}${ref ? ` ${ref}` : ''}` : sourceId;
+  return s ? citeSource(s, ref) : sourceId;
 };
-const authors = (ids: string[]) => [...new Set(ids.map((id) => sources.get(id)?.author ?? id))].join(', ');
+const authors = (ids: string[]) => [...new Set(ids.map((id) => (sources.has(id) ? sourceLabel(sources.get(id)!) : id)))].join(', ');
 
 /** Zusatz für den Elternteil, der keinen eigenen Eintrag hat – oder den es gar nicht gibt. */
 const missingParent = (otherParent: string | undefined, prefix: string) =>
@@ -58,7 +57,7 @@ const facts = [
 
 <BaseLayout mythology={mythology} title={figure.name} description={`${figure.name} in der ${inflected} Mythologie: Abstammung, Familie und Mythen.`}>
   <Fragment slot="band">
-    {figure.original && <span class="backdrop-word" aria-hidden="true" lang={backdrop.lang}>{capitals(figure.original).join('')}</span>}
+    {figure.original && <span class="backdrop-word" aria-hidden="true" lang={backdrop.lang}>{transcribe(figure.original).join('')}</span>}
     <div class="relative mx-auto max-w-6xl px-4 pt-6 pb-12">
     <nav aria-label="Brotkrumen" class="text-sm">
       <a href={sectionUrl('figuren/')} class="hover:underline">Figuren</a> › {figure.name}
@@ -68,7 +67,7 @@ const facts = [
       <h1 class="font-display text-4xl leading-none break-words sm:text-7xl">
         {figure.name}
         {figure.icon && <FigureSymbol icon={figure.icon} />}
-        {figure.original && <span class="ml-2 inline-block font-sans text-2xl font-normal sm:text-3xl" lang={lang}>{figure.original}</span>}
+        {figure.original && figure.original !== figure.name && <span class="ml-2 inline-block font-sans text-2xl font-normal sm:text-3xl" lang={lang}>{figure.original}</span>}
       </h1>
       <p class="mt-4 flex items-center gap-2 text-lg">
         <span class={swatchClass(category)} style={`--accent: ${categoryColor(category)}`} />
@@ -90,7 +89,7 @@ const facts = [
             <dl class="space-y-2">
               {facts.map((f) => (
                 <div>
-                  <dt class="font-semibold text-aegean">{f.label}</dt>
+                  <dt class="font-semibold text-brand">{f.label}</dt>
                   <dd class="text-stone-600">{f.value}</dd>
                 </div>
               ))}
@@ -99,7 +98,7 @@ const facts = [
         }
 
         <section>
-          <h2 class="text-base font-semibold text-aegean">Abstammung</h2>
+          <h2 class="text-base font-semibold text-brand">Abstammung</h2>
           {
             relations.parents.length === 0 ? (
               <p class="mt-1 text-stone-600">Keine Eltern überliefert bzw. erfasst.</p>
@@ -128,7 +127,7 @@ const facts = [
         {
           relations.partners.length > 0 && (
             <section>
-              <h2 class="text-base font-semibold text-aegean">Partner</h2>
+              <h2 class="text-base font-semibold text-brand">Partner</h2>
               <ul class="mt-1 space-y-1">
                 {relations.partners.map((p) => (
                   <li>
@@ -144,7 +143,7 @@ const facts = [
         {
           relations.children.length > 0 && (
             <section>
-              <h2 class="text-base font-semibold text-aegean">Kinder</h2>
+              <h2 class="text-base font-semibold text-brand">Kinder</h2>
               <ul class="mt-1 space-y-1">
                 {relations.children.map((c) => (
                   <li>
@@ -161,7 +160,7 @@ const facts = [
         {
           relations.siblings.length > 0 && (
             <section>
-              <h2 class="text-base font-semibold text-aegean">Geschwister</h2>
+              <h2 class="text-base font-semibold text-brand">Geschwister</h2>
               <p class="mt-1">
                 {relations.siblings.map((id, i) => (
                   <>
@@ -178,7 +177,7 @@ const facts = [
 
     <section class="mt-12">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="font-display text-3xl text-aegean sm:text-4xl">Familie im Stammbaum</h2>
+        <h2 class="font-display text-3xl text-brand sm:text-4xl">Familie im Stammbaum</h2>
         <a href={graphUrl(figureId)} class="text-sm font-medium underline">Im großen Stammbaum öffnen</a>
       </div>
       <div class="mt-4 h-[32rem] overflow-hidden border border-stone-300">

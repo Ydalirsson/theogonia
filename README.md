@@ -35,7 +35,8 @@ npm run preview   # gebaute Seite lokal ansehen
 └── src/
     ├── content.config.ts          Schema der Content Collections
     ├── content/
-    │   └── greek/                 griechische Mythologie; jede weitere bekommt einen eigenen Ordner
+    │   ├── norse/                 nordische Mythologie, aufgebaut wie greek/
+    │   └── greek/                 griechische Mythologie
     │       ├── figures/           Figuren, ein Ordner je Gruppe
     │       │   ├── olympian/      eine Datei pro Figur, z. B. zeus.md (Dateiname = ID)
     │       │   └── …
@@ -47,6 +48,7 @@ npm run preview   # gebaute Seite lokal ansehen
     │   ├── figure-loader.ts       liest die Figuren; Ordner = Mythologie und Gruppe, Dateiname = ID
     │   ├── mythologies.ts         alle Mythologien: Adresse, Gruppen, Farben und Bereiche
     │   ├── dating.ts              antike Zeitrechnungen und Jahreszahlen des Zeitstrahls
+    │   ├── scripts.ts             Namen in griechischen Großbuchstaben und Runen, nur als Gestaltung
     │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
     │   ├── site.ts                Titel und Beschreibung der Seite
     │   └── url.ts                 Links innerhalb einer Mythologie, mit Basis-Pfad
@@ -57,7 +59,8 @@ npm run preview   # gebaute Seite lokal ansehen
     │   │   ├── elements.tsx       Knoten- und Kantentypen
     │   │   ├── layout.ts          automatisches Layout mit ELK
     │   │   └── layout.client.ts   Layout im Browser: vorberechnet laden oder live berechnen
-    │   └── greek/                 nur griechisch: Startseite, Amphore, Inschrift, antike Jahreszahlen
+    │   ├── greek/                 nur griechisch: Startseite, Amphore, Inschrift, antike Jahreszahlen
+    │   └── norse/                 nur nordisch: Startseite und Runenstein
     ├── layouts/BaseLayout.astro
     ├── pages/
     │   ├── index.astro            Startseite
@@ -147,15 +150,17 @@ heute und zu Trojas Fall wird beim Build berechnet.
 
 ## Eine Mythologie hinzufügen
 
-1. In `src/lib/mythologies.ts` einen Eintrag anlegen, z. B. `norse`: Adresse (`nordisch`), Gruppen mit ihrem Aussehen,
-   Startfigur des Stammbaums und Texte.
-2. Den Ordner `src/content/norse/` anlegen, aufgebaut wie `greek`: `figures/<gruppe>/<id>.md`, `sources.yaml` und
+1. In `src/lib/mythologies.ts` einen Eintrag anlegen, z. B. `egyptian`: Adresse (`aegyptisch`), Gruppen mit ihrem
+   Aussehen, Startfigur des Stammbaums, Texte und Zierschrift. `norse` ist ein gutes Vorbild.
+2. Den Ordner `src/content/egyptian/` anlegen, aufgebaut wie `greek`: `figures/<gruppe>/<id>.md`, `sources.yaml` und
    `epochs.yaml`. Verweise gelten nur innerhalb einer Mythologie, gleiche IDs in verschiedenen sind erlaubt.
-3. Eine Startseite gestalten, z. B. `src/components/norse/Home.astro`, und in `src/pages/[mythology]/index.astro`
+3. Eine Startseite gestalten, z. B. `src/components/egyptian/Home.astro`, und in `src/pages/[mythology]/index.astro`
    eintragen.
+4. In `src/styles/global.css` unter `:root[data-mythology='egyptian']` Farben, Schriften, Hintergrund und Zierband
+   festlegen. Was dort fehlt, sieht aus wie im griechischen Teil.
 
 Figurenliste, Detailseiten, Stammbaum und Zeitstrahl entstehen dann von selbst, und im Seitenkopf erscheint die Auswahl
-der Mythologie. Farben und Schmuck sind bisher für alle gleich.
+der Mythologie.
 
 ## Datenmodell des Graphen
 

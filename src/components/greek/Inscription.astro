@@ -4,8 +4,8 @@
  * Wortabstand. Jeder Name ist ein Link zur Figur.
  */
 import { loadFamily } from '../../lib/data';
+import { greekCapitals } from '../../lib/scripts';
 import { urlsFor } from '../../lib/url';
-import { capitals } from './capitals';
 
 const { figureUrl } = urlsFor('greek');
 const family = await loadFamily('greek');
@@ -20,7 +20,7 @@ const figures = family.persons
   {
     figures.map((p) => (
       <a href={figureUrl(p.id)} aria-label={p.name} title={p.name} class:list={[p.category === 'titan' && 'max-sm:hidden']}>
-        {capitals(p.original!).map((letter) => (
+        {greekCapitals(p.original!).map((letter) => (
           <span aria-hidden="true">{letter}</span>
         ))}
       </a>

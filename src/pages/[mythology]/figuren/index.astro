@@ -34,7 +34,7 @@ const groups = Object.entries(categories)
     {
       groups.map((g) => (
         <section id={g.key} class="mt-10 scroll-mt-6">
-          <h2 class="flex items-center gap-3 font-display text-3xl text-aegean sm:text-4xl">
+          <h2 class="flex items-center gap-3 font-display text-3xl text-brand sm:text-4xl">
             <span class={swatchClass(g.category)} style={`--accent: ${categoryColor(g.category)}`} />
             {g.category.label}
           </h2>
@@ -43,13 +43,13 @@ const groups = Object.entries(categories)
               <li>
                 <a
                   href={figureUrl(f.id)}
-                  class="block h-full border border-stone-200 bg-white p-4 hover:border-aegean hover:shadow-[inset_0_-3px_0_var(--color-aegean)]"
+                  class="block h-full border border-stone-200 bg-white p-4 hover:border-brand hover:shadow-[inset_0_-3px_0_var(--color-brand)]"
                 >
-                  <span class="text-lg font-semibold text-aegean">
+                  <span class="text-lg font-semibold text-brand">
                     {f.data.name}
                     {f.data.icon && <FigureSymbol icon={f.data.icon} />}
                   </span>
-                  {f.data.original && (
+                  {f.data.original && f.data.original !== f.data.name && (
                     <span class="ml-2 text-stone-500" lang={lang}>
                       {f.data.original}
                     </span>

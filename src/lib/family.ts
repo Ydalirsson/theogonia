@@ -18,10 +18,22 @@ import type { SymbolKey } from './symbols';
 
 export interface SourceInfo {
   id: string;
-  author: string;
+  author?: string;
+  label?: string;
   title: string;
   date: string;
   year: number;
+}
+
+/** Kurzname einer Quelle für Beschriftungen. */
+export const sourceLabel = ({ label, author, title }: SourceInfo) => label ?? author ?? title;
+
+/** Vollständige Angabe mit Belegstelle, z. B. „Hesiod, Theogonie 116–122“. */
+export function citeSource({ author, title }: SourceInfo, ref?: string): string {
+  const work = author ? `${author}, ${title}` : title;
+  if (!ref) return work;
+  // Beginnt die Stelle mit dem Namen eines Liedes oder Kapitels, gehört ein Komma davor.
+  return /^\p{L}{5,}/u.test(ref) ? `${work}, ${ref}` : `${work} ${ref}`;
 }
 
 export interface FigureInput {

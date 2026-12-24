@@ -169,7 +169,7 @@ function PersonLink({
         {person.name}
         {person.icon && <FigureSymbol icon={person.icon} />}
       </span>
-      {person.original && (
+      {person.original && person.original !== person.name && (
         <span className={detail('person-node__original')} lang={lang}>
           {person.original}
         </span>

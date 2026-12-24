@@ -1,0 +1,25 @@
+# Quellen der nordischen Mythologie. Der Schlüssel ist die ID, auf die Figuren mit `source:` verweisen.
+# `year` ist nur ein Näherungswert für die chronologische Sortierung.
+#
+# Zählung: Lieder-Edda nach Strophen der gängigen Ausgabe (Neckel/Kuhn), Gylfaginning und Ynglinga saga nach den üblichen
+# Kapiteln, Skáldskaparmál nach der Übersetzung von Brodeur (1916), Völsunga saga nach Morris und Magnússon.
+lieder-edda:
+  title: Lieder-Edda
+  date: Lieder des 9.–13. Jh., Handschrift um 1270
+  year: 1000
+prosa-edda:
+  author: Snorri Sturluson
+  title: Prosa-Edda
+  label: Prosa-Edda
+  date: um 1220
+  year: 1220
+ynglinga-saga:
+  author: Snorri Sturluson
+  title: Ynglinga saga
+  label: Ynglinga saga
+  date: um 1230
+  year: 1230
+voelsunga-saga:
+  title: Völsunga saga
+  date: um 1260
+  year: 1260

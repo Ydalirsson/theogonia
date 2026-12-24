@@ -14,6 +14,7 @@ interface Props {
 
 const { mythology, title, description = MYTHOLOGIES[mythology].description, bare = false } = Astro.props;
 const { sectionUrl } = urlsFor(mythology);
+const { themeColor, backdrop, sourceEra } = MYTHOLOGIES[mythology];
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 // Die Startseite „/“ zeigt dasselbe wie die der ersten Mythologie, für Suchmaschinen zählt deren Adresse.
 const path = Astro.url.pathname === withBase() ? sectionUrl() : Astro.url.pathname;
@@ -30,19 +31,19 @@ const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl()
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={SITE.lang} data-mythology={mythology}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#0b4a96" />
+    <meta name="theme-color" content={themeColor} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     {canonical && <link rel="canonical" href={canonical} />}
   </head>
   <body class="flex min-h-dvh flex-col text-stone-900">
-    <header class="relative overflow-hidden bg-aegean text-white">
+    <header class="relative overflow-hidden bg-brand text-white">
       {
         MYTHOLOGY_KEYS.length > 1 && (
           <nav class="mythology-bar" aria-label="Mythologie">
@@ -84,7 +85,7 @@ const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl()
       </div>
       <slot name="band" />
     </header>
-    <div class="meander"></div>
+    <div class="ornament"></div>
 
     <main class="flex-1">
       <slot />
@@ -93,15 +94,14 @@ const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl()
     {
       !bare && (
         <>
-        <div class="meander"></div>
-        <footer class="bg-aegean py-10 text-white">
+        <div class="ornament"></div>
+        <footer class="bg-brand py-10 text-white">
           <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4">
             <p class="max-w-xl text-sm leading-relaxed">
-              Angaben zur Abstammung mit Belegstellen aus antiken Quellen. Abweichungen zwischen den Autoren sind
+              Angaben zur Abstammung mit Belegstellen aus {sourceEra} Quellen. Abweichungen zwischen den Autoren sind
               gewollt und werden im Stammbaum sichtbar gemacht.
             </p>
-            {/* „Ende“, so schlossen griechische Schreiber ihre Handschriften ab. */}
-            <span aria-hidden="true" lang="el" class="font-display text-4xl font-bold tracking-wider text-[#8db4e2]">ΤΕΛΟΣ</span>
+            <span aria-hidden="true" lang={backdrop.lang} class="font-display text-4xl font-bold tracking-wider text-brand-pale">{backdrop.end}</span>
           </div>
         </footer>
         </>

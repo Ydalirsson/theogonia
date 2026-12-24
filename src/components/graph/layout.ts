@@ -11,7 +11,7 @@
  *  - Alle Kanten einer Verbindung laufen als gemeinsamer Strang und verzweigen sich erst am Ziel.
  */
 import type { ELK, ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
-import { UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
+import { sourceLabel, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 
 /** Karte mit Originalnamen und Gruppe (Fokusansicht). */
 export const PERSON_SIZE = { width: 156, height: 64 };
@@ -113,12 +113,12 @@ export function layoutInput(
   view: Pick<LayoutInput, 'compact' | 'focus'>,
 ): LayoutInput {
   const names = new Map(data.persons.map((p) => [p.id, p.name]));
-  const authors = new Map(data.sources.map((s) => [s.id, s.author]));
+  const labels = new Map(data.sources.map((s) => [s.id, sourceLabel(s)]));
   return {
     ...view,
     personIds: data.persons.filter((p) => subgraph.personIds.has(p.id)).map((p) => p.id),
     unions: subgraph.unions,
-    sourceLabel: (id) => authors.get(id) ?? id,
+    sourceLabel: (id) => labels.get(id) ?? id,
     personName: (id) => names.get(id) ?? id,
   };
 }

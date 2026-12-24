@@ -1,0 +1,132 @@
+---
+/**
+ * Runenstein mit einer Schlange, durch deren Leib die Namen von fünf Generationen laufen. So waren die Inschriften auf
+ * vielen schwedischen Runensteinen angeordnet. Jeder Name führt zur Figur.
+ */
+import { loadFamily } from '../../lib/data';
+import { runes } from '../../lib/scripts';
+import { urlsFor } from '../../lib/url';
+
+/** Vom Kopf zum Schwanz: Buri, seine Schwiegertochter und sein Sohn, Odin mit Brüdern, Odins Kinder, Enkel. */
+const GENERATIONS = [
+  ['buri'],
+  ['bor', 'bestla'],
+  ['odin', 'vili', 've'],
+  ['thor', 'balder', 'vidar', 'vali'],
+  ['magni', 'modi', 'thrud', 'forseti'],
+];
+/** Angeheiratet, stammt also nicht aus der Generation davor. */
+const MARRIED_IN = ['bestla'];
+
+const { figureUrl } = urlsFor('norse');
+const family = await loadFamily('norse');
+const persons = new Map(family.persons.map((p) => [p.id, p]));
+
+GENERATIONS.forEach((ids, generation) => {
+  const above = GENERATIONS[generation - 1] ?? [];
+  for (const id of ids) {
+    if (!persons.has(id)) throw new Error(`Runenstein: Figur "${id}" fehlt`);
+    const parents = family.unions.filter((u) => u.descents.some((d) => d.child === id)).flatMap((u) => u.parents);
+    if (generation > 0 && !MARRIED_IN.includes(id) && !parents.some((p) => above.includes(p)))
+      throw new Error(`Runenstein: "${id}" stammt von niemandem aus der Generation davor ab`);
+  }
+});
+
+const names = GENERATIONS.flat().map((id) => persons.get(id)!);
+
+const STONE =
+  'M58 716C40 640 26 520 30 410C34 290 52 168 104 96C142 44 196 22 238 26C300 32 352 78 382 158C412 240 420 350 414 456C410 560 404 648 390 716Z';
+
+type Point = [x: number, y: number];
+/** Mittellinie der Schlange als Bézierkurven: links hinauf, oben herum, rechts hinunter, unten als Schleife nach innen. */
+const START: Point = [116, 634];
+const CURVES: [Point, Point, Point][] = [
+  [[92, 560], [70, 470], [74, 380]],
+  [[78, 262], [104, 96], [226, 78]],
+  [[338, 70], [368, 250], [370, 366]],
+  [[372, 470], [366, 562], [318, 606]],
+  [[262, 652], [168, 628], [166, 552]],
+  [[164, 480], [250, 462], [284, 506]],
+  [[304, 536], [284, 572], [246, 566]],
+];
+const SNAKE = `M${START}` + CURVES.map((c) => `C${c.map((p) => p.join(' ')).join(' ')}`).join('');
+
+const points: { at: Point; normal: Point }[] = CURVES.flatMap(([b, c, d], i) => {
+  const a = i === 0 ? START : CURVES[i - 1]![2];
+  return Array.from({ length: 24 }, (_, k) => {
+    const t = (k + 1) / 24;
+    const u = 1 - t;
+    const mix = (axis: 0 | 1) => u ** 3 * a[axis] + 3 * u * u * t * b[axis] + 3 * u * t * t * c[axis] + t ** 3 * d[axis];
+    const slope = (axis: 0 | 1) =>
+      3 * u * u * (b[axis] - a[axis]) + 6 * u * t * (c[axis] - b[axis]) + 3 * t * t * (d[axis] - c[axis]);
+    const [dx, dy] = [slope(0), slope(1)];
+    const length = Math.hypot(dx, dy);
+    return { at: [mix(0), mix(1)], normal: [-dy / length, dx / length] };
+  });
+});
+
+/** Umriss des Leibs mit gegebener halber Breite; ab der Schleife läuft er zum Schwanz spitz zu. */
+function body(halfWidth: number): string {
+  const taper = points.length * 0.6;
+  const edge = (side: 1 | -1) =>
+    points.map(({ at, normal }, i) => {
+      const rest = i < taper ? 1 : 1 - (i - taper) / (points.length - 1 - taper);
+      const w = side * (halfWidth * rest ** 0.8);
+      return `${(at[0] + normal[0] * w).toFixed(1)} ${(at[1] + normal[1] * w).toFixed(1)}`;
+    });
+  return `M${[...edge(1), ...edge(-1).reverse()].join('L')}Z`;
+}
+---
+
+<div class="runestone">
+  <svg viewBox="0 0 440 744" role="group" aria-label="Runenstein: Die Namen von fünf Generationen, von Buri bis zu Odins Enkeln, laufen durch den Leib einer Schlange">
+    <defs>
+      <linearGradient id="stein-licht" x1="0" y1="0" x2="1" y2=".35">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"></stop>
+        <stop offset=".35" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#2b1d18" stop-opacity=".34"></stop>
+      </linearGradient>
+      <pattern id="stein-korn" width="46" height="46" patternUnits="userSpaceOnUse">
+        <g fill="#4a413b">
+          <circle cx="6" cy="9" r="1"></circle><circle cx="19" cy="4" r=".7"></circle><circle cx="33" cy="12" r="1.2"></circle>
+          <circle cx="41" cy="27" r=".8"></circle><circle cx="12" cy="26" r=".8"></circle><circle cx="26" cy="31" r="1"></circle>
+          <circle cx="8" cy="41" r="1.1"></circle><circle cx="37" cy="41" r=".7"></circle>
+        </g>
+        <g fill="#fff">
+          <circle cx="13" cy="15" r="1"></circle><circle cx="28" cy="20" r=".8"></circle><circle cx="39" cy="5" r=".9"></circle>
+          <circle cx="4" cy="31" r=".8"></circle><circle cx="20" cy="39" r="1"></circle><circle cx="32" cy="36" r=".7"></circle>
+        </g>
+      </pattern>
+      <path id="schlange" d={SNAKE}></path>
+    </defs>
+
+    <ellipse class="runestone__shadow" cx="224" cy="724" rx="196" ry="12"></ellipse>
+    <path d={STONE} fill="#b9b2aa"></path>
+    <path d={STONE} fill="url(#stein-korn)" opacity=".5"></path>
+    <path d={STONE} fill="url(#stein-licht)"></path>
+
+    <path class="runestone__body" d={body(22.5)}></path>
+    {/* Kopf im Profil mit großem Auge und eingerollter Lippe, wie auf Steinen aus Uppland */}
+    <g transform="translate(116 634) rotate(72)">
+      <path class="runestone__red" d="M-8-26C14-36 44-34 62-18C76-6 84 8 74 16C66 22 56 16 58 8C48 4 40 6 34 10C44 14 50 22 44 30C34 38 8 32-8 26Z"></path>
+      <path class="runestone__cut" d="M6-15C14-26 36-24 42-11C32-2 14-2 6-15Z"></path>
+      <circle cx="26" cy="-13" r="4" fill="#f4efe8"></circle>
+    </g>
+
+    <text class="runestone__names" dy="9">
+      <textPath href="#schlange" startOffset="22">
+        {names.map((p, i) => (
+          <Fragment>{i > 0 && <tspan class="runestone__divider" aria-hidden="true"> × </tspan>}<a href={figureUrl(p.id)}><tspan>{p.name}</tspan></a></Fragment>
+        ))}
+      </textPath>
+    </text>
+
+    {/* Thors Hammer, wie auf dem Stein von Stenkvista, darunter Odin in Runen */}
+    <g class="runestone__hammer" transform="translate(222 300)">
+      <path d="M-13-128H13V-10H84L70 44H22L0 66L-22 44H-70L-84-10H-13Z"></path>
+      <circle cx="0" cy="-146" r="15"></circle>
+      <path d="M-52 14H52M-30 28 0 6 30 28"></path>
+    </g>
+    <text class="runestone__runes" x="222" y="424" text-anchor="middle" aria-hidden="true">{runes('Óðinn').join('')}</text>
+  </svg>
+</div>

@@ -13,7 +13,7 @@ const family = await loadFamily('greek');
 <BaseLayout mythology="greek">
   <section class="mx-auto grid max-w-6xl items-end gap-x-10 px-4 md:grid-cols-[minmax(0,1fr)_minmax(0,25rem)]">
     <div class="pt-12 pb-10 md:self-center md:py-16">
-      <h1 class="font-display text-5xl leading-[1.04] text-balance text-aegean sm:text-6xl lg:text-7xl">
+      <h1 class="font-display text-5xl leading-[1.04] text-balance text-brand sm:text-6xl lg:text-7xl">
         In Stein gemeißelt ist hier nichts
       </h1>
       <p class="mt-7 max-w-lg text-lg leading-relaxed text-stone-700 sm:text-xl sm:leading-relaxed">
@@ -21,12 +21,12 @@ const family = await loadFamily('greek');
         nebeneinander, jede mit Belegstelle.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href={graphUrl()} class="bg-aegean px-6 py-3 text-lg font-semibold text-white hover:bg-stone-900">
+        <a href={graphUrl()} class="bg-brand px-6 py-3 text-lg font-semibold text-white hover:bg-stone-900">
           Stammbaum erkunden
         </a>
         <a
           href={sectionUrl('figuren/')}
-          class="bg-white px-6 py-3 text-lg font-semibold text-aegean shadow-[inset_0_0_0_2px_var(--color-aegean)] hover:bg-stone-100"
+          class="bg-white px-6 py-3 text-lg font-semibold text-brand shadow-[inset_0_0_0_2px_var(--color-brand)] hover:bg-stone-100"
         >
           Alle {family.persons.length} Figuren
         </a>
@@ -39,7 +39,7 @@ const family = await loadFamily('greek');
   </section>
 
   <div class="ledge"></div>
-  <section class="bg-aegean pt-24 pb-14 text-white md:pt-7">
+  <section class="bg-brand pt-24 pb-14 text-white md:pt-7">
     <div class="mx-auto max-w-6xl px-4">
       <p class="max-w-md leading-relaxed md:min-h-24">
         Fünf Generationen auf einer Amphore: am Hals Uranos und Gaia, über dem Fuß die Enkel des Zeus. Zieh daran, um
@@ -55,7 +55,7 @@ const family = await loadFamily('greek');
   </section>
 
   <section class="mx-auto grid max-w-6xl gap-x-12 gap-y-5 px-4 py-20 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-    <h2 class="font-display text-4xl leading-tight text-balance text-aegean sm:text-5xl">
+    <h2 class="font-display text-4xl leading-tight text-balance text-brand sm:text-5xl">
       Kein Baum, sondern ein Netz
     </h2>
     <div class="max-w-[62ch] text-lg leading-relaxed text-stone-700">
@@ -68,7 +68,7 @@ const family = await loadFamily('greek');
         Solche Beziehungen passen in keinen klassischen Stammbaum. Hier werden sie als Graph dargestellt, und jede
         Quelle lässt sich einzeln ein- und ausblenden.
       </p>
-      <a href={graphUrl('aphrodite')} class="mt-5 inline-block font-semibold text-aegean underline">
+      <a href={graphUrl('aphrodite')} class="mt-5 inline-block font-semibold text-brand underline">
         Aphrodites Abstammung im Stammbaum ansehen
       </a>
     </div>

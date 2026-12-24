@@ -22,7 +22,10 @@ const sources = defineCollection({
   schema: z.record(
     id,
     z.object({
-      author: z.string(),
+      /** Fehlt bei Texten, deren Verfasser niemand kennt. */
+      author: z.string().optional(),
+      /** Kurzname an den Linien des Stammbaums; ohne Angabe steht dort der Autor oder der Titel. */
+      label: z.string().optional(),
       title: z.string(),
       date: z.string(),
       /** Ungefähres Jahr (negativ = v. Chr.), nur für die chronologische Sortierung. */

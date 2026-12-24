@@ -7,15 +7,15 @@ const { figureUrl } = urlsFor('greek');
 ---
 
 <section class="menu mt-24">
-  <div class="meander"></div>
+  <div class="ornament"></div>
   <div class="grid gap-x-14 gap-y-10 px-5 pt-10 pb-12 sm:px-12 md:grid-cols-2">
     <div>
-      <h2 class="font-display text-3xl leading-tight text-aegean">Woher kommen die Zahlen?</h2>
+      <h2 class="font-display text-3xl leading-tight text-brand">Woher kommen die Zahlen?</h2>
       <dl class="mt-5 space-y-4">
         {
           DATING_KEYS.map((key) => (
             <div>
-              <dt class="font-bold text-aegean">{DATINGS[key].label}</dt>
+              <dt class="font-bold text-brand">{DATINGS[key].label}</dt>
               <dd class="text-stone-700">{DATINGS[key].text}</dd>
             </div>
           ))
@@ -27,7 +27,7 @@ const { figureUrl } = urlsFor('greek');
       </p>
     </div>
     <div>
-      <h2 class="font-display text-3xl leading-tight text-aegean">Wo es nicht aufgeht</h2>
+      <h2 class="font-display text-3xl leading-tight text-brand">Wo es nicht aufgeht</h2>
       <ul class="mt-5 space-y-4 text-stone-700">
         <li>
           Von <a class="underline" href={figureUrl('kadmos')}>Kadmos</a> bis zum Krieg um Theben sind es laut Chronik
@@ -45,5 +45,5 @@ const { figureUrl } = urlsFor('greek');
       </ul>
     </div>
   </div>
-  <div class="meander"></div>
+  <div class="ornament"></div>
 </section>

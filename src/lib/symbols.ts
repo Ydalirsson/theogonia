@@ -69,6 +69,22 @@ export const SYMBOLS = {
     label: `${ATTRIBUTE} Granatapfel`,
     body: '<circle cx="12" cy="14.5" r="7"/><path d="M9.5 7.7 8 3l4 2 4-2-1.5 4.7"/><g fill="currentColor" stroke="none"><circle cx="9.3" cy="13" r="1.3"/><circle cx="14.7" cy="13" r="1.3"/><circle cx="12" cy="17" r="1.3"/></g>',
   },
+  speer: { label: `${ATTRIBUTE} Speer`, body: '<path d="M3 21 15.5 8.5M14 10l1-6 6-1-1 6z"/>' },
+  mjoelnir: {
+    label: `${ATTRIBUTE} Thors Hammer`,
+    body: '<path d="M10 3h4v9h7l-2 7h-5l-2 2.5L10 19H5l-2-7h7z"/>',
+  },
+  horn: { label: `${ATTRIBUTE} Horn`, body: '<path d="M3 5c1 9 7 15 18 15v-6C13 14 8 11 7 4zM16 13.2v6.4M7.5 7.5l-3.7 1.8"/>' },
+  apfel: {
+    label: `${ATTRIBUTE} Apfel`,
+    body: '<path d="M12 8c-2-1.5-8-1.5-8 4.5S8.5 22 12 20c3.5 2 8-3.5 8-9.500S14 6.5 12 8zM12 8c0-2.5 1-4.5 3.5-5.5"/>',
+  },
+  mistel: {
+    label: `${ATTRIBUTE} Mistelzweig`,
+    body: '<path d="M12 21v-9M12 12C5 13 3 8 3 4c6 0 9 3 9 8zM12 12c7 1 9-4 9-8-6 0-9 3-9 8z"/><g fill="currentColor" stroke="none"><circle cx="9.5" cy="16.5" r="1.7"/><circle cx="14.5" cy="16.5" r="1.7"/></g>',
+  },
+  schiff: { label: `${ATTRIBUTE} Schiff`, body: '<path d="M2 11c1 6 4 8 10 8s9-2 10-8M12 19V3M12 4h6v7h-6"/>' },
+  ski: { label: `${ATTRIBUTE} Ski`, body: '<path d="M6 22V6c0-2 1-4 3-4M12 22V6c0-2 1-4 3-4M19 8v14M17 19h4"/>' },
   aeskulapstab: {
     label: `${ATTRIBUTE} Äskulapstab`,
     body: '<path d="M12 2v20M7.5 6.5C7.5 3 16 3.5 16 7S8 10.5 8 13.5s7 2 7 4.5-3 2.5-5.5 2"/>',
