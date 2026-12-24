@@ -1,0 +1,256 @@
+# Zeitstrahl (src/pages/zeitstrahl.astro). Der Schlüssel ist die Sprungmarke auf der Seite.
+#
+# Ereignisse stehen in der Reihenfolge, in der sie erscheinen. Jede Jahreszahl unter `dates` stammt aus einer antiken
+# Zeitrechnung (`by`, siehe src/lib/dating.ts); `year` ist das Jahr v. Chr. Wo die Antike keine Zahl nennt, steht unter
+# `when` eine Dauer oder ein Abstand aus dem Mythos selbst. `label` setzt das Ereignis auf die Übersicht im Seitenkopf.
+
+anfang:
+  order: 1
+  title: Die Welt entsteht
+  short: Weltentstehung
+  span: vor aller Zeitrechnung
+  text: Noch gibt es weder Menschen noch Olympier. Aus dem Chaos kommen die Urgottheiten, und mit ihnen beginnt der Stammbaum.
+  events:
+    - title: Am Anfang ist das Chaos
+      text: Nach dem Chaos entstehen Gaia, Tartaros und Eros. Eltern haben sie keine.
+      when: der allererste Moment
+      figures: [chaos, gaia, tartaros, eros]
+      source: Hesiod, Theogonie 116–122
+    - title: Gaia bringt den Himmel hervor
+      text: Gaia gebiert Uranos ohne Vater und bekommt danach mit ihm die Titanen. Kronos ist der jüngste von ihnen.
+      when: eine Generation später
+      figures: [gaia, uranos, kronos]
+      source: Hesiod, Theogonie 126–138
+
+titanen:
+  order: 2
+  title: Kronos und die Titanen
+  short: Titanen
+  span: ohne Jahreszahlen
+  text: Die zweite Göttergeneration stürzt die erste und fürchtet von da an die dritte.
+  events:
+    - title: Kronos stürzt seinen Vater
+      text: Mit einer Sichel entmannt er Uranos. Aus dem Blut entstehen Erinyen und Giganten, aus dem Schaum im Meer Aphrodite.
+      when: Ende der ersten Herrschaft
+      figures: [kronos, uranos, erinyen, giganten, aphrodite]
+      source: Hesiod, Theogonie 154–206
+    - title: Das Goldene Zeitalter
+      text: Unter Kronos lebt das erste Menschengeschlecht ohne Arbeit, Alter und Sorgen. Es ist das erste von fünf Zeitaltern.
+      when: solange Kronos herrscht
+      figures: [kronos]
+      source: Hesiod, Werke und Tage 109–126
+    - title: Zeus wird auf Kreta versteckt
+      text: Kronos verschlingt seine Kinder gleich nach der Geburt. Rhea gibt ihm statt des jüngsten einen Stein in Windeln.
+      when: Kindheit des Zeus
+      figures: [zeus, rhea, kronos, hestia, demeter, hera, hades, poseidon]
+      source: Hesiod, Theogonie 453–506
+
+olymp:
+  order: 3
+  title: Zeus übernimmt
+  short: Zeus
+  span: ohne Jahreszahlen, am Ende die Flut
+  text: Die Olympier erobern die Macht und teilen die Welt unter sich auf. Mit den Menschen gibt es bald Ärger.
+  events:
+    - title: Der Kampf gegen die Titanen
+      text: Olympier und Titanen sind gleich stark, bis Zeus die hundertarmigen Hekatoncheiren befreit.
+      when: volle zehn Jahre lang
+      figures: [zeus, kronos, hekatoncheiren]
+      source: Hesiod, Theogonie 617–735
+    - title: Die Welt wird verlost
+      text: Zeus zieht den Himmel, Poseidon das Meer, Hades die Unterwelt. Erde und Olymp gehören allen dreien.
+      when: gleich nach dem Sieg
+      figures: [zeus, poseidon, hades]
+      source: Homer, Ilias 15.187–193
+    - title: Athena springt aus dem Kopf des Zeus
+      text: Zeus verschlingt die schwangere Metis, weil ihm ein Nachfolger prophezeit ist. So endet die Kette der gestürzten Väter.
+      when: zu Beginn seiner Herrschaft
+      figures: [athena, zeus, metis]
+      source: Hesiod, Theogonie 886–900 und 924–926
+    - title: Prometheus stiehlt das Feuer
+      text: Er bringt es den Menschen in einem hohlen Stängel. Zur Strafe lässt Zeus die erste Frau erschaffen, Pandora.
+      when: als Götter und Menschen sich trennen
+      figures: [prometheus, pandora, epimetheus, zeus]
+      source: Hesiod, Theogonie 535–616
+    - title: Die große Flut
+      text: Neun Tage und Nächte treiben Deukalion und Pyrrha in einem Kasten über das Wasser. Danach werfen sie Steine hinter sich, und daraus werden neue Menschen.
+      dates:
+        - { year: 1528, by: paros }
+      label: Flut
+      figures: [deukalion, pyrrha, zeus]
+      source: Parische Chronik 4; Pseudo-Apollodor, Bibliotheke 1.7.2
+
+gruender:
+  order: 4
+  title: Die ersten Helden
+  short: Erste Helden
+  span: 16. und 15. Jahrhundert v. Chr.
+  text: Nach der Flut werden Völker und Städte gegründet. Ab hier rechnen antike Gelehrte mit echten Jahreszahlen.
+  events:
+    - title: Die Griechen bekommen ihren Namen
+      text: Hellen herrscht im Norden, und nach ihm nennen sich die Griechen bis heute Hellenen.
+      dates:
+        - { year: 1520, by: paros }
+      figures: [hellen, deukalion]
+      source: Parische Chronik 6
+    - title: Kadmos gründet Theben
+      text: Er sucht seine Schwester Europa, die Zeus als Stier nach Kreta entführt hat, und erschlägt dabei den Drachen des Ares. Dafür muss er dem Gott acht Jahre dienen.
+      dates:
+        - { year: 1518, by: paros }
+      label: Theben gegründet
+      figures: [kadmos, europa, harmonia, ares]
+      source: Parische Chronik 7; Pseudo-Apollodor, Bibliotheke 3.1.1 und 3.4.1–2
+    - title: Demeter bringt das Getreide
+      text: Auf der Suche nach ihrer geraubten Tochter Persephone kommt Demeter nach Athen und lehrt die Menschen den Ackerbau.
+      dates:
+        - { year: 1409, by: paros, uncertain: true }
+      label: Getreide
+      figures: [demeter, persephone, hades]
+      source: Parische Chronik 12
+    - title: Perseus enthauptet Medusa
+      text: Auf dem Rückweg rettet er Andromeda vor einem Meeresungeheuer. Herakles wird sein Urenkel sein.
+      when: drei Generationen vor Herakles
+      figures: [perseus, medusa, andromeda]
+      source: Pseudo-Apollodor, Bibliotheke 2.4.2–3
+    - title: Bellerophon besiegt die Chimaira
+      text: Vorn Löwe, in der Mitte Ziege, hinten Schlange. Zwei Enkel des Bellerophon kämpfen später vor Troja.
+      when: zwei Generationen vor Troja
+      figures: [bellerophon, chimaira, sarpedon]
+      source: Homer, Ilias 6.152–211
+
+helden:
+  order: 5
+  title: Die große Heldenzeit
+  short: Heldenzeit
+  span: die Generationen vor Troja
+  text: Fast alle berühmten Abenteuer drängen sich in wenigen Jahrzehnten. Die Helden kennen einander und fahren zusammen zur See.
+  events:
+    - title: Herakles dient zwölf Jahre
+      text: Das Orakel schickt ihn zu König Eurystheus, für den er seine berühmten Arbeiten erledigt. Herodot setzt ihn rund 900 Jahre vor seine eigene Zeit.
+      dates:
+        - { year: 1350, by: herodot, approx: true }
+      label: Herakles
+      figures: [herakles, alkmene, zeus]
+      source: Pseudo-Apollodor, Bibliotheke 2.4.12; Herodot 2.145
+    - title: Der Kampf gegen die Giganten
+      text: Ein Orakel sagt, dass die Götter nur mit Hilfe eines Sterblichen siegen können. Also holen sie Herakles.
+      when: zu Lebzeiten des Herakles
+      figures: [giganten, herakles, athena, zeus]
+      source: Pseudo-Apollodor, Bibliotheke 1.6.1–2
+    - title: Die Fahrt der Argonauten
+      text: Jason holt das Goldene Vlies. An Bord sind auch Peleus, Telamon und Laertes, die Väter von Achilleus, Aias und Odysseus.
+      when: eine Generation vor Troja
+      figures: [jason, medea, herakles, orpheus, peleus, telamon, laertes]
+      source: Pseudo-Apollodor, Bibliotheke 1.9.16–28
+    - title: Theseus tötet den Minotauros
+      text: Der Faden der Ariadne führt ihn wieder aus dem Labyrinth. Weil er das schwarze Segel nicht wechselt, stürzt sich sein Vater Aigeus in den Tod.
+      when: kurz bevor er König wird
+      figures: [theseus, minotauros, ariadne, minos, aigeus]
+      source: Pseudo-Apollodor, Epitome 1.7–10
+    - title: Theseus wird König von Athen
+      text: Er vereint zwölf Orte zu einer einzigen Stadt.
+      dates:
+        - { year: 1259, by: paros }
+      label: Theseus
+      figures: [theseus]
+      source: Parische Chronik 20
+    - title: Ödipus löst das Rätsel der Sphinx
+      text: Er hat unwissentlich seinen Vater Laios erschlagen und heiratet zum Lohn unwissentlich seine Mutter.
+      when: eine Generation vor dem Krieg um Theben
+      figures: [oedipus, sphinx, laios, iokaste]
+      source: Pseudo-Apollodor, Bibliotheke 3.5.7–9
+    - title: Sieben gegen Theben
+      text: Die Söhne des Ödipus töten sich gegenseitig im Zweikampf. Antigone begräbt ihren Bruder trotz Verbots. Zehn Jahre später erobern die Söhne der Angreifer die Stadt.
+      dates:
+        - { year: 1251, by: paros }
+      label: Krieg um Theben
+      figures: [eteokles, polyneikes, antigone]
+      source: Parische Chronik 22; Pseudo-Apollodor, Bibliotheke 3.6.1–3.7.2
+
+troja:
+  order: 6
+  title: Der Krieg um Troja
+  short: Troja
+  span: zehn Jahre
+  text: Er ist der Fixpunkt der antiken Zeitrechnung. Wer ein altes Ereignis datieren wollte, zählte die Jahre bis Troja.
+  events:
+    - title: Paris entscheidet sich für Aphrodite
+      text: Eris wirft einen Apfel als Schönheitspreis zwischen Hera, Athena und Aphrodite. Aphrodite verspricht dem Schiedsrichter Paris die schöne Helena und gewinnt.
+      when: einige Jahre vor dem Krieg
+      figures: [paris, eris, aphrodite, hera, athena, helena]
+      source: Pseudo-Apollodor, Epitome 3.1–3; Homer, Ilias 24.25–30
+    - title: Die Griechen ziehen in den Krieg
+      text: Agamemnon führt das Heer an, um Helena für seinen Bruder Menelaos zurückzuholen. Der Seher Kalchas sagt zehn Jahre voraus.
+      dates:
+        - { year: 1218, by: paros }
+        - { year: 1194, by: eratosthenes }
+      label: Troja beginnt
+      figures: [agamemnon, menelaos, helena, achilleus, odysseus]
+      source: Parische Chronik 23; Pseudo-Apollodor, Epitome 3.15
+    - title: Achilleus tötet Hektor
+      text: Davon erzählt die Ilias. Sie schildert nur wenige Wochen des langen Krieges.
+      when: im zehnten Kriegsjahr
+      figures: [achilleus, hektor, priamos]
+      source: Homer, Ilias 22
+    - title: Troja fällt
+      text: Die Griechen kommen im hölzernen Pferd in die Stadt. Die Parische Chronik ist hier so genau wie sonst nirgends und nennt sogar den Tag.
+      dates:
+        - { year: 1209, by: paros }
+        - { year: 1184, by: eratosthenes }
+      label: Troja fällt
+      figures: [odysseus, neoptolemos, priamos]
+      source: Parische Chronik 24; Homer, Odyssee 8.492–520; Pseudo-Apollodor, Epitome 5.14–21
+
+ende:
+  order: 7
+  title: Die letzten Helden
+  short: Letzte Helden
+  span: eine Generation nach Troja
+  text: Viele Sieger sterben auf der Heimfahrt oder zu Hause. Mit ihren Kindern hören die Sagen auf.
+  events:
+    - title: Aineias entkommt
+      text: Er trägt seinen Vater Anchises aus der brennenden Stadt. Die Römer sehen in ihm später ihren Stammvater.
+      when: in der Nacht, in der Troja fällt
+      figures: [aineias, anchises]
+      source: Pseudo-Apollodor, Epitome 5.21
+    - title: Orestes rächt seinen Vater
+      text: Agamemnon wird nach der Heimkehr ermordet. Bei Homer kommt Orestes erst im achten Jahr als Rächer, die Parische Chronik setzt seinen Prozess schon kurz nach Trojas Fall an.
+      dates:
+        - { year: 1208, by: paros, uncertain: true }
+      figures: [orestes, agamemnon, klytaimnestra]
+      source: Parische Chronik 25; Homer, Odyssee 3.303–308
+    - title: Odysseus kommt nach Hause
+      text: Zehn Jahre Krieg und zehn Jahre Irrfahrt liegen hinter ihm. Penelope und Telemachos haben gewartet.
+      when: im zwanzigsten Jahr nach seiner Abfahrt
+      figures: [odysseus, penelope, telemachos, kalypso, kirke]
+      source: Homer, Odyssee 16.206
+    - title: Telegonos tötet Odysseus
+      text: Der Sohn der Kirke sucht seinen Vater und erkennt ihn zu spät. Es ist eine der letzten Heldensagen überhaupt.
+      when: eine Generation nach Troja
+      figures: [telegonos, odysseus, kirke]
+      source: Pseudo-Apollodor, Epitome 7.36
+
+geschichte:
+  order: 8
+  title: Und dann beginnt die Geschichte
+  short: Danach
+  span: 12. bis 8. Jahrhundert v. Chr.
+  text: Die Götter zeugen keine Helden mehr. Hesiod nennt seine eigene Zeit das eiserne Zeitalter und wäre lieber früher oder später geboren.
+  events:
+    - title: Die Nachkommen des Herakles kehren zurück
+      text: Mit den Dorern übernehmen sie die Peloponnes. Für viele antike Autoren endet hier die Zeit der Mythen.
+      when: achtzig Jahre nach Trojas Fall
+      figures: [herakles]
+      source: Thukydides 1.12; Pseudo-Apollodor, Bibliotheke 2.8.2–4
+    - title: Homer und Hesiod dichten
+      text: Sie geben den Göttern ihre Geschichten. Die heutige Forschung setzt beide später an, ins 8. oder 7. Jahrhundert v. Chr.
+      dates:
+        - { year: 907, by: paros }
+        - { year: 850, by: herodot, approx: true }
+      source: Parische Chronik 29 (Homer); Herodot 2.53
+    - title: Die ersten Olympischen Spiele
+      text: Nach ihnen zählen die Griechen später ihre Jahre. Aus Mythos wird datierbare Geschichte.
+      dates:
+        - { year: 776, by: eratosthenes }
+      figures: [zeus]
+      source: antike Olympiadenrechnung

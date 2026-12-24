@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORY_KEYS } from './lib/categories';
+import { DATING_KEYS } from './lib/dating';
 import { SYMBOL_KEYS } from './lib/symbols';
 
 /** Verweis auf eine andere Figur oder Quelle über ihre ID (= Dateiname ohne .md). */
@@ -66,4 +67,45 @@ const figures = defineCollection({
   }),
 });
 
-export const collections = { figures, sources };
+/** Zeitstrahl: Epochen mit ihren Ereignissen in der Reihenfolge, in der sie auf der Seite stehen. */
+const epochs = defineCollection({
+  loader: file('src/content/epochs.yaml'),
+  schema: z.object({
+    order: z.number().int(),
+    title: z.string(),
+    /** Kurzer Name für die Sprungmarken. */
+    short: z.string(),
+    /** Zeitraum in Worten, z. B. `ohne Jahreszahlen`. */
+    span: z.string(),
+    text: z.string(),
+    events: z
+      .array(
+        z.object({
+          title: z.string(),
+          text: z.string(),
+          /** Antike Datierungen, die wichtigste zuerst. `year` ist das Jahr v. Chr., in dem das attische Jahr begann. */
+          dates: z
+            .array(
+              z.object({
+                year: z.number().int().positive(),
+                by: z.enum(DATING_KEYS),
+                /** Runde Angabe wie „rund 900 Jahre vor meiner Zeit“. */
+                approx: z.boolean().default(false),
+                /** Zahl auf dem Stein beschädigt oder ergänzt. */
+                uncertain: z.boolean().default(false),
+              }),
+            )
+            .default([]),
+          /** Zeitangabe in Worten: Dauer oder Abstand zu einem anderen Ereignis. */
+          when: z.string().optional(),
+          /** Kurzer Name auf der maßstäblichen Übersicht; ohne Angabe erscheint das Ereignis dort nicht. */
+          label: z.string().optional(),
+          figures: z.array(id).default([]),
+          source: z.string(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+export const collections = { figures, sources, epochs };

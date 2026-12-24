@@ -36,11 +36,13 @@ npm run preview   # gebaute Seite lokal ansehen
     ├── content.config.ts          Schema der Content Collections
     ├── content/
     │   ├── figures/*.md           eine Datei pro Figur (Dateiname = ID)
+    │   ├── epochs.yaml            Epochen und Ereignisse des Zeitstrahls
     │   └── sources.yaml           antike Quellen (Hesiod, Homer, …)
     ├── lib/
     │   ├── family.ts              Graph-Modell: Aufbau, Prüfung, Filter, Fokus-Ausschnitt
     │   ├── data.ts                lädt die Collections und baut das Graph-Modell
     │   ├── categories.ts          Kategorien (Titanen, Olympier, …), Farben und Bereiche
+    │   ├── dating.ts              antike Zeitrechnungen und Jahreszahlen des Zeitstrahls
     │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
     │   ├── site.ts                Titel und Beschreibung der Seite
     │   └── url.ts                 Links unter Berücksichtigung des Basis-Pfads
@@ -53,6 +55,7 @@ npm run preview   # gebaute Seite lokal ansehen
     ├── pages/
     │   ├── index.astro            Startseite
     │   ├── stammbaum.astro        Vollbild-Stammbaum (?fokus=zeus&tiefe=2)
+    │   ├── zeitstrahl.astro       Zeitstrahl mit Epochen und Ereignissen
     │   ├── figuren/index.astro    Übersicht aller Figuren
     │   ├── figuren/[id].astro     Detailseite je Figur
     │   ├── data/family.json.ts    Graph-Daten als statisches JSON für den Browser
@@ -106,6 +109,23 @@ parentage:
 ```
 
 Verweist eine Angabe auf eine unbekannte Figur oder Quelle, **bricht der Build mit einer Fehlermeldung ab**.
+
+## Ein Ereignis im Zeitstrahl ergänzen
+
+Epochen und Ereignisse stehen in `src/content/epochs.yaml`, in der Reihenfolge, in der sie erscheinen:
+
+```yaml
+- title: Kadmos gründet Theben
+  text: Er sucht seine Schwester Europa …
+  dates: # nur Jahreszahlen, die ein antiker Autor nennt
+    - { year: 1518, by: paros } # Jahr v. Chr. und Zeitrechnung aus src/lib/dating.ts
+  label: Theben gegründet # optional: Eintrag auf der maßstäblichen Übersicht
+  figures: [kadmos, europa] # IDs, der Build prüft sie
+  source: Parische Chronik 7; Pseudo-Apollodor, Bibliotheke 3.4.1–2
+```
+
+Ohne antike Jahreszahl steht statt `dates` eine Angabe in Worten: `when: zwei Generationen vor Troja`. Der Abstand zu
+heute und zu Trojas Fall wird beim Build berechnet.
 
 ## Datenmodell des Graphen
 
