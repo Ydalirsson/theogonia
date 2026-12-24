@@ -35,12 +35,16 @@ npm run preview   # gebaute Seite lokal ansehen
 └── src/
     ├── content.config.ts          Schema der Content Collections
     ├── content/
-    │   ├── figures/*.md           eine Datei pro Figur (Dateiname = ID)
-    │   ├── epochs.yaml            Epochen und Ereignisse des Zeitstrahls
-    │   └── sources.yaml           antike Quellen (Hesiod, Homer, …)
+    │   └── greek/                 griechische Mythologie; weitere Mythologien bekommen eigene Ordner
+    │       ├── figures/           Figuren, ein Ordner je Gruppe
+    │       │   ├── olympian/      eine Datei pro Figur, z. B. zeus.md (Dateiname = ID)
+    │       │   └── …
+    │       ├── epochs.yaml        Epochen und Ereignisse des Zeitstrahls
+    │       └── sources.yaml       antike Quellen (Hesiod, Homer, …)
     ├── lib/
     │   ├── family.ts              Graph-Modell: Aufbau, Prüfung, Filter, Fokus-Ausschnitt
     │   ├── data.ts                lädt die Collections und baut das Graph-Modell
+    │   ├── figure-loader.ts       liest die Figuren; Ordner = Gruppe, Dateiname = ID
     │   ├── categories.ts          Kategorien (Titanen, Olympier, …), Farben und Bereiche
     │   ├── dating.ts              antike Zeitrechnungen und Jahreszahlen des Zeitstrahls
     │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
@@ -65,8 +69,19 @@ npm run preview   # gebaute Seite lokal ansehen
 
 ## Eine Figur hinzufügen
 
-Neue Datei `src/content/figures/<id>.md` anlegen. Die ID ist der Dateiname und wird für Verweise genutzt
-(nur Kleinbuchstaben, Ziffern, Bindestriche).
+Neue Datei `src/content/greek/figures/<gruppe>/<id>.md` anlegen. Die ID ist der Dateiname und wird für Verweise genutzt
+(nur Kleinbuchstaben, Ziffern, Bindestriche). Sie muss über alle Ordner hinweg eindeutig sein.
+
+Der Ordner bestimmt die Gruppe. Um eine Figur umzusortieren, verschiebt man nur die Datei, Verweise bleiben gültig:
+
+| Ordner       | Gruppe              | Ordner     | Gruppe              |
+| ------------ | ------------------- | ---------- | ------------------- |
+| `primordial` | Urgottheiten        | `nymph`    | Nymphen             |
+| `titan`      | Titanen             | `creature` | Riesen & Fabelwesen |
+| `olympian`   | Olympier            | `hero`     | Halbgötter & Heroen |
+| `deity`      | Weitere Gottheiten  | `mortal`   | Sterbliche          |
+
+Große Gruppen lassen sich bei Bedarf weiter unterteilen, z. B. `hero/troja/hektor.md`. Es zählt der oberste Ordner.
 
 ```markdown
 ---
@@ -74,7 +89,6 @@ name: Aphrodite
 greek: Ἀφροδίτη
 roman: Venus
 aliases: [Kypris, Kythereia]
-category: olympian # primordial | titan | olympian | deity | nymph | creature | hero | mortal
 icon: venus # optional, Zeichen hinter dem Namen aus src/lib/symbols.ts
 domains: [Liebe, Schönheit]
 symbols: [Taube, Myrte]
@@ -108,11 +122,12 @@ parentage:
     ref: "2.1.4"
 ```
 
-Verweist eine Angabe auf eine unbekannte Figur oder Quelle, **bricht der Build mit einer Fehlermeldung ab**.
+Verweist eine Angabe auf eine unbekannte Figur oder Quelle, liegt eine Datei im falschen Ordner oder gibt es eine ID
+doppelt, **bricht der Build mit einer Fehlermeldung ab**.
 
 ## Ein Ereignis im Zeitstrahl ergänzen
 
-Epochen und Ereignisse stehen in `src/content/epochs.yaml`, in der Reihenfolge, in der sie erscheinen:
+Epochen und Ereignisse stehen in `src/content/greek/epochs.yaml`, in der Reihenfolge, in der sie erscheinen:
 
 ```yaml
 - title: Kadmos gründet Theben

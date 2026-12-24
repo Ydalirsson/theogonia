@@ -1,16 +1,20 @@
 import { defineCollection } from 'astro:content';
-import { file, glob } from 'astro/loaders';
+import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORY_KEYS } from './lib/categories';
 import { DATING_KEYS } from './lib/dating';
+import { figureLoader } from './lib/figure-loader';
 import { SYMBOL_KEYS } from './lib/symbols';
+
+/** Jede Mythologie hat ihren eigenen Ordner mit Figuren, Quellen und Epochen. */
+const GREEK = 'src/content/greek';
 
 /** Verweis auf eine andere Figur oder Quelle über ihre ID (= Dateiname ohne .md). */
 const id = z.string().regex(/^[a-z0-9-]+$/, 'IDs bestehen nur aus Kleinbuchstaben, Ziffern und Bindestrichen');
 
 /** Antike Quellen, auf die sich Abstammungs- und Partnerangaben beziehen. */
 const sources = defineCollection({
-  loader: file('src/content/sources.yaml'),
+  loader: file(`${GREEK}/sources.yaml`),
   schema: z.object({
     author: z.string(),
     title: z.string(),
@@ -20,14 +24,15 @@ const sources = defineCollection({
   }),
 });
 
-/** Eine Figur pro Markdown-Datei in src/content/figures/. */
+/** Eine Figur pro Markdown-Datei, sortiert in Ordner je Gruppe (siehe figure-loader.ts). */
 const figures = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/figures' }),
+  loader: figureLoader(`${GREEK}/figures`),
   schema: z.object({
     name: z.string(),
     greek: z.string().optional(),
     roman: z.string().optional(),
     aliases: z.array(z.string()).default([]),
+    /** Kommt aus dem Ordnernamen, nicht aus der Datei. */
     category: z.enum(CATEGORY_KEYS),
     /** Zeichen hinter dem Namen, siehe src/lib/symbols.ts. */
     icon: z.enum(SYMBOL_KEYS).optional(),
@@ -69,7 +74,7 @@ const figures = defineCollection({
 
 /** Zeitstrahl: Epochen mit ihren Ereignissen in der Reihenfolge, in der sie auf der Seite stehen. */
 const epochs = defineCollection({
-  loader: file('src/content/epochs.yaml'),
+  loader: file(`${GREEK}/epochs.yaml`),
   schema: z.object({
     order: z.number().int(),
     title: z.string(),
