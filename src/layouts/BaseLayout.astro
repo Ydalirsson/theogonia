@@ -32,10 +32,10 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     {canonical && <link rel="canonical" href={canonical} />}
   </head>
-  <body class="flex min-h-dvh flex-col bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
-    <header class="border-b border-stone-200 dark:border-stone-800">
+  <body class="flex min-h-dvh flex-col text-stone-900">
+    <header class="border-b border-stone-300">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <a href={withBase()} class="font-serif text-lg font-semibold tracking-tight">{SITE.title}</a>
+        <a href={withBase()} class="font-serif text-xl sm:text-2xl">{SITE.title}</a>
         <nav aria-label="Hauptnavigation">
           <ul class="flex gap-5 text-sm">
             {

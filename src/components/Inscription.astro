@@ -1,0 +1,31 @@
+---
+/**
+ * Die griechischen Namen der Götter als Inschrift im Stoichedon-Stil: Großbuchstaben im Raster, ohne
+ * Wortabstand. Jeder Name ist ein Link zur Figur.
+ */
+import { loadFamily } from '../lib/data';
+import { figureUrl } from '../lib/url';
+
+const family = await loadFamily();
+const ORDER = ['olympian', 'titan', 'primordial', 'deity'];
+
+/** Inschriften kannten weder Akzente noch Kleinbuchstaben. */
+const capitals = (greek: string) =>
+  [...greek.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()].filter((letter) => /\p{L}/u.test(letter));
+
+const figures = family.persons
+  .filter((p) => p.greek && ORDER.includes(p.category))
+  .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category));
+---
+
+<p class="inscription" lang="grc">
+  {
+    figures.map((p) => (
+      <a href={figureUrl(p.id)} aria-label={p.name} title={p.name}>
+        {capitals(p.greek!).map((letter) => (
+          <span aria-hidden="true">{letter}</span>
+        ))}
+      </a>
+    ))
+  }
+</p>

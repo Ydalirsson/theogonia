@@ -1,27 +1,161 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* Entwurf „Marmor“: helle Steintafel, unabhängig von der Systemeinstellung. */
+@custom-variant dark (&:where(.nie-dunkel, .nie-dunkel *));
+
+@font-face {
+  font-family: 'GFS Didot';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/gfs-didot-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'GFS Didot';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/gfs-didot-greek-400-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'GFS Didot';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/gfs-didot-greek-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-greek-400-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/literata-greek-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/literata-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/literata-greek-600-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'Literata';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/literata-greek-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+
+@theme {
+  --font-sans: 'Literata', Georgia, serif;
+  /* GFS Didot ist die klassische griechische Buchschrift. */
+  --font-serif: 'GFS Didot', 'Literata', serif;
+
+  /* Kühles Marmorgrau statt des warmen „stone“ von Tailwind. */
+  --color-stone-50: #eef0f2;
+  --color-stone-100: #e3e6e9;
+  --color-stone-200: #cfd4d9;
+  --color-stone-300: #b4bbc2;
+  --color-stone-400: #8c959e;
+  --color-stone-500: #59626b;
+  --color-stone-600: #434b53;
+  --color-stone-700: #363c43;
+  --color-stone-800: #262b30;
+  --color-stone-900: #191d21;
+  --color-stone-950: #101316;
+}
+
 /*
- * Farben für Kategorien und Graph. Die drei Kategorienfarben sind auf
- * Farbsehschwäche geprüft (jeweils alle Paare gegeneinander, hell auf #ffffff,
- * dunkel auf #1c1917). Mehr als drei Farben würden im Graphen nicht mehr sicher
- * unterscheidbar sein, deshalb sind weitere Kategorien neutral.
+ * Farben für Kategorien und Graph: Reste antiker Bemalung auf Marmor. Die drei Kategorienfarben sind
+ * auf Farbsehschwäche geprüft (alle Paare gegeneinander, Kontrast zur Karte mindestens 3:1).
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --cat-1: light-dark(#257de0, #338ced);
-  --cat-2: light-dark(#f47230, #e76624);
-  --cat-3: light-dark(#00b894, #00a888);
-  --cat-neutral: light-dark(#a8a29e, #78716c);
-  --cat-strong: light-dark(#1c1917, #f5f5f4);
+  /* Mit diesem Rot malten griechische Steinmetze die Buchstaben aus. */
+  --miltos: #a8321f;
 
-  --graph-surface: light-dark(#ffffff, #1c1917);
-  --graph-node-bg: light-dark(#ffffff, #292524);
-  --graph-node-border: light-dark(#d6d3d1, #44403c);
-  --graph-text: light-dark(#1c1917, #f5f5f4);
-  --graph-text-muted: light-dark(#57534e, #a8a29e);
-  --graph-edge: light-dark(#78716c, #a8a29e);
+  --cat-1: #1b4f9c;
+  --cat-2: #d2552f;
+  --cat-3: #2f9e8a;
+  --cat-neutral: #aab2ba;
+  --cat-strong: #191d21;
+
+  --graph-surface: #eceff1;
+  --graph-node-bg: #ffffff;
+  --graph-node-border: #cfd4d9;
+  --graph-text: #191d21;
+  --graph-text-muted: #59626b;
+  --graph-edge: #8c959e;
+}
+
+body {
+  background: #eceff1 url('../assets/marmor.svg') center / cover fixed;
+}
+
+a.underline:hover {
+  color: var(--miltos);
+}
+
+/* ---------- Inschrift auf der Startseite ---------- */
+
+/*
+ * Stoichedon: griechische Inschriften setzten die Buchstaben in ein strenges Raster, ohne Abstand
+ * zwischen den Wörtern. Jeder Buchstabe ist deshalb gleich breit.
+ */
+.inscription {
+  --cell: clamp(1.25rem, 2.35vw, 2.1rem);
+  font: 400 calc(var(--cell) * 0.86) / var(--cell) var(--font-serif);
+  color: #757e88;
+  text-shadow: 0 1px 0 #fff;
+  overflow-wrap: anywhere;
+}
+
+.inscription span {
+  display: inline-block;
+  width: var(--cell);
+  height: calc(var(--cell) * 1.12);
+  text-align: center;
+}
+
+.inscription a {
+  outline: none;
+  transition: color 500ms;
+}
+
+.inscription a:is(:hover, :focus-visible) {
+  color: var(--miltos);
+  transition-duration: 0ms;
 }
 
 /* ---------- Graph ---------- */
@@ -349,4 +483,36 @@
 
 .legend-line--contested {
   border-top-style: dashed;
+}
+
+/* ---------- Stammbaum auf Stein ---------- */
+
+/* React Flow folgt sonst der Systemeinstellung (dunkle Knöpfe und Rollbalken). */
+.family-graph .react-flow {
+  color-scheme: light;
+}
+
+.person-node,
+.person-group,
+.graph-panel,
+.graph-select {
+  border-radius: 0;
+}
+
+.person-node__name {
+  font-weight: 600;
+}
+
+.person-node:hover,
+.person-node--focus {
+  border-color: var(--graph-text);
+}
+
+.person--pinned.person--pinned {
+  outline-color: var(--miltos);
+}
+
+.graph-edge--active {
+  stroke: var(--miltos) !important;
+  stroke-width: 2;
 }
