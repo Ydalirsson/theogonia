@@ -4,14 +4,11 @@
  * Wortabstand. Jeder Name ist ein Link zur Figur.
  */
 import { loadFamily } from '../lib/data';
+import { capitals } from '../lib/greek';
 import { figureUrl } from '../lib/url';
 
 const family = await loadFamily();
-const ORDER = ['olympian', 'titan', 'primordial', 'deity'];
-
-/** Inschriften kannten weder Akzente noch Kleinbuchstaben. */
-const capitals = (greek: string) =>
-  [...greek.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()].filter((letter) => /\p{L}/u.test(letter));
+const ORDER = ['olympian', 'titan', 'primordial'];
 
 const figures = family.persons
   .filter((p) => p.greek && ORDER.includes(p.category))
@@ -21,7 +18,7 @@ const figures = family.persons
 <p class="inscription" lang="grc">
   {
     figures.map((p) => (
-      <a href={figureUrl(p.id)} aria-label={p.name} title={p.name}>
+      <a href={figureUrl(p.id)} aria-label={p.name} title={p.name} class:list={[p.category === 'titan' && 'max-sm:hidden']}>
         {capitals(p.greek!).map((letter) => (
           <span aria-hidden="true">{letter}</span>
         ))}

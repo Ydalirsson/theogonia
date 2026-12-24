@@ -26,25 +26,26 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#0b4a96" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     {canonical && <link rel="canonical" href={canonical} />}
   </head>
   <body class="flex min-h-dvh flex-col text-stone-900">
-    <header class="border-b border-stone-300">
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <a href={withBase()} class="font-serif text-xl sm:text-2xl">{SITE.title}</a>
+    <header class="relative overflow-hidden bg-aegean text-white">
+      <div class="relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
+        <a href={withBase()} class="font-serif font-semibold min-[22.5rem]:text-lg sm:text-2xl">{SITE.title}</a>
         <nav aria-label="Hauptnavigation">
-          <ul class="flex gap-5 text-sm">
+          <ul class="flex gap-2.5 text-[0.8125rem] min-[22.5rem]:text-sm sm:gap-6 sm:text-base">
             {
               nav.map((item) => (
                 <li>
                   <a
                     href={item.href}
                     aria-current={isCurrent(item.href) ? 'page' : undefined}
-                    class="hover:underline aria-[current=page]:font-semibold"
+                    class="py-2 decoration-2 underline-offset-[0.4em] hover:underline aria-[current=page]:underline"
                   >
                     {item.label}
                   </a>
@@ -54,7 +55,9 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
           </ul>
         </nav>
       </div>
+      <slot name="band" />
     </header>
+    <div class="meander"></div>
 
     <main class="flex-1">
       <slot />
@@ -62,12 +65,19 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
 
     {
       !bare && (
-        <footer class="border-t border-stone-200 py-6 text-sm text-stone-500 dark:border-stone-800 dark:text-stone-400">
-          <div class="mx-auto max-w-6xl px-4">
-            Angaben zur Abstammung mit Belegstellen aus antiken Quellen – Abweichungen zwischen den Autoren sind
-            gewollt und werden im Stammbaum sichtbar gemacht.
+        <>
+        <div class="meander"></div>
+        <footer class="bg-aegean py-10 text-white">
+          <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4">
+            <p class="max-w-xl text-sm leading-relaxed">
+              Angaben zur Abstammung mit Belegstellen aus antiken Quellen. Abweichungen zwischen den Autoren sind
+              gewollt und werden im Stammbaum sichtbar gemacht.
+            </p>
+            {/* „Ende“, so schlossen griechische Schreiber ihre Handschriften ab. */}
+            <span aria-hidden="true" lang="el" class="font-serif text-4xl font-semibold tracking-wider text-[#8db4e2]">ΤΕΛΟΣ</span>
           </div>
         </footer>
+        </>
       )
     }
   </body>

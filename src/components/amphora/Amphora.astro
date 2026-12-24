@@ -1,0 +1,262 @@
+---
+/**
+ * Amphore mit fünf Generationen: am Hals der Anfang, über dem Fuß die Enkel des Zeus. Jeder Name
+ * führt zur Figur. Lässt sich mit Maus, Finger oder den beiden Knöpfen drehen.
+ */
+import { loadFamily } from '../../lib/data';
+import { figureUrl } from '../../lib/url';
+import {
+  band, handles, HEIGHT, letterTransform, mouth, ORNAMENTS, ornamentPath, patchPath, placeNames, WIDTH, type OrnamentKey,
+} from './geometry';
+
+/** Namensfriese von oben nach unten: Grundlinie, Schriftgröße und wie viele Namen vorn mittig stehen. */
+const ROWS = [
+  { generation: 1, z: 94, size: 17, front: 1, ids: ['uranos'] },
+  { generation: 1, z: 122, size: 17, front: 1, ids: ['gaia'] },
+  {
+    generation: 2, z: 272, size: 20, front: 2,
+    ids: ['kronos', 'rhea', 'okeanos', 'tethys', 'hyperion', 'theia', 'iapetos', 'themis'],
+  },
+  { generation: 3, z: 367, size: 38, front: 1, ids: ['zeus', 'poseidon', 'hades', 'hestia', 'demeter', 'hera'] },
+  { generation: 4, z: 451, size: 22, front: 2, ids: ['apollon', 'artemis', 'hermes', 'helena', 'perseus', 'athena'] },
+  {
+    generation: 4, z: 481, size: 22, front: 1,
+    ids: ['dionysos', 'herakles', 'persephone', 'minos', 'hephaistos', 'ares'],
+  },
+  {
+    generation: 5, z: 531, size: 18, front: 1,
+    ids: ['harmonia', 'asklepios', 'orpheus', 'ariadne', 'autolykos', 'phobos', 'pan'],
+  },
+];
+const ON_BLUE = 4;
+
+const family = await loadFamily();
+const persons = new Map(family.persons.map((p) => [p.id, p]));
+
+// Jede Figur muss von jemandem aus der Generation darüber abstammen, sonst bricht der Build ab.
+for (const { generation, ids } of ROWS) {
+  const above = new Set(ROWS.filter((r) => r.generation === generation - 1).flatMap((r) => r.ids));
+  for (const id of ids) {
+    if (!persons.has(id)) throw new Error(`Amphore: Figur "${id}" fehlt`);
+    const parents = family.unions.filter((u) => u.descents.some((d) => d.child === id)).flatMap((u) => u.parents);
+    if (generation > 1 && !parents.some((p) => above.has(p)))
+      throw new Error(`Amphore: "${id}" stammt von niemandem aus Generation ${generation - 1} ab`);
+  }
+}
+
+const rows = ROWS.map((row) => ({
+  ...row,
+  names: placeNames(row.ids.map((id) => persons.get(id)!.name.toUpperCase()), row.z, row.size, row.front),
+}));
+const sides = handles(0);
+---
+
+<figure class="amphora">
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="Amphore mit fünf Generationen, von Uranos und Gaia bis zu den Enkeln des Zeus">
+    <defs>
+      <linearGradient id="amphora-glaze">
+        <stop offset="0" stop-color="#04183a" stop-opacity=".42"></stop>
+        <stop offset=".2" stop-color="#04183a" stop-opacity=".06"></stop>
+        <stop offset=".3" stop-color="#fff" stop-opacity=".2"></stop>
+        <stop offset=".42" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset=".66" stop-color="#04183a" stop-opacity=".05"></stop>
+        <stop offset="1" stop-color="#04183a" stop-opacity=".5"></stop>
+      </linearGradient>
+    </defs>
+
+    <ellipse class="amphora__shadow" cx={mouth.cx} cy="731" rx="92" ry="9"></ellipse>
+    <g class="amphora__handles" data-layer="back">
+      {sides.map((h) => <path d={h.front ? '' : h.d} />)}
+    </g>
+
+    <path class="blue" d={band(38, 726)}></path>
+    <path class="clay" d={band(717, 726)}></path>
+    <path class="white" d={band(52, 152)}></path>
+    <path class="white" d={band(158, 162)}></path>
+    <path class="white" d={band(246, 283)}></path>
+    <path class="white" d={band(322, 380)}></path>
+    <path class="white" d={band(496, 499)}></path>
+    <path class="white" d={band(505, 545)}></path>
+    <path class="white" d={band(551, 678)}></path>
+    {
+      (Object.keys(ORNAMENTS) as OrnamentKey[]).map((key) => (
+        <path class={key === 'strahlen' ? 'blue' : 'white'} data-ornament={key} d={ornamentPath(key, 0)} />
+      ))
+    }
+
+    {
+      rows.map((row) => (
+        <g class:list={['amphora__row', row.generation === ON_BLUE && 'amphora__row--on-blue']} style={`font-size: ${row.size}px`}>
+          {row.names.map(({ letters, patch }, i) => (
+            <a href={figureUrl(row.ids[i]!)} aria-label={persons.get(row.ids[i]!)!.name} draggable="false">
+              <path data-patch={patch.map((n) => n.toFixed(4)).join(' ')} d={patchPath(patch, 0)} />
+              {letters.map((l) => {
+                const transform = letterTransform(l.theta, l.z, 0);
+                return (
+                  <text
+                    aria-hidden="true"
+                    data-at={`${l.theta.toFixed(4)} ${l.z}`}
+                    transform={transform ?? undefined}
+                    visibility={transform ? undefined : 'hidden'}
+                  >
+                    {l.letter}
+                  </text>
+                );
+              })}
+            </a>
+          ))}
+        </g>
+      ))
+    }
+
+    <path class="amphora__glaze" d={band(52, 726)} fill="url(#amphora-glaze)"></path>
+    <path class="blue" d={band(14, 48)}></path>
+    <path class="amphora__glaze" d={band(14, 48)} fill="url(#amphora-glaze)"></path>
+    <ellipse class="clay" {...mouth}></ellipse>
+    <ellipse class="amphora__inside" {...mouth} rx={mouth.rx - 7} ry={mouth.ry - 2.4} cy={mouth.cy + 0.8}></ellipse>
+
+    <g class="amphora__handles" data-layer="front">
+      {sides.map((h) => <path d={h.front ? h.d : ''} />)}
+    </g>
+  </svg>
+  <div class="amphora__controls" hidden>
+    <button type="button" data-turn="1" aria-label="Amphore nach rechts drehen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a9 5 0 1 0-3.5 7M20 3.5V9.5H14"></path></svg>
+    </button>
+    <span>Drehen</span>
+    <button type="button" data-turn="-1" aria-label="Amphore nach links drehen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a9 5 0 1 1 3.5 7M4 3.5V9.5H10"></path></svg>
+    </button>
+  </div>
+</figure>
+
+<script>
+  import {
+    handles, letterTransform, normalize, ornamentPath, patchPath, type OrnamentKey, type PlacedName,
+  } from './geometry';
+
+  /** So viele Pixel des Bauchs entsprechen einer Bogeneinheit: Die Oberfläche folgt dem Finger. */
+  const BELLY = 193 / 440;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.amphora')) {
+    const svg = figure.querySelector('svg')!;
+    const ornaments = [...svg.querySelectorAll<SVGPathElement>('[data-ornament]')];
+    const letters = [...svg.querySelectorAll<SVGTextElement>('[data-at]')].map((el) => {
+      const [theta, z] = el.dataset.at!.split(' ').map(Number) as [number, number];
+      return { el, theta, z };
+    });
+    const patches = [...svg.querySelectorAll<SVGPathElement>('[data-patch]')].map((el) => ({
+      el,
+      patch: el.dataset.patch!.split(' ').map(Number) as PlacedName['patch'],
+    }));
+    const layer = (name: string) => [...svg.querySelectorAll<SVGPathElement>(`[data-layer=${name}] path`)];
+    const [back, front] = [layer('back'), layer('front')];
+
+    let turn = 0;
+    let frame = 0;
+
+    const draw = () => {
+      for (const el of ornaments) el.setAttribute('d', ornamentPath(el.dataset.ornament as OrnamentKey, turn));
+      for (const { el, patch } of patches) el.setAttribute('d', patchPath(patch, turn));
+      for (const { el, theta, z } of letters) {
+        const transform = letterTransform(theta, z, turn);
+        if (transform) el.setAttribute('transform', transform);
+        el.setAttribute('visibility', transform ? 'visible' : 'hidden');
+      }
+      handles(turn).forEach((h, i) => {
+        back[i]!.setAttribute('d', h.front ? '' : h.d);
+        front[i]!.setAttribute('d', h.front ? h.d : '');
+      });
+    };
+
+    const animate = (step: (elapsed: number) => boolean) => {
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      const tick = (now: number) => {
+        const more = step(Math.max(0, now - start));
+        draw();
+        if (more) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
+    const turnTo = (target: number, duration = 700) => {
+      const from = turn;
+      if (calm.matches) duration = 0;
+      animate((elapsed) => {
+        const t = duration ? Math.min(1, elapsed / duration) : 1;
+        turn = from + (target - from) * (1 - (1 - t) ** 3);
+        return t < 1;
+      });
+    };
+
+    // Ziehen: Erst ab ein paar Pixeln, damit ein Klick auf einen Namen ein Klick bleibt.
+    let drag: { x: number; moved: boolean; speed: number; time: number } | null = null;
+    svg.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      cancelAnimationFrame(frame);
+      drag = { x: e.clientX, moved: false, speed: 0, time: e.timeStamp };
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      if (!drag.moved) svg.setPointerCapture(e.pointerId);
+      const delta = dx / (svg.clientWidth * BELLY);
+      drag = { x: e.clientX, moved: true, speed: delta / Math.max(1, e.timeStamp - drag.time), time: e.timeStamp };
+      turn += delta;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(draw);
+    });
+    let suppressClick = false;
+    const release = (e: PointerEvent) => {
+      if (!drag) return;
+      suppressClick = drag.moved;
+      setTimeout(() => (suppressClick = false));
+      // Schwung mitnehmen, wenn beim Loslassen noch gezogen wurde.
+      const speed = Math.max(-0.003, Math.min(0.003, drag.speed));
+      if (drag.moved && e.timeStamp - drag.time < 60 && Math.abs(speed) > 0.0004 && !calm.matches)
+        turnTo(turn + speed * 170, 800);
+      drag = null;
+    };
+    svg.addEventListener('pointerup', release);
+    svg.addEventListener('pointercancel', release);
+    svg.addEventListener('click', (e) => suppressClick && e.preventDefault(), true);
+    svg.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Mit der Tastatur angesteuerte Namen nach vorn drehen.
+    svg.addEventListener('focusin', (e) => {
+      const link = (e.target as Element).closest('a');
+      if (!link?.matches(':focus-visible')) return;
+      const own = letters.filter((l) => link.contains(l.el));
+      const middle = own[Math.floor(own.length / 2)]!;
+      turnTo(turn + normalize(-middle.theta - turn));
+    });
+
+    const controls = figure.querySelector<HTMLElement>('.amphora__controls')!;
+    controls.hidden = false;
+    controls.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest<HTMLElement>('[data-turn]');
+      if (button) turnTo(turn + Number(button.dataset.turn) * (Math.PI / 3));
+    });
+
+    // Sobald die Amphore zu sehen ist, dreht sie sich einmal kurz hin und her: Sie lässt sich bewegen.
+    if (!calm.matches) {
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          seen.disconnect();
+          if (turn !== 0 || drag) return;
+          animate((elapsed) => {
+            const t = Math.min(1, elapsed / 2600);
+            turn = 0.6 * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t) ** 2;
+            return t < 1;
+          });
+        },
+        { threshold: 0.5 },
+      );
+      seen.observe(svg);
+    }
+  }
+</script>

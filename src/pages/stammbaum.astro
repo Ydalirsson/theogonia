@@ -6,7 +6,7 @@ import { withBase } from '../lib/url';
 
 <BaseLayout title="Stammbaum" bare>
   <h1 class="sr-only">Stammbaum</h1>
-  <div class="h-[calc(100dvh-3.5rem-1px)]">
+  <div class="h-[calc(100dvh-var(--header-height))]">
     <FamilyGraph client:only="react" syncUrl showFocusControls focus="zeus" depth={1}>
       <div slot="fallback" class="flex h-full items-center justify-center text-sm text-stone-500">
         Stammbaum wird geladen …

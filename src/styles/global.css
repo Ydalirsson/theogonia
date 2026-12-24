@@ -1,130 +1,157 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Entwurf „Marmor“: helle Steintafel, unabhängig von der Systemeinstellung. */
+/* Entwurf „Marmor, weiß und blau“: immer hell, unabhängig von der Systemeinstellung. */
 @custom-variant dark (&:where(.nie-dunkel, .nie-dunkel *));
 
 @font-face {
-  font-family: 'GFS Didot';
-  font-weight: 400;
+  font-family: 'Commissioner';
+  font-weight: 100 900;
   font-display: swap;
-  src: url('../assets/fonts/gfs-didot-latin-400-normal.woff2') format('woff2');
+  src: url('../assets/fonts/commissioner-latin-flar-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
 @font-face {
-  font-family: 'GFS Didot';
-  font-weight: 400;
+  font-family: 'Commissioner';
+  font-weight: 100 900;
   font-display: swap;
-  src: url('../assets/fonts/gfs-didot-greek-400-normal.woff2') format('woff2');
+  src: url('../assets/fonts/commissioner-greek-flar-normal.woff2') format('woff2');
   unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
 }
 
 @font-face {
-  font-family: 'GFS Didot';
+  font-family: 'GFS Neohellenic';
   font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/gfs-didot-greek-ext-400-normal.woff2') format('woff2');
+  src: url('../assets/fonts/gfs-neohellenic-greek-400-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'GFS Neohellenic';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/gfs-neohellenic-greek-ext-400-normal.woff2') format('woff2');
   unicode-range: U+1F00-1FFF;
 }
 
 @font-face {
-  font-family: 'Literata';
-  font-weight: 400;
+  font-family: 'GFS Neohellenic';
+  font-weight: 700;
   font-display: swap;
-  src: url('../assets/fonts/literata-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
-}
-
-@font-face {
-  font-family: 'Literata';
-  font-weight: 400;
-  font-display: swap;
-  src: url('../assets/fonts/literata-greek-400-normal.woff2') format('woff2');
+  src: url('../assets/fonts/gfs-neohellenic-greek-700-normal.woff2') format('woff2');
   unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
 }
 
 @font-face {
-  font-family: 'Literata';
-  font-weight: 400;
+  font-family: 'GFS Neohellenic';
+  font-weight: 700;
   font-display: swap;
-  src: url('../assets/fonts/literata-greek-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+1F00-1FFF;
-}
-
-@font-face {
-  font-family: 'Literata';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../assets/fonts/literata-latin-600-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
-}
-
-@font-face {
-  font-family: 'Literata';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../assets/fonts/literata-greek-600-normal.woff2') format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-
-@font-face {
-  font-family: 'Literata';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../assets/fonts/literata-greek-ext-600-normal.woff2') format('woff2');
+  src: url('../assets/fonts/gfs-neohellenic-greek-ext-700-normal.woff2') format('woff2');
   unicode-range: U+1F00-1FFF;
 }
 
 @theme {
-  --font-sans: 'Literata', Georgia, serif;
-  /* GFS Didot ist die klassische griechische Buchschrift. */
-  --font-serif: 'GFS Didot', 'Literata', serif;
+  /*
+   * Commissioner stammt vom griechischen Schriftgestalter Kostas Bartsokas und enthält beide Alphabete.
+   * Ihre Achse FLAR stellt die Strichenden aus wie bei gemeißelten Buchstaben: für Überschriften an,
+   * im Lesetext aus.
+   */
+  --font-sans: 'Commissioner', system-ui, sans-serif;
+  --font-serif: 'Commissioner', system-ui, sans-serif;
+  --font-serif--font-variation-settings: 'FLAR' 100;
 
-  /* Kühles Marmorgrau statt des warmen „stone“ von Tailwind. */
-  --color-stone-50: #eef0f2;
-  --color-stone-100: #e3e6e9;
-  --color-stone-200: #cfd4d9;
-  --color-stone-300: #b4bbc2;
-  --color-stone-400: #8c959e;
-  --color-stone-500: #59626b;
-  --color-stone-600: #434b53;
-  --color-stone-700: #363c43;
-  --color-stone-800: #262b30;
-  --color-stone-900: #191d21;
-  --color-stone-950: #101316;
+  /* Neutrale Töne mit Blaustich, passend zum Ägäisblau. */
+  --color-stone-50: #f4f8fc;
+  --color-stone-100: #e6edf5;
+  --color-stone-200: #cfdbe8;
+  --color-stone-300: #aebfd3;
+  --color-stone-400: #7f95b1;
+  --color-stone-500: #4d6283;
+  --color-stone-600: #3a4f70;
+  --color-stone-700: #24406b;
+  --color-stone-800: #14335f;
+  --color-stone-900: #0a2a55;
+  --color-stone-950: #061b3a;
+
+  --color-aegean: #0b4a96;
+  --color-aegean-light: #2262b3;
+  --color-clay: #b4532a;
 }
 
 /*
- * Farben für Kategorien und Graph: Reste antiker Bemalung auf Marmor. Die drei Kategorienfarben sind
- * auf Farbsehschwäche geprüft (alle Paare gegeneinander, Kontrast zur Karte mindestens 3:1).
+ * Weiß und Blau wie in einer griechischen Taverne. Die drei Kategorienfarben sind auf
+ * Farbsehschwäche geprüft (alle Paare gegeneinander, Kontrast zur Karte mindestens 3:1).
  */
 :root {
   color-scheme: light;
 
-  /* Mit diesem Rot malten griechische Steinmetze die Buchstaben aus. */
-  --miltos: #a8321f;
-
-  --cat-1: #1b4f9c;
-  --cat-2: #d2552f;
-  --cat-3: #2f9e8a;
-  --cat-neutral: #aab2ba;
-  --cat-strong: #191d21;
+  --cat-1: #0b4a96;
+  --cat-2: #c9562f;
+  --cat-3: #2a9fb5;
+  --cat-neutral: #a9b8ca;
+  --cat-strong: #0a2a55;
 
   --graph-surface: #eceff1;
   --graph-node-bg: #ffffff;
-  --graph-node-border: #cfd4d9;
-  --graph-text: #191d21;
-  --graph-text-muted: #59626b;
-  --graph-edge: #8c959e;
+  --graph-node-border: #bccbdc;
+  --graph-text: #0a2a55;
+  --graph-text-muted: #4d6283;
+  --graph-edge: #7f95b1;
+
+  /* Kopfleiste und Mäanderband zusammen; die Stammbaum-Seite füllt den Rest der Höhe. */
+  --header-height: 4.625rem;
 }
 
 body {
   background: #eceff1 url('../assets/marmor.svg') center / cover fixed;
 }
 
+a.underline {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.18em;
+}
+
 a.underline:hover {
-  color: var(--miltos);
+  color: var(--color-clay);
+  text-decoration-color: currentColor;
+}
+
+/* Das Typografie-Plugin bringt eigene, bräunliche Grautöne mit. */
+.prose {
+  --tw-prose-body: var(--color-stone-700);
+  --tw-prose-headings: var(--color-aegean);
+  --tw-prose-links: var(--color-aegean);
+  --tw-prose-bold: var(--color-stone-900);
+  --tw-prose-bullets: var(--color-stone-400);
+}
+
+/* Altgriechische Namen: Der Commissioner fehlen Zeichen mit Hauch und Zirkumflex. */
+[lang='grc'] {
+  font-family: 'GFS Neohellenic', 'Commissioner', sans-serif;
+}
+
+/* ---------- Mäander und griechische Zierschrift ---------- */
+
+.meander {
+  height: 18px;
+  background: #fff url('../assets/maeander.svg') left center / 21px 18px round no-repeat;
+}
+
+/* Große Buchstaben im Hintergrund, reine Gestaltung */
+.greek-backdrop {
+  position: absolute;
+  right: 0.1em;
+  bottom: -0.3em;
+  font: 700 clamp(6rem, 21vw, 17rem) / 1 'Commissioner', sans-serif;
+  font-variation-settings: 'FLAR' 100;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--color-aegean-light);
+  opacity: 0.75;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* ---------- Inschrift auf der Startseite ---------- */
@@ -135,9 +162,9 @@ a.underline:hover {
  */
 .inscription {
   --cell: clamp(1.25rem, 2.35vw, 2.1rem);
-  font: 400 calc(var(--cell) * 0.86) / var(--cell) var(--font-serif);
-  color: #757e88;
-  text-shadow: 0 1px 0 #fff;
+  font: 500 calc(var(--cell) * 0.78) / var(--cell) 'Commissioner', sans-serif;
+  font-variation-settings: 'FLAR' 100;
+  color: #8db4e2;
   overflow-wrap: anywhere;
 }
 
@@ -154,8 +181,173 @@ a.underline:hover {
 }
 
 .inscription a:is(:hover, :focus-visible) {
-  color: var(--miltos);
+  color: #fff;
   transition-duration: 0ms;
+}
+
+/* ---------- Amphore ---------- */
+
+.amphora {
+  position: relative;
+}
+
+.amphora > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  cursor: grab;
+  /* Waagerecht ziehen dreht, senkrecht scrollt weiter die Seite. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.amphora > svg:active {
+  cursor: grabbing;
+}
+
+.amphora .blue {
+  fill: var(--color-aegean);
+}
+
+.amphora .white {
+  fill: #fbfdff;
+}
+
+.amphora .clay {
+  fill: #c4714a;
+}
+
+.amphora__inside {
+  fill: #3b1c10;
+}
+
+.amphora__shadow {
+  fill: #0a2a55;
+  opacity: 0.35;
+  filter: blur(6px);
+}
+
+.amphora__glaze {
+  pointer-events: none;
+}
+
+.amphora__handles path {
+  fill: none;
+  stroke: var(--color-aegean);
+  stroke-width: 19;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.amphora__handles[data-layer='front'] path {
+  filter: drop-shadow(0 0 1.5px #fff);
+}
+
+.amphora__row {
+  font-family: 'Commissioner', sans-serif;
+  font-weight: 650;
+  font-variation-settings: 'FLAR' 100;
+  font-kerning: none;
+  fill: var(--color-aegean);
+}
+
+.amphora__row--on-blue {
+  fill: #fbfdff;
+}
+
+.amphora__row text {
+  text-anchor: middle;
+}
+
+.amphora__row a {
+  outline: none;
+}
+
+.amphora__row path {
+  fill: none;
+  pointer-events: all;
+}
+
+.amphora__row text {
+  pointer-events: none;
+}
+
+.amphora__row a:is(:hover, :focus-visible) {
+  fill: var(--color-clay);
+}
+
+.amphora__row--on-blue a:is(:hover, :focus-visible) {
+  fill: #ffc2a1;
+}
+
+.amphora__row a:focus-visible {
+  text-decoration: underline;
+}
+
+.amphora__controls {
+  position: absolute;
+  top: calc(100% + 28px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: #fff;
+  font-size: 0.9375rem;
+}
+
+.amphora__controls[hidden] {
+  display: none;
+}
+
+.amphora__controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.amphora__controls button:hover {
+  background: #fff;
+  color: var(--color-aegean);
+}
+
+.amphora__controls svg {
+  width: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Sims, auf dem die Amphore steht */
+.ledge {
+  height: 34px;
+  background: linear-gradient(#fdfefe, #dbe3eb);
+  box-shadow: 0 -1px 0 #c3cfdb;
+}
+
+/* ---------- Speisekarte ---------- */
+
+.menu {
+  border: 2px solid var(--color-aegean);
+  outline: 1px solid var(--color-aegean);
+  outline-offset: 4px;
+  background: #fff;
+}
+
+/* Führungspunkte zwischen Name und Zahl */
+.menu__leader {
+  flex: 1;
+  min-width: 1.5rem;
+  height: 0.3em;
+  background: radial-gradient(circle, var(--color-stone-400) 1.1px, transparent 1.4px) right center / 8px 100% repeat-x;
 }
 
 /* ---------- Graph ---------- */
@@ -249,7 +441,8 @@ a.underline:hover {
   align-items: center;
   height: 25px;
   padding-inline: 15px 10px;
-  box-shadow: inset 4px 0 0 var(--accent);
+  /* Kein box-shadow: Der hinterlässt beim Verkleinern feine Linien zwischen den Zeilen. */
+  background: linear-gradient(var(--accent), var(--accent)) left / 4px 100% no-repeat;
   color: var(--graph-text);
   text-decoration: none;
   white-space: nowrap;
@@ -275,6 +468,10 @@ a.underline:hover {
   color: var(--graph-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.person-node__greek {
+  font-size: 13.5px;
 }
 
 .union-node {
@@ -432,6 +629,10 @@ a.underline:hover {
   container-type: size;
 }
 
+.graph-panel input {
+  accent-color: var(--color-aegean);
+}
+
 .graph-panel--scroll {
   max-height: calc(100cqh - 14rem);
   overflow-y: auto;
@@ -485,7 +686,7 @@ a.underline:hover {
   border-top-style: dashed;
 }
 
-/* ---------- Stammbaum auf Stein ---------- */
+/* ---------- Stammbaum in Weiß und Blau ---------- */
 
 /* React Flow folgt sonst der Systemeinstellung (dunkle Knöpfe und Rollbalken). */
 .family-graph .react-flow {
@@ -509,10 +710,10 @@ a.underline:hover {
 }
 
 .person--pinned.person--pinned {
-  outline-color: var(--miltos);
+  outline-color: var(--color-aegean);
 }
 
 .graph-edge--active {
-  stroke: var(--miltos) !important;
+  stroke: var(--color-aegean) !important;
   stroke-width: 2;
 }
