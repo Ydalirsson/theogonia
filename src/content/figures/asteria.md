@@ -7,10 +7,6 @@ parentage:
   - parents: [koios, phoibe]
     source: hesiod-theogonie
     ref: "404–410"
-partners:
-  - id: perses
-    source: hesiod-theogonie
-    ref: "409–411"
 ---
 
 Asteria ist eine Tochter der Titanen Koios und Phoibe und die Schwester der Leto. Bei Hesiod ist sie die Gattin des Perses und Mutter der Hekate.

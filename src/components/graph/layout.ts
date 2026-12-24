@@ -1,27 +1,47 @@
 /**
- * Automatisches Layout mit ELK („layered“: Generationen werden in Reihen angeordnet).
+ * Automatisches Layout mit ELK („layered“: Generationen stehen als Spalten nebeneinander).
  * ELK berechnet auch die Kantenverläufe, damit lange Linien über mehrere
  * Generationen nicht quer durch andere Knoten laufen.
+ *
+ * Damit der Baum trotz vieler Figuren lesbar bleibt, wird er vorher vereinfacht:
+ *  - Figuren mit sehr vielen Verbindungen (Zeus) behalten nur die kinderreichste als Linie.
+ *    An den übrigen Verbindungen steht stattdessen eine Markierung („mit Zeus“).
+ *  - In der kompakten Ansicht teilen sich Geschwister ohne eigene Nachkommen eine Karte.
+ *  - Alle Kanten einer Verbindung laufen als gemeinsamer Strang und verzweigen sich erst am Ziel.
  */
 import ELK from 'elkjs/lib/elk.bundled.js';
 import type { ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
 import type { Union } from '../../lib/family';
 
+/** Karte mit griechischem Namen und Kategorie (Fokusansicht). */
 export const PERSON_SIZE = { width: 156, height: 64 };
-export const UNION_SIZE = { width: 12, height: 12 };
+/** Karte nur mit Namen (gesamter Stammbaum). */
+export const COMPACT_SIZE = { width: 140, height: 44 };
+/** Zeilenhöhe und Innenabstand der Geschwisterkarten, passend zu .person-group in global.css. */
+const GROUP_ROW_HEIGHT = 30;
+const GROUP_PADDING = 4;
+const UNION_SIZE = { width: 12, height: 12 };
+const HUB_HEIGHT = 22;
 const LABEL_HEIGHT = 18;
+
+/** Ab so vielen sichtbaren Verbindungen wird eine Figur an den meisten nur noch als Markierung gezeigt. */
+const HUB_MIN_UNIONS = 5;
 
 const LAYOUT_OPTIONS: LayoutOptions = {
   'elk.algorithm': 'layered',
-  'elk.direction': 'DOWN',
+  'elk.direction': 'RIGHT',
   'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.spacing.nodeNode': '28',
+  'elk.spacing.nodeNode': '16',
   'elk.spacing.edgeNode': '14',
   'elk.spacing.edgeEdge': '8',
   'elk.layered.spacing.nodeNodeBetweenLayers': '36',
   'elk.layered.spacing.edgeNodeBetweenLayers': '14',
   'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
-  'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+  // Freie Reihenfolge innerhalb einer Generation und mehr Durchläufe ergeben deutlich weniger Kreuzungen;
+  // der feste Startwert sorgt dafür, dass dieselben Daten immer dasselbe Bild ergeben.
+  'elk.layered.considerModelOrder.strategy': 'NONE',
+  'elk.layered.thoroughness': '60',
+  'elk.randomSeed': '1',
 };
 
 export interface EdgeLabel {
@@ -34,9 +54,15 @@ export interface EdgeLabel {
 
 export interface LaidOutNode {
   id: string;
-  kind: 'person' | 'union';
+  kind: 'person' | 'group' | 'union';
   x: number;
   y: number;
+  width: number;
+  height: number;
+  /** Nur bei Gruppen: die Geschwister auf der gemeinsamen Karte. */
+  members?: string[];
+  /** Nur bei Verbindungen: dieser Elternteil ist als Markierung statt als Linie dargestellt. */
+  hub?: string;
   /** Quelle am Verbindungspunkt (siehe unten); Position relativ zum Knoten. */
   label?: EdgeLabel;
 }
@@ -45,6 +71,9 @@ export interface LaidOutEdge {
   id: string;
   source: string;
   target: string;
+  /** Verbindung, zu der die Kante gehört, und die Figuren am anderen Ende. */
+  unionId: string;
+  persons: string[];
   /** parent: Elternteil → Verbindung, child: Verbindung → Kind */
   kind: 'parent' | 'child';
   points: ElkPoint[];
@@ -53,44 +82,99 @@ export interface LaidOutEdge {
   contested: boolean;
 }
 
+export interface LayoutInput {
+  personIds: string[];
+  unions: Union[];
+  /** Gesamtansicht: kleine Karten, Geschwister ohne Nachkommen zusammengefasst. */
+  compact: boolean;
+  /** Figur im Fokus; ihre Verbindungen bleiben immer als Linien sichtbar. */
+  focus: string | null;
+  sourceLabel: (sourceId: string) => string;
+  personName: (personId: string) => string;
+}
+
 const elk = new ELK();
 
 const estimateLabelWidth = (text: string) => Math.ceil(text.length * 6.4) + 12;
 
-export async function computeLayout(
-  personIds: string[],
-  unions: Union[],
-  sourceLabel: (sourceId: string) => string,
-): Promise<{ nodes: LaidOutNode[]; edges: LaidOutEdge[] }> {
-  const nodeIds = new Set([...personIds, ...unions.map((u) => u.id)]);
-  const kinds = new Map<string, LaidOutEdge['kind']>();
-  const contestedEdges = new Set<string>();
-  const unionLabels = new Map<string, string>();
+const childrenOf = (union: Union) => [...new Set(union.descents.map((d) => d.child))];
+
+/** Ordnet Verbindungen den Elternteil zu, der dort nur als Markierung erscheint. */
+function findHubs(unions: Union[], focus: string | null): Map<string, string> {
+  const byParent = new Map<string, Union[]>();
+  for (const u of unions) {
+    for (const p of u.parents) byParent.set(p, [...(byParent.get(p) ?? []), u]);
+  }
+
+  const hubs = new Map<string, string>();
+  for (const [person, own] of byParent) {
+    if (person === focus || own.length < HUB_MIN_UNIONS) continue;
+    const main = own.reduce((best, u) => (childrenOf(u).length > childrenOf(best).length ? u : best));
+    for (const u of own) {
+      // Mindestens ein Elternteil muss als Linie bleiben, sonst hinge die Verbindung in der Luft.
+      if (u !== main && u.parents.length === 2 && !hubs.has(u.id)) hubs.set(u.id, person);
+    }
+  }
+  return hubs;
+}
+
+/** Geschwister ohne eigene Verbindungen und mit eindeutiger Abstammung, je Verbindung. */
+function findSiblingGroups(unions: Union[], parentUnionCount: Map<string, number>): Map<string, string[]> {
+  const hasOwnUnion = new Set(unions.flatMap((u) => u.parents));
+  const groups = new Map<string, string[]>();
+  for (const u of unions) {
+    const leaves = childrenOf(u).filter((c) => !hasOwnUnion.has(c) && parentUnionCount.get(c) === 1);
+    if (leaves.length > 1) groups.set(u.id, leaves);
+  }
+  return groups;
+}
+
+export async function computeLayout({
+  personIds,
+  unions,
+  compact,
+  focus,
+  sourceLabel,
+  personName,
+}: LayoutInput): Promise<{ nodes: LaidOutNode[]; edges: LaidOutEdge[] }> {
+  const visible = new Set(personIds);
 
   // Hat ein Kind mehrere sichtbare Abstammungen, beschriften wir die Kanten mit der Quelle.
   const parentUnionCount = new Map<string, number>();
   for (const u of unions) {
-    for (const child of new Set(u.descents.map((d) => d.child))) {
+    for (const child of childrenOf(u)) {
       parentUnionCount.set(child, (parentUnionCount.get(child) ?? 0) + 1);
     }
   }
 
+  const hubs = findHubs(unions, focus);
+  const groups = compact ? findSiblingGroups(unions, parentUnionCount) : new Map<string, string[]>();
+  const grouped = new Set([...groups.values()].flat());
+
+  type NodeInfo = Pick<LaidOutNode, 'kind' | 'members' | 'hub'>;
+  type EdgeInfo = Omit<LaidOutEdge, 'id' | 'points' | 'label'>;
+  const nodeInfo = new Map<string, NodeInfo>();
+  const edgeInfo = new Map<string, EdgeInfo>();
+  const children: ElkNode[] = [];
   const edges: ElkExtendedEdge[] = [];
-  const addEdge = (
-    source: string,
-    target: string,
-    kind: LaidOutEdge['kind'],
-    contested = false,
-    labelText?: string,
-  ) => {
-    if (!nodeIds.has(source) || !nodeIds.has(target)) return;
-    const id = `${source}->${target}`;
-    kinds.set(id, kind);
-    if (contested) contestedEdges.add(id);
+
+  for (const id of personIds) {
+    if (grouped.has(id)) continue;
+    nodeInfo.set(id, { kind: 'person' });
+    children.push({ id, ...(compact ? COMPACT_SIZE : PERSON_SIZE) });
+  }
+
+  // Alle Kanten einer Verbindung nutzen denselben Ein- und Ausgang und laufen so als ein Strang.
+  const portIn = (unionId: string) => `${unionId}|in`;
+  const portOut = (unionId: string) => `${unionId}|out`;
+
+  const addEdge = (info: EdgeInfo, labelText?: string) => {
+    const id = `${info.source}->${info.target}`;
+    edgeInfo.set(id, info);
     edges.push({
       id,
-      sources: [source],
-      targets: [target],
+      sources: [info.kind === 'child' ? portOut(info.unionId) : info.source],
+      targets: [info.kind === 'parent' ? portIn(info.unionId) : info.target],
       labels: labelText
         ? [{ text: labelText, width: estimateLabelWidth(labelText), height: LABEL_HEIGHT }]
         : undefined,
@@ -98,7 +182,8 @@ export async function computeLayout(
   };
 
   for (const u of unions) {
-    u.parents.forEach((p) => addEdge(p, u.id, 'parent'));
+    const hub = hubs.get(u.id);
+    const isContested = (child: string) => (parentUnionCount.get(child) ?? 0) > 1;
 
     const sourcesByChild = new Map<string, Set<string>>();
     for (const d of u.descents) {
@@ -108,76 +193,89 @@ export async function computeLayout(
     }
     // Stammen alle Kinder dieser Verbindung aus derselben Quelle, steht die Quelle einmal
     // am Verbindungspunkt statt an jeder einzelnen Kante (z. B. die vier Söhne des Iapetos).
-    const isContested = (child: string) => (parentUnionCount.get(child) ?? 0) > 1;
     const unionSources = new Set(u.descents.map((d) => sourceLabel(d.source)));
     const labelAtUnion = unionSources.size === 1 && [...sourcesByChild.keys()].some(isContested);
-    if (labelAtUnion) unionLabels.set(u.id, [...unionSources][0]);
+    const unionLabel = labelAtUnion ? [...unionSources][0] : undefined;
+
+    nodeInfo.set(u.id, { kind: 'union', hub });
+    children.push({
+      id: u.id,
+      ...(hub ? { width: estimateLabelWidth(hubText(personName(hub))) + 8, height: HUB_HEIGHT } : UNION_SIZE),
+      ports: [
+        { id: portIn(u.id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'WEST' } },
+        { id: portOut(u.id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'EAST' } },
+      ],
+      // Beschriftung über dem Punkt; ELK hält dafür Abstand zu Nachbarn.
+      labels: unionLabel
+        ? [{ text: unionLabel, width: estimateLabelWidth(unionLabel), height: LABEL_HEIGHT }]
+        : undefined,
+      layoutOptions: {
+        'elk.portConstraints': 'FIXED_SIDE',
+        'elk.nodeLabels.placement': 'OUTSIDE V_TOP H_CENTER',
+      },
+    });
+
+    for (const p of u.parents) {
+      if (p === hub || !visible.has(p)) continue;
+      addEdge({ source: p, target: u.id, unionId: u.id, persons: [p], kind: 'parent', contested: false });
+    }
 
     for (const [child, labels] of sourcesByChild) {
+      if (grouped.has(child) || !visible.has(child)) continue;
       const contested = isContested(child);
-      addEdge(u.id, child, 'child', contested, contested && !labelAtUnion ? [...labels].join(', ') : undefined);
+      addEdge(
+        { source: u.id, target: child, unionId: u.id, persons: [child], kind: 'child', contested },
+        contested && !labelAtUnion ? [...labels].join(', ') : undefined,
+      );
+    }
+
+    const members = groups.get(u.id);
+    if (members) {
+      const id = `g:${u.id}`;
+      nodeInfo.set(id, { kind: 'group', members });
+      children.push({
+        id,
+        width: COMPACT_SIZE.width,
+        height: members.length * GROUP_ROW_HEIGHT + 2 * GROUP_PADDING,
+      });
+      addEdge({ source: u.id, target: id, unionId: u.id, persons: members, kind: 'child', contested: false });
     }
   }
 
-  const graph: ElkNode = {
-    id: 'root',
-    layoutOptions: LAYOUT_OPTIONS,
-    children: [
-      ...personIds.map((id) => ({ id, ...PERSON_SIZE })),
-      ...unions.map((u): ElkNode => {
-        const text = unionLabels.get(u.id);
-        if (!text) return { id: u.id, ...UNION_SIZE };
-        // Beschriftung außerhalb rechts neben dem Punkt; ELK hält dafür Abstand zu Nachbarn.
-        return {
-          id: u.id,
-          ...UNION_SIZE,
-          labels: [{ text, width: estimateLabelWidth(text), height: LABEL_HEIGHT }],
-          layoutOptions: { 'elk.nodeLabels.placement': 'OUTSIDE V_CENTER H_RIGHT' },
-        };
-      }),
-    ],
-    edges,
-  };
-
-  const result = await elk.layout(graph);
-  const unionIds = new Set(unions.map((u) => u.id));
+  const result = await elk.layout({ id: 'root', layoutOptions: LAYOUT_OPTIONS, children, edges });
 
   return {
-    nodes: (result.children ?? []).map((n) => ({
-      id: n.id,
-      kind: unionIds.has(n.id) ? 'union' : 'person',
-      x: n.x ?? 0,
-      y: n.y ?? 0,
-      label: n.labels?.[0]?.text
-        ? {
-            text: n.labels[0].text,
-            x: n.labels[0].x ?? UNION_SIZE.width + 4,
-            y: n.labels[0].y ?? 0,
-            width: n.labels[0].width ?? 0,
-            height: n.labels[0].height ?? LABEL_HEIGHT,
-          }
-        : undefined,
-    })),
+    nodes: (result.children ?? []).map((n) => {
+      const label = n.labels?.[0];
+      return {
+        id: n.id,
+        ...nodeInfo.get(n.id)!,
+        x: n.x ?? 0,
+        y: n.y ?? 0,
+        width: n.width ?? 0,
+        height: n.height ?? 0,
+        label: label?.text ? toLabel(label.text, label) : undefined,
+      };
+    }),
     edges: (result.edges ?? []).map((e) => {
       const section = e.sections?.[0];
       const label = e.labels?.[0];
       return {
         id: e.id,
-        source: e.sources[0],
-        target: e.targets[0],
-        kind: kinds.get(e.id) ?? 'child',
-        contested: contestedEdges.has(e.id),
+        ...edgeInfo.get(e.id)!,
         points: section ? [section.startPoint, ...(section.bendPoints ?? []), section.endPoint] : [],
-        label: label?.text
-          ? {
-              text: label.text,
-              x: label.x ?? 0,
-              y: label.y ?? 0,
-              width: label.width ?? 0,
-              height: label.height ?? 0,
-            }
-          : undefined,
+        label: label?.text ? toLabel(label.text, label) : undefined,
       };
     }),
   };
 }
+
+export const hubText = (name: string) => `mit ${name}`;
+
+const toLabel = (text: string, box: Partial<Omit<EdgeLabel, 'text'>>): EdgeLabel => ({
+  text,
+  x: box.x ?? 0,
+  y: box.y ?? 0,
+  width: box.width ?? 0,
+  height: box.height ?? LABEL_HEIGHT,
+});

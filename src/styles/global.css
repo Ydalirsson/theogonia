@@ -70,6 +70,47 @@
   border: 2px solid var(--graph-text);
 }
 
+/* Größe passend zu COMPACT_SIZE in layout.ts */
+.person-node--compact {
+  width: 140px;
+  height: 44px;
+}
+
+.person-node--compact .person-node__name,
+.person-group__row .person-node__name {
+  font-size: 16px;
+}
+
+/* Geschwister ohne eigene Nachkommen; Maße passend zu GROUP_* in layout.ts */
+.person-group {
+  width: 140px;
+  padding-block: 3px;
+  overflow: hidden;
+  border: 1px solid var(--graph-node-border);
+  border-radius: 8px;
+  background: var(--graph-node-bg);
+}
+
+.person-group__row {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-inline: 15px 10px;
+  box-shadow: inset 4px 0 0 var(--accent);
+  color: var(--graph-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.person-group__row:hover {
+  text-decoration: underline;
+}
+
+.person-group__row:focus-visible {
+  outline: 2px solid var(--cat-1);
+  outline-offset: -2px;
+}
+
 .person-node__name {
   font-size: 14px;
   font-weight: 600;
@@ -94,6 +135,64 @@
 .union-node--single {
   border: 2px solid var(--graph-edge);
   background: var(--graph-surface);
+}
+
+/* Elternteil mit sehr vielen Verbindungen (Zeus) als Markierung statt als Linie */
+.union-hub {
+  height: 22px;
+  border: 1.5px solid var(--accent);
+  border-radius: 9999px;
+  background: var(--graph-node-bg);
+  color: var(--graph-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.union-hub--legend {
+  --accent: var(--graph-edge);
+  flex: none;
+  padding-inline: 6px;
+}
+
+.graph-info {
+  pointer-events: none;
+}
+
+/* React Flow schaltet Mausereignisse auf nicht verschiebbaren Knoten ab; Links und Hervorhebung brauchen sie. */
+.react-flow__node :is(.person-node, .person-group__row, .union-node, .union-hub) {
+  pointer-events: all;
+}
+
+/* Beim Überfahren einer Figur tritt alles zurück, was nicht direkt mit ihr verwandt ist. */
+.person-node,
+.person-group__row,
+.union-node,
+.union-hub,
+.union-node__label,
+.graph-edge,
+.graph-edge-arrow,
+.graph-edge-label {
+  transition:
+    opacity 120ms ease-out,
+    stroke 120ms ease-out;
+}
+
+.graph-dimmed {
+  opacity: 0.18;
+}
+
+/* Gebündelte Linien liegen übereinander, Deckkraft würde sich addieren – deshalb hier eine feste blasse Farbe. */
+.graph-edge.graph-dimmed {
+  stroke: color-mix(in srgb, var(--graph-edge) 18%, var(--graph-surface)) !important;
+  opacity: 1;
+}
+
+/* Hervorgehobene Linien über die blassen legen, mit denen sie sich einen Strang teilen. */
+.react-flow__edges svg:has(.graph-edge--active) {
+  z-index: 1 !important;
 }
 
 .union-node__label {

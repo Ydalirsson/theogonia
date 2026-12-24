@@ -108,6 +108,18 @@ Damit lassen sich Geburten mit nur einem Elternteil, viele Partner und widerspr�
 abbilden. Hat ein Kind mehrere Abstammungen, zeigt der Graph die Kanten gestrichelt und mit dem Namen der Quelle an.
 Jede Quelle lässt sich in der Legende ein- und ausblenden.
 
+## Darstellung des Stammbaums
+
+Die Generationen stehen als Spalten von links nach rechts. Damit der Baum mit wachsender Figurenzahl lesbar bleibt,
+vereinfacht `layout.ts` ihn vor der Berechnung:
+
+- **Markierung statt Linie:** Wer an mindestens fünf sichtbaren Verbindungen beteiligt ist (derzeit nur Zeus), behält
+  nur die kinderreichste als Linie. An den übrigen steht „mit Zeus“. Steht die Figur selbst im Fokus, bleiben alle Linien.
+- **Geschwisterkarten:** Im gesamten Stammbaum teilen sich Geschwister ohne eigene Verbindungen eine Karte.
+- **Hervorhebung:** Beim Überfahren oder Ansteuern per Tastatur bleiben nur Eltern, Partner und Kinder hell.
+
+Kartengrößen stehen in `layout.ts` **und** `global.css` und müssen zusammenpassen.
+
 ## Gruppen
 
 Göttergruppen wie Musen, Horen, Moiren und Chariten sind jeweils **ein** Knoten (z. B. `musen.md`), die einzelnen
@@ -128,7 +140,7 @@ automatisch; lokal läuft die Seite unter `/`.
 
 ## Mögliche nächste Schritte
 
-- Weitere Figuren und Quellen ergänzen (z. B. Hekate, Nereus und die Nereiden, Heroen wie Perseus und Theseus;
+- Weitere Figuren und Quellen ergänzen (z. B. Thanatos, Hypnos, Kyklopen, Erinyen, Heroen wie Perseus und Theseus;
   Quellen wie Aischylos, Ovid, Hyginus).
 - Grunddaten aus [Wikidata](https://www.wikidata.org) importieren (Eigenschaften P22 Vater, P25 Mutter,
   P26 Ehepartner, P40 Kind; Lizenz CC0) und anschließend redaktionell prüfen.

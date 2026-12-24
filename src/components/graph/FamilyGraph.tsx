@@ -18,8 +18,19 @@ import '@xyflow/react/dist/style.css';
 import { CATEGORIES, categoryColor, type CategoryKey } from '../../lib/categories';
 import { filterBySources, focusSubgraph, type FamilyData } from '../../lib/family';
 import { withBase } from '../../lib/url';
-import { ElkEdge, PersonNode, UnionNode, type ElkEdgeType, type PersonNodeType, type UnionNodeType } from './elements';
-import { computeLayout, PERSON_SIZE, UNION_SIZE } from './layout';
+import {
+  ElkEdge,
+  GroupNode,
+  HighlightContext,
+  highlightFor,
+  PersonNode,
+  UnionNode,
+  type ElkEdgeType,
+  type GroupNodeType,
+  type PersonNodeType,
+  type UnionNodeType,
+} from './elements';
+import { computeLayout } from './layout';
 
 interface Props {
   /** Startfokus; ohne Fokus wird der gesamte Stammbaum gezeigt. */
@@ -34,7 +45,7 @@ interface Props {
   legendOpen?: boolean;
 }
 
-const nodeTypes = { person: PersonNode, union: UnionNode };
+const nodeTypes = { person: PersonNode, siblings: GroupNode, union: UnionNode };
 const edgeTypes = { elk: ElkEdge };
 const DEPTHS = [1, 2, 3];
 
@@ -101,7 +112,10 @@ function Graph({
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [status, setStatus] = useState<'layout' | 'ready' | 'error'>('layout');
+  const [hovered, setHovered] = useState<string | null>(null);
   const needsFit = useRef(false);
+  // Im gesamten Stammbaum zählt die Übersicht, im Fokus-Modus zeigen die Karten alle Angaben.
+  const compact = focus === null;
 
   // Fokus und Tiefe in der URL festhalten, damit Ansichten verlinkbar sind.
   useEffect(() => {
@@ -124,38 +138,57 @@ function Graph({
       : { personIds: new Set(data.persons.map((p) => p.id)), unions };
   }, [data, activeSources, focus, depth]);
 
+  const highlightContext = useMemo(
+    () => ({ highlight: hovered ? highlightFor(subgraph.unions, hovered) : null, setHovered }),
+    [subgraph, hovered],
+  );
+  const hoveredPerson = hovered ? personsById.get(hovered) : undefined;
+
   useEffect(() => {
     let cancelled = false;
     setStatus('layout');
+    setHovered(null);
     // Reihenfolge aus data.persons übernehmen, damit das Layout stabil bleibt.
     const personIds = data.persons.filter((p) => subgraph.personIds.has(p.id)).map((p) => p.id);
     const name = (id: string) => personsById.get(id)?.name ?? id;
 
-    computeLayout(personIds, subgraph.unions, (id) => authorBySource.get(id) ?? id)
+    computeLayout({
+      personIds,
+      unions: subgraph.unions,
+      compact,
+      focus,
+      sourceLabel: (id) => authorBySource.get(id) ?? id,
+      personName: name,
+    })
       .then((layout) => {
         if (cancelled) return;
         const unionsById = new Map(subgraph.unions.map((u) => [u.id, u]));
 
         setNodes(
-          layout.nodes.map((n): PersonNodeType | UnionNodeType => {
+          layout.nodes.map((n): PersonNodeType | GroupNodeType | UnionNodeType => {
+            const box = { id: n.id, position: { x: n.x, y: n.y }, width: n.width, height: n.height };
             if (n.kind === 'person') {
               return {
-                id: n.id,
+                ...box,
                 type: 'person',
-                position: { x: n.x, y: n.y },
-                ...PERSON_SIZE,
-                data: { person: personsById.get(n.id)!, isFocus: n.id === focus },
+                data: { person: personsById.get(n.id)!, isFocus: n.id === focus, compact },
+              };
+            }
+            if (n.kind === 'group') {
+              return {
+                ...box,
+                type: 'siblings',
+                data: { persons: (n.members ?? []).map((id) => personsById.get(id)!) },
               };
             }
             const parents = unionsById.get(n.id)?.parents ?? [];
             return {
-              id: n.id,
+              ...box,
               type: 'union',
-              position: { x: n.x, y: n.y },
-              ...UNION_SIZE,
               data: {
                 title: parents.length === 1 ? `Nur ${name(parents[0])}` : parents.map(name).join(' & '),
                 single: parents.length === 1,
+                hub: n.hub ? personsById.get(n.hub) : undefined,
                 label: n.label,
               },
             };
@@ -168,7 +201,14 @@ function Graph({
               source: e.source,
               target: e.target,
               type: 'elk',
-              data: { points: e.points, label: e.label, arrow: e.kind === 'child', contested: e.contested },
+              data: {
+                points: e.points,
+                label: e.label,
+                arrow: e.kind === 'child',
+                contested: e.contested,
+                unionId: e.unionId,
+                persons: e.persons,
+              },
             }),
           ),
         );
@@ -184,7 +224,7 @@ function Graph({
     return () => {
       cancelled = true;
     };
-  }, [data, subgraph, focus, personsById, authorBySource]);
+  }, [data, subgraph, focus, compact, personsById, authorBySource]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -229,118 +269,133 @@ function Graph({
   };
 
   return (
-    <div ref={containerRef} className="family-graph h-full w-full">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        nodesDraggable={false}
-        nodesConnectable={false}
-        elementsSelectable={false}
-        edgesFocusable={false}
-        minZoom={0.1}
-        maxZoom={2}
-        aria-label="Stammbaum der griechischen Götter"
-      >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
-        <Controls
-          showInteractive={false}
-          onFitView={() => void fitView({ padding: fitPadding(), duration: 250 })}
-        />
+    <HighlightContext.Provider value={highlightContext}>
+      <div ref={containerRef} className="family-graph h-full w-full">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          elementsSelectable={false}
+          edgesFocusable={false}
+          minZoom={0.1}
+          maxZoom={2}
+          aria-label="Stammbaum der griechischen Götter"
+        >
+          <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
+          <Controls
+            showInteractive={false}
+            onFitView={() => void fitView({ padding: fitPadding(), duration: 250 })}
+          />
 
-        <Panel ref={panelRef} position="top-left" className="flex flex-col items-start gap-2">
-          {showFocusControls && (
-            <div className="graph-panel flex flex-wrap items-end gap-3">
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                  Fokus
-                </span>
-                <select
-                  className="graph-select"
-                  value={focus ?? ''}
-                  onChange={(e) => setFocus(e.target.value || null)}
-                >
-                  <option value="">Gesamter Stammbaum</option>
-                  {data.persons.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                  Generationen
-                </span>
-                <select
-                  className="graph-select"
-                  value={depth}
-                  disabled={!focus}
-                  onChange={(e) => setDepth(Number(e.target.value))}
-                >
-                  {DEPTHS.map((d) => (
-                    <option key={d} value={d}>
-                      ± {d}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-          <details className="graph-panel" open={legendOpen}>
-            <summary className="cursor-pointer font-semibold">Quellen &amp; Legende</summary>
-
-            <fieldset className="mt-2">
-              <legend className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                Quellen
-              </legend>
-              {data.sources.map((s) => (
-                <label key={s.id} className="mt-1 flex items-center gap-2">
-                  <input type="checkbox" checked={activeSources.has(s.id)} onChange={() => toggleSource(s.id)} />
-                  <span>
-                    {s.author}, <i>{s.title}</i>
+          <Panel ref={panelRef} position="top-left" className="flex flex-col items-start gap-2">
+            {showFocusControls && (
+              <div className="graph-panel flex flex-wrap items-end gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                    Fokus
                   </span>
+                  <select
+                    className="graph-select"
+                    value={focus ?? ''}
+                    onChange={(e) => setFocus(e.target.value || null)}
+                  >
+                    <option value="">Gesamter Stammbaum</option>
+                    {data.persons.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
-              ))}
-            </fieldset>
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                    Generationen
+                  </span>
+                  <select
+                    className="graph-select"
+                    value={depth}
+                    disabled={!focus}
+                    onChange={(e) => setDepth(Number(e.target.value))}
+                  >
+                    {DEPTHS.map((d) => (
+                      <option key={d} value={d}>
+                        ± {d}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+            <details className="graph-panel" open={legendOpen}>
+              <summary className="cursor-pointer font-semibold">Quellen &amp; Legende</summary>
 
-            <div className="mt-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                Legende
-              </p>
-              <ul className="mt-1 space-y-1">
-                {(Object.keys(CATEGORIES) as CategoryKey[]).map((key) => (
-                  <li key={key} className="flex items-center gap-2">
-                    <span
-                      className={`legend-swatch${key === 'mortal' ? ' legend-swatch--mortal' : ''}`}
-                      style={{ '--accent': categoryColor(key) } as CSSProperties}
-                    />
-                    {CATEGORIES[key].label}
-                  </li>
+              <fieldset className="mt-2">
+                <legend className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                  Quellen
+                </legend>
+                {data.sources.map((s) => (
+                  <label key={s.id} className="mt-1 flex items-center gap-2">
+                    <input type="checkbox" checked={activeSources.has(s.id)} onChange={() => toggleSource(s.id)} />
+                    <span>
+                      {s.author}, <i>{s.title}</i>
+                    </span>
+                  </label>
                 ))}
-                <li className="flex items-center gap-2">
-                  <span className="union-node union-node--legend" /> Verbindung (Eltern)
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="union-node union-node--single union-node--legend" /> Nur ein Elternteil
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="legend-line legend-line--contested" /> Abweichende Überlieferung
-                </li>
-              </ul>
-            </div>
-          </details>
-        </Panel>
+              </fieldset>
 
-        {status !== 'ready' && (
-          <Panel position="bottom-center">
-            <div className="graph-panel" role="status">
-              {status === 'layout' ? 'Stammbaum wird berechnet …' : 'Das Layout konnte nicht berechnet werden.'}
-            </div>
+              <div className="mt-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                  Legende
+                </p>
+                <ul className="mt-1 space-y-1">
+                  {(Object.keys(CATEGORIES) as CategoryKey[]).map((key) => (
+                    <li key={key} className="flex items-center gap-2">
+                      <span
+                        className={`legend-swatch${key === 'mortal' ? ' legend-swatch--mortal' : ''}`}
+                        style={{ '--accent': categoryColor(key) } as CSSProperties}
+                      />
+                      {CATEGORIES[key].label}
+                    </li>
+                  ))}
+                  <li className="flex items-center gap-2">
+                    <span className="union-node union-node--legend" /> Verbindung (Eltern)
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="union-node union-node--single union-node--legend" /> Nur ein Elternteil
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="union-hub union-hub--legend">mit …</span> Elternteil ohne eigene Linie
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="legend-line legend-line--contested" /> Abweichende Überlieferung
+                  </li>
+                </ul>
+              </div>
+            </details>
           </Panel>
-        )}
-      </ReactFlow>
-    </div>
+
+          {compact && hoveredPerson && (
+            <Panel position="bottom-center" className="graph-info" aria-hidden="true">
+              <div className="graph-panel">
+                <strong>{hoveredPerson.name}</strong>
+                {hoveredPerson.greek && <span lang="grc"> · {hoveredPerson.greek}</span>} ·{' '}
+                {CATEGORIES[hoveredPerson.category].label}
+              </div>
+            </Panel>
+          )}
+
+          {status !== 'ready' && (
+            <Panel position="bottom-center">
+              <div className="graph-panel" role="status">
+                {status === 'layout' ? 'Stammbaum wird berechnet …' : 'Das Layout konnte nicht berechnet werden.'}
+              </div>
+            </Panel>
+          )}
+        </ReactFlow>
+      </div>
+    </HighlightContext.Provider>
   );
 }

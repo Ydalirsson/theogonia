@@ -1,7 +1,7 @@
 /**
  * Knoten- und Kantentypen für React Flow.
  */
-import type { CSSProperties } from 'react';
+import { createContext, useContext, type CSSProperties } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -14,66 +14,184 @@ import {
 } from '@xyflow/react';
 import type { ElkPoint } from 'elkjs/lib/elk-api';
 import { CATEGORIES, categoryColor } from '../../lib/categories';
-import type { Person } from '../../lib/family';
+import type { Person, Union } from '../../lib/family';
 import { figureUrl } from '../../lib/url';
-import type { EdgeLabel } from './layout';
+import { hubText, type EdgeLabel } from './layout';
 
-export type PersonNodeType = Node<{ person: Person; isFocus: boolean }, 'person'>;
-export type UnionNodeType = Node<{ title: string; single: boolean; label?: EdgeLabel }, 'union'>;
-export type ElkEdgeType = Edge<{ points: ElkPoint[]; label?: EdgeLabel; arrow: boolean; contested: boolean }, 'elk'>;
+export type PersonNodeType = Node<{ person: Person; isFocus: boolean; compact: boolean }, 'person'>;
+export type GroupNodeType = Node<{ persons: Person[] }, 'siblings'>;
+export type UnionNodeType = Node<{ title: string; single: boolean; hub?: Person; label?: EdgeLabel }, 'union'>;
+export type ElkEdgeType = Edge<
+  {
+    points: ElkPoint[];
+    label?: EdgeLabel;
+    arrow: boolean;
+    contested: boolean;
+    unionId: string;
+    persons: string[];
+  },
+  'elk'
+>;
+
+/** Was beim Überfahren einer Figur oder Verbindung hervorgehoben bleibt; alles andere wird abgedunkelt. */
+export interface Highlight {
+  persons: Set<string>;
+  unions: Set<string>;
+  /** Schlüssel aus `linkKey`: nur diese Linien gehören zur Auswahl. */
+  links: Set<string>;
+}
+
+const linkKey = (unionId: string, personId: string) => `${unionId}|${personId}`;
+
+/** Direkte Verwandtschaft einer Figur (Eltern, Partner, Kinder) oder alle Beteiligten einer Verbindung. */
+export function highlightFor(unions: Union[], id: string): Highlight {
+  const result: Highlight = { persons: new Set(), unions: new Set(), links: new Set() };
+  const add = (union: Union, children: string[]) => {
+    result.unions.add(union.id);
+    for (const person of [...union.parents, ...children]) {
+      result.persons.add(person);
+      result.links.add(linkKey(union.id, person));
+    }
+  };
+  for (const u of unions) {
+    const children = u.descents.map((d) => d.child);
+    if (u.id === id || u.parents.includes(id)) add(u, children);
+    else if (children.includes(id)) add(u, [id]);
+  }
+  if (!unions.some((u) => u.id === id)) result.persons.add(id);
+  return result;
+}
+
+export const HighlightContext = createContext<{
+  highlight: Highlight | null;
+  setHovered: (id: string | null) => void;
+}>({ highlight: null, setHovered: () => {} });
+
+/** Maus- und Tastaturfokus lösen dieselbe Hervorhebung aus. */
+function useHover(id: string) {
+  const { setHovered } = useContext(HighlightContext);
+  return {
+    onMouseEnter: () => setHovered(id),
+    onMouseLeave: () => setHovered(null),
+    onFocus: () => setHovered(id),
+    onBlur: () => setHovered(null),
+  };
+}
+
+const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
 /** Handles braucht React Flow, um Kanten zuzuordnen; den Verlauf berechnet aber ELK. */
 function HiddenHandles() {
   return (
     <>
-      <Handle type="target" position={Position.Top} isConnectable={false} className="graph-handle" />
-      <Handle type="source" position={Position.Bottom} isConnectable={false} className="graph-handle" />
+      <Handle type="target" position={Position.Left} isConnectable={false} className="graph-handle" />
+      <Handle type="source" position={Position.Right} isConnectable={false} className="graph-handle" />
     </>
+  );
+}
+
+function PersonLink({
+  person,
+  className,
+  compact,
+  isFocus = false,
+}: {
+  person: Person;
+  className: string;
+  compact: boolean;
+  isFocus?: boolean;
+}) {
+  const { highlight } = useContext(HighlightContext);
+  const hover = useHover(person.id);
+  const dimmed = highlight !== null && !highlight.persons.has(person.id);
+  // In der kompakten Ansicht sind Zusatzangaben nur für Screenreader da; sichtbar stehen sie in der Infozeile.
+  const detail = (name: string) => (compact ? 'sr-only' : name);
+
+  return (
+    <a
+      href={figureUrl(person.id)}
+      className={classes(className, dimmed && 'graph-dimmed')}
+      style={{ '--accent': categoryColor(person.category) } as CSSProperties}
+      aria-current={isFocus ? 'page' : undefined}
+      draggable={false}
+      {...hover}
+    >
+      <span className="person-node__name">{person.name}</span>
+      {person.greek && (
+        <span className={detail('person-node__greek')} lang="grc">
+          {person.greek}
+        </span>
+      )}
+      <span className={detail('person-node__category')}>{CATEGORIES[person.category].label}</span>
+    </a>
   );
 }
 
 export function PersonNode({ data }: NodeProps<PersonNodeType>) {
-  const { person, isFocus } = data;
-  const className = [
-    'person-node',
-    person.category === 'mortal' && 'person-node--mortal',
-    isFocus && 'person-node--focus',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
+  const { person, isFocus, compact } = data;
   return (
     <>
       <HiddenHandles />
-      <a
-        href={figureUrl(person.id)}
-        className={className}
-        style={{ '--accent': categoryColor(person.category) } as CSSProperties}
-        aria-current={isFocus ? 'page' : undefined}
-      >
-        <span className="person-node__name">{person.name}</span>
-        {person.greek && (
-          <span className="person-node__greek" lang="grc">
-            {person.greek}
-          </span>
+      <PersonLink
+        person={person}
+        compact={compact}
+        isFocus={isFocus}
+        className={classes(
+          'person-node',
+          compact && 'person-node--compact',
+          person.category === 'mortal' && 'person-node--mortal',
+          isFocus && 'person-node--focus',
         )}
-        <span className="person-node__category">{CATEGORIES[person.category].label}</span>
-      </a>
+      />
     </>
   );
 }
 
-export function UnionNode({ data }: NodeProps<UnionNodeType>) {
+/**
+ * Geschwister ohne eigene Nachkommen auf einer gemeinsamen Karte, jede Zeile ist ein eigener Link.
+ * Der Typ heißt „siblings“, weil React Flow für „group“ eigene Stile mitbringt.
+ */
+export function GroupNode({ data }: NodeProps<GroupNodeType>) {
   return (
     <>
       <HiddenHandles />
-      <div className={`union-node${data.single ? ' union-node--single' : ''}`} title={data.title} />
-      {data.label && (
+      <div className="person-group">
+        {data.persons.map((person) => (
+          <PersonLink key={person.id} person={person} compact className="person-group__row" />
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
+  const { title, single, hub, label } = data;
+  const { highlight } = useContext(HighlightContext);
+  const { onMouseEnter, onMouseLeave } = useHover(id);
+  const dimmed = highlight !== null && !highlight.unions.has(id);
+
+  return (
+    <>
+      <HiddenHandles />
+      <div
+        className={classes(
+          hub ? 'union-hub' : 'union-node',
+          !hub && single && 'union-node--single',
+          dimmed && 'graph-dimmed',
+        )}
+        style={hub && ({ '--accent': categoryColor(hub.category) } as CSSProperties)}
+        title={title}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
+      >
+        {hub && hubText(hub.name)}
+      </div>
+      {label && (
         <span
-          className="union-node__label"
-          style={{ left: data.label.x, top: data.label.y, width: data.label.width, height: data.label.height }}
+          className={classes('union-node__label', dimmed && 'graph-dimmed')}
+          style={{ left: label.x, top: label.y, width: label.width, height: label.height }}
         >
-          {data.label.text}
+          {label.text}
         </span>
       )}
     </>
@@ -116,21 +234,28 @@ function arrowHead(points: ElkPoint[], size = 7): string {
 }
 
 export function ElkEdge({ id, data }: EdgeProps<ElkEdgeType>) {
+  const { highlight } = useContext(HighlightContext);
   if (!data || data.points.length < 2) return null;
-  const { points, label, arrow, contested } = data;
+  const { points, label, arrow, contested, unionId, persons } = data;
+  const dimmed = highlight !== null && !persons.some((p) => highlight.links.has(linkKey(unionId, p)));
 
   return (
     <>
       <BaseEdge
         id={id}
         path={roundedPath(points, 6)}
-        className={contested ? 'graph-edge graph-edge--contested' : 'graph-edge'}
+        className={classes(
+          'graph-edge',
+          contested && 'graph-edge--contested',
+          dimmed && 'graph-dimmed',
+          highlight !== null && !dimmed && 'graph-edge--active',
+        )}
       />
-      {arrow && <polygon points={arrowHead(points)} className="graph-edge-arrow" />}
+      {arrow && <polygon points={arrowHead(points)} className={classes('graph-edge-arrow', dimmed && 'graph-dimmed')} />}
       {label && (
         <EdgeLabelRenderer>
           <div
-            className="graph-edge-label"
+            className={classes('graph-edge-label', dimmed && 'graph-dimmed')}
             style={{
               transform: `translate(${label.x}px, ${label.y}px)`,
               width: label.width,
