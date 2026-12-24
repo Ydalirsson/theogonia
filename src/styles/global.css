@@ -1,39 +1,24 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Entwurf „Marmor, weiß und blau“: immer hell, unabhängig von der Systemeinstellung. */
+/* Weißer Marmor und Ägäisblau: immer hell, unabhängig von der Systemeinstellung. */
 @custom-variant dark (&:where(.nie-dunkel, .nie-dunkel *));
 
 @font-face {
-  font-family: 'Commissioner';
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../assets/fonts/commissioner-latin-flar-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
-}
-
-@font-face {
-  font-family: 'Commissioner';
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../assets/fonts/commissioner-greek-flar-normal.woff2') format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-
-@font-face {
-  font-family: 'GFS Neohellenic';
+  font-family: 'Caesar Dressing';
   font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/gfs-neohellenic-greek-400-normal.woff2') format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+  src: url('../assets/fonts/caesar-dressing-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-0025, U+0027-002F, U+003A-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
+/* Ziffern und „&“ der Caesar Dressing sind schwer zu lesen, sie kommen aus der Lesetextschrift. */
 @font-face {
-  font-family: 'GFS Neohellenic';
+  font-family: 'Caesar Dressing';
   font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/gfs-neohellenic-greek-ext-400-normal.woff2') format('woff2');
-  unicode-range: U+1F00-1FFF;
+  src: url('../assets/fonts/alegreya-sans-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0026, U+0030-0039;
 }
 
 @font-face {
@@ -45,22 +30,77 @@
 }
 
 @font-face {
-  font-family: 'GFS Neohellenic';
-  font-weight: 700;
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  size-adjust: 109%;
   font-display: swap;
-  src: url('../assets/fonts/gfs-neohellenic-greek-ext-700-normal.woff2') format('woff2');
+  src: url('../assets/fonts/alegreya-sans-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  size-adjust: 109%;
+  font-display: swap;
+  src: url('../assets/fonts/alegreya-sans-greek-400-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  size-adjust: 109%;
+  font-display: swap;
+  src: url('../assets/fonts/alegreya-sans-greek-ext-400-normal.woff2') format('woff2');
   unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  size-adjust: 109%;
+  font-display: swap;
+  src: url('../assets/fonts/alegreya-sans-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  size-adjust: 109%;
+  font-display: swap;
+  src: url('../assets/fonts/alegreya-sans-greek-700-normal.woff2') format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 700;
+  size-adjust: 109%;
+  font-display: swap;
+  src: url('../assets/fonts/alegreya-sans-greek-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 109%;
+  font-display: swap;
+  src: url('../assets/fonts/alegreya-sans-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
 }
 
 @theme {
   /*
-   * Commissioner stammt vom griechischen Schriftgestalter Kostas Bartsokas und enthält beide Alphabete.
-   * Ihre Achse FLAR stellt die Strichenden aus wie bei gemeißelten Buchstaben: für Überschriften an,
-   * im Lesetext aus.
+   * Caesar Dressing sieht aus wie ein Tavernenschild und steht nur in Überschriften und auf der Amphore. Sie kennt
+   * bloß Großbuchstaben und kein griechisches Alphabet, das ergänzt GFS Neohellenic. Zum Lesen dient Alegreya Sans:
+   * Sie enthält auch altgriechische Zeichen mit Hauch und Zirkumflex.
    */
-  --font-sans: 'Commissioner', system-ui, sans-serif;
-  --font-serif: 'Commissioner', system-ui, sans-serif;
-  --font-serif--font-variation-settings: 'FLAR' 100;
+  --font-sans: 'Alegreya Sans', system-ui, sans-serif;
+  --font-display: 'Caesar Dressing', 'GFS Neohellenic', fantasy;
 
   /* Neutrale Töne mit Blaustich, passend zum Ägäisblau. */
   --color-stone-50: #f4f8fc;
@@ -105,6 +145,8 @@
 }
 
 body {
+  /* Ziffern auf einer Höhe statt mit Unterlängen, besser für Belegstellen. */
+  font-variant-numeric: lining-nums;
   background: #eceff1 url('../assets/marmor.svg') center / cover fixed;
 }
 
@@ -127,9 +169,9 @@ a.underline:hover {
   --tw-prose-bullets: var(--color-stone-400);
 }
 
-/* Altgriechische Namen: Der Commissioner fehlen Zeichen mit Hauch und Zirkumflex. */
+/* Altgriechische Namen neben einer Überschrift */
 [lang='grc'] {
-  font-family: 'GFS Neohellenic', 'Commissioner', sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ---------- Mäander und griechische Zierschrift ---------- */
@@ -144,8 +186,7 @@ a.underline:hover {
   position: absolute;
   right: 0.1em;
   bottom: -0.3em;
-  font: 700 clamp(6rem, 21vw, 17rem) / 1 'Commissioner', sans-serif;
-  font-variation-settings: 'FLAR' 100;
+  font: 700 clamp(6rem, 21vw, 17rem) / 1 'GFS Neohellenic', sans-serif;
   letter-spacing: 0.02em;
   white-space: nowrap;
   color: var(--color-aegean-light);
@@ -162,8 +203,7 @@ a.underline:hover {
  */
 .inscription {
   --cell: clamp(1.25rem, 2.35vw, 2.1rem);
-  font: 500 calc(var(--cell) * 0.78) / var(--cell) 'Commissioner', sans-serif;
-  font-variation-settings: 'FLAR' 100;
+  font: 700 calc(var(--cell) * 0.86) / var(--cell) 'GFS Neohellenic', sans-serif;
   color: #8db4e2;
   overflow-wrap: anywhere;
 }
@@ -245,9 +285,7 @@ a.underline:hover {
 }
 
 .amphora__row {
-  font-family: 'Commissioner', sans-serif;
-  font-weight: 650;
-  font-variation-settings: 'FLAR' 100;
+  font-family: var(--font-display);
   font-kerning: none;
   fill: var(--color-aegean);
 }

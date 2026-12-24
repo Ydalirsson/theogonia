@@ -189,11 +189,11 @@ export function handles(turn: number): { d: string; front: boolean }[] {
 
 /* ---------- Schrift ---------- */
 
-/** Buchstabenbreiten der Commissioner (Stärke 650, ausgestellte Strichenden) in Tausendstel der Schriftgröße. */
+/** Buchstabenbreiten der Caesar Dressing in Tausendstel der Schriftgröße. */
 const ADVANCE: Record<string, number> = {
-  A: 716, B: 663, C: 684, D: 737, E: 599, F: 580, G: 729, H: 756, I: 315, J: 320, K: 697, L: 582, M: 962,
-  N: 757, O: 815, P: 648, Q: 815, R: 693, S: 599, T: 645, U: 729, V: 709, W: 1043, X: 715, Y: 678, Z: 685,
-  Ä: 716, Ö: 815, Ü: 729,
+  A: 543, B: 498, C: 392, D: 498, E: 448, F: 432, G: 586, H: 581, I: 393, J: 426, K: 534, L: 438, M: 768,
+  N: 567, O: 533, P: 487, Q: 533, R: 526, S: 351, T: 449, U: 530, V: 502, W: 722, X: 473, Y: 452, Z: 430,
+  Ä: 543, Ö: 533, Ü: 530,
 };
 const TRACKING = 60;
 

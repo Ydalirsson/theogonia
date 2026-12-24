@@ -57,7 +57,7 @@ const facts = [
     </nav>
 
     <div class="mt-6">
-      <h1 class="font-serif text-4xl leading-none font-semibold break-words sm:text-7xl">
+      <h1 class="font-display text-4xl leading-none break-words sm:text-7xl">
         {figure.name}
         {figure.icon && <FigureSymbol icon={figure.icon} />}
         {figure.greek && <span class="ml-2 inline-block text-2xl font-normal sm:text-3xl" lang="grc">{figure.greek}</span>}
@@ -170,7 +170,7 @@ const facts = [
 
     <section class="mt-12">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="font-serif text-3xl font-semibold text-aegean sm:text-4xl">Familie im Stammbaum</h2>
+        <h2 class="font-display text-3xl text-aegean sm:text-4xl">Familie im Stammbaum</h2>
         <a href={graphUrl(entry.id)} class="text-sm font-medium underline">Im großen Stammbaum öffnen</a>
       </div>
       <div class="mt-4 h-[32rem] overflow-hidden border border-stone-300">

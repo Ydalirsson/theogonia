@@ -36,7 +36,7 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
   <body class="flex min-h-dvh flex-col text-stone-900">
     <header class="relative overflow-hidden bg-aegean text-white">
       <div class="relative mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
-        <a href={withBase()} class="font-serif font-semibold min-[22.5rem]:text-lg sm:text-2xl">{SITE.title}</a>
+        <a href={withBase()} class="font-display text-lg min-[22.5rem]:text-xl sm:text-3xl">{SITE.title}</a>
         <nav aria-label="Hauptnavigation">
           <ul class="flex gap-2.5 text-[0.8125rem] min-[22.5rem]:text-sm sm:gap-6 sm:text-base">
             {
@@ -74,7 +74,7 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
               gewollt und werden im Stammbaum sichtbar gemacht.
             </p>
             {/* „Ende“, so schlossen griechische Schreiber ihre Handschriften ab. */}
-            <span aria-hidden="true" lang="el" class="font-serif text-4xl font-semibold tracking-wider text-[#8db4e2]">ΤΕΛΟΣ</span>
+            <span aria-hidden="true" lang="el" class="font-display text-4xl font-bold tracking-wider text-[#8db4e2]">ΤΕΛΟΣ</span>
           </div>
         </footer>
         </>

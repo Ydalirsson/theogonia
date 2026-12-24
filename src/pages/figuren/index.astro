@@ -15,7 +15,7 @@ const groups = (Object.keys(CATEGORIES) as CategoryKey[])
   <Fragment slot="band">
     <span class="greek-backdrop" aria-hidden="true" lang="el">ΘΕΟΙ</span>
     <div class="relative mx-auto max-w-6xl px-4 pt-8 pb-12">
-      <h1 class="font-serif text-5xl leading-none font-semibold sm:text-7xl">Figuren</h1>
+      <h1 class="font-display text-5xl leading-none sm:text-7xl">Figuren</h1>
       <p class="mt-4 text-lg">{figures.length} Figuren, nach Gruppen geordnet.</p>
     </div>
   </Fragment>
@@ -24,7 +24,7 @@ const groups = (Object.keys(CATEGORIES) as CategoryKey[])
     {
       groups.map((g) => (
         <section id={g.key} class="mt-10 scroll-mt-6">
-          <h2 class="flex items-center gap-3 font-serif text-3xl font-semibold text-aegean sm:text-4xl">
+          <h2 class="flex items-center gap-3 font-display text-3xl text-aegean sm:text-4xl">
             <span class={swatchClass(g.key)} style={`--accent: ${categoryColor(g.key)}`} />
             {CATEGORIES[g.key].label}
           </h2>
