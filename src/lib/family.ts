@@ -29,7 +29,7 @@ export interface FigureInput {
   name: string;
   greek?: string;
   category: CategoryKey;
-  parentage: { parents: string[]; source: string; ref?: string; note?: string }[];
+  parentage: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string }[];
   partners: { id: string; source: string; ref?: string }[];
 }
 
@@ -57,6 +57,10 @@ export interface Attestation {
 export interface Union {
   id: string;
   parents: string[];
+  /** Name eines Elternteils ohne eigenen Knoten oder `UNNAMED_PARENT`. */
+  otherParent?: string;
+  /** Eltern mit eigenem Eintrag, die im aktuellen Bereich ausgeblendet sind (siehe hidePersons). */
+  hiddenParents?: string[];
   descents: Descent[];
   attestations: Attestation[];
 }
@@ -67,7 +71,11 @@ export interface FamilyData {
   sources: SourceInfo[];
 }
 
-export const unionId = (parents: string[]) => `u:${[...parents].sort().join('+')}`;
+/** Wert von `otherParent`, wenn die Quelle den zweiten Elternteil nicht nennt. */
+export const UNNAMED_PARENT = 'ungenannt';
+
+export const unionId = (parents: string[], otherParent?: string) =>
+  `u:${[...parents].sort().join('+')}${otherParent ? `~${otherParent}` : ''}`;
 
 /**
  * Baut das Graph-Modell auf und prüft alle Verweise.
@@ -86,11 +94,11 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
   const checkSource = (id: string, where: string) => {
     if (!sourceIds.has(id)) errors.push(`${where}: unbekannte Quelle "${id}"`);
   };
-  const getUnion = (parents: string[]) => {
-    const id = unionId(parents);
+  const getUnion = (parents: string[], otherParent?: string) => {
+    const id = unionId(parents, otherParent);
     let union = unions.get(id);
     if (!union) {
-      union = { id, parents: [...parents].sort(), descents: [], attestations: [] };
+      union = { id, parents: [...parents].sort(), otherParent, descents: [], attestations: [] };
       unions.set(id, union);
     }
     return union;
@@ -103,7 +111,10 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
       checkSource(entry.source, where);
       if (entry.parents.includes(figure.id)) errors.push(`${where}: Figur ist ihr eigener Elternteil`);
       if (new Set(entry.parents).size !== entry.parents.length) errors.push(`${where}: Elternteil doppelt angegeben`);
-      getUnion(entry.parents).descents.push({
+      if (entry.otherParent && entry.parents.length > 1) {
+        errors.push(`${where}: "otherParent" ist nur bei einem einzelnen Elternteil erlaubt`);
+      }
+      getUnion(entry.parents, entry.otherParent).descents.push({
         child: figure.id,
         source: entry.source,
         ref: entry.ref,
@@ -145,6 +156,26 @@ export function filterBySources(unions: Union[], active: ReadonlySet<string>): U
       descents: u.descents.filter((d) => active.has(d.source)),
       attestations: u.attestations.filter((a) => active.has(a.source)),
     }))
+    .filter((u) => u.descents.length > 0 || u.attestations.length > 0);
+}
+
+/**
+ * Blendet Figuren aus. Ausgeblendete Eltern sichtbarer Kinder bleiben als `hiddenParents` an der
+ * Verbindung stehen, damit ein Halbgott auch ohne die Götter im Bild seinen Vater nennt.
+ */
+export function hidePersons(unions: Union[], hidden: ReadonlySet<string>): Union[] {
+  if (hidden.size === 0) return unions;
+  return unions
+    .map((u) => {
+      const hiddenParents = u.parents.filter((p) => hidden.has(p));
+      return {
+        ...u,
+        parents: u.parents.filter((p) => !hidden.has(p)),
+        hiddenParents,
+        descents: u.descents.filter((d) => !hidden.has(d.child)),
+        attestations: hiddenParents.length > 0 ? [] : u.attestations,
+      };
+    })
     .filter((u) => u.descents.length > 0 || u.attestations.length > 0);
 }
 
@@ -228,9 +259,10 @@ export function focusSubgraph(unions: Union[], focus: string, depth: number): Su
 }
 
 export interface Relations {
-  parents: { parents: string[]; source: string; ref?: string; note?: string }[];
+  parents: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string }[];
   partners: { id: string; sources: string[] }[];
-  children: { id: string; otherParent?: string; source: string; ref?: string }[];
+  /** `coParent` ist eine Figur mit eigenem Eintrag, `otherParent` nur ein Name (siehe Union). */
+  children: { id: string; coParent?: string; otherParent?: string; source: string; ref?: string }[];
   siblings: string[];
 }
 
@@ -244,22 +276,22 @@ export function relationsOf(data: FamilyData, id: string): Relations {
   for (const u of data.unions) {
     const own = u.descents.filter((d) => d.child === id);
     for (const d of own) {
-      parents.push({ parents: u.parents, source: d.source, ref: d.ref, note: d.note });
+      parents.push({ parents: u.parents, otherParent: u.otherParent, source: d.source, ref: d.ref, note: d.note });
     }
     if (own.length > 0) {
       u.descents.forEach((d) => d.child !== id && siblings.add(d.child));
     }
 
     if (u.parents.includes(id)) {
-      const otherParent = u.parents.find((p) => p !== id);
-      if (otherParent) {
-        const sources = partners.get(otherParent) ?? new Set<string>();
+      const coParent = u.parents.find((p) => p !== id);
+      if (coParent) {
+        const sources = partners.get(coParent) ?? new Set<string>();
         u.descents.forEach((d) => sources.add(d.source));
         u.attestations.forEach((a) => sources.add(a.source));
-        partners.set(otherParent, sources);
+        partners.set(coParent, sources);
       }
       for (const d of u.descents) {
-        children.push({ id: d.child, otherParent, source: d.source, ref: d.ref });
+        children.push({ id: d.child, coParent, otherParent: u.otherParent, source: d.source, ref: d.ref });
       }
     }
   }

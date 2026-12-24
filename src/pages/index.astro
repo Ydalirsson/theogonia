@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadFamily } from '../lib/data';
-import { CATEGORIES, categoryColor, type CategoryKey } from '../lib/categories';
+import { CATEGORIES, categoryColor, swatchClass, type CategoryKey } from '../lib/categories';
 import { figureUrl, graphUrl, withBase } from '../lib/url';
 
 const family = await loadFamily();
@@ -56,7 +56,7 @@ const groups = (Object.keys(CATEGORIES) as CategoryKey[])
         groups.map((g) => (
           <li class="rounded-lg border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
             <a href={withBase(`figuren/#${g.key}`)} class="flex items-center gap-2 font-semibold hover:underline">
-              <span class="legend-swatch" style={`--accent: ${categoryColor(g.key)}`} />
+              <span class={swatchClass(g.key)} style={`--accent: ${categoryColor(g.key)}`} />
               {CATEGORIES[g.key].label}
               <span class="font-normal text-stone-500 dark:text-stone-400">({g.persons.length})</span>
             </a>

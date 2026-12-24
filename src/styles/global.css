@@ -14,6 +14,7 @@
   --cat-2: light-dark(#f47230, #e76624);
   --cat-3: light-dark(#00b894, #00a888);
   --cat-neutral: light-dark(#a8a29e, #78716c);
+  --cat-strong: light-dark(#1c1917, #f5f5f4);
 
   --graph-surface: light-dark(#ffffff, #1c1917);
   --graph-node-bg: light-dark(#ffffff, #292524);
@@ -61,9 +62,21 @@
   outline-offset: 2px;
 }
 
-.person-node--mortal {
+.person-node.person--mortal {
   border-style: dashed;
   border-color: var(--graph-text-muted);
+}
+
+/* Fabelwesen: schraffierter statt durchgehender Streifen */
+.person--creature.person--creature,
+.legend-swatch.legend-swatch--creature {
+  background: repeating-linear-gradient(
+      135deg,
+      var(--graph-text-muted) 0 2px,
+      transparent 2px 5px
+    )
+    left / 5px 100% no-repeat var(--graph-node-bg);
+  box-shadow: none;
 }
 
 .person-node--focus {
@@ -73,7 +86,8 @@
 /* Größe passend zu COMPACT_SIZE in layout.ts */
 .person-node--compact {
   width: 140px;
-  height: 44px;
+  height: 34px;
+  padding-block: 2px;
 }
 
 .person-node--compact .person-node__name,
@@ -81,10 +95,15 @@
   font-size: 16px;
 }
 
+.person-node--compact.person--long .person-node__name,
+.person-group__row.person--long .person-node__name {
+  font-size: 12.5px;
+}
+
 /* Geschwister ohne eigene Nachkommen; Maße passend zu GROUP_* in layout.ts */
 .person-group {
   width: 140px;
-  padding-block: 3px;
+  padding-block: 2px;
   overflow: hidden;
   border: 1px solid var(--graph-node-border);
   border-radius: 8px;
@@ -94,7 +113,7 @@
 .person-group__row {
   display: flex;
   align-items: center;
-  height: 30px;
+  height: 25px;
   padding-inline: 15px 10px;
   box-shadow: inset 4px 0 0 var(--accent);
   color: var(--graph-text);
@@ -137,8 +156,9 @@
   background: var(--graph-surface);
 }
 
-/* Elternteil mit sehr vielen Verbindungen (Zeus) als Markierung statt als Linie */
-.union-hub {
+/* Eltern als Markierung statt als Linie: sehr viele Verbindungen (Zeus) oder ausgeblendet */
+.union-tag {
+  --accent: var(--graph-edge);
   height: 22px;
   border: 1.5px solid var(--accent);
   border-radius: 9999px;
@@ -151,8 +171,7 @@
   white-space: nowrap;
 }
 
-.union-hub--legend {
-  --accent: var(--graph-edge);
+.union-tag--legend {
   flex: none;
   padding-inline: 6px;
 }
@@ -162,7 +181,7 @@
 }
 
 /* React Flow schaltet Mausereignisse auf nicht verschiebbaren Knoten ab; Links und Hervorhebung brauchen sie. */
-.react-flow__node :is(.person-node, .person-group__row, .union-node, .union-hub) {
+.react-flow__node :is(.person-node, .person-group__row, .union-node, .union-tag) {
   pointer-events: all;
 }
 
@@ -170,7 +189,7 @@
 .person-node,
 .person-group__row,
 .union-node,
-.union-hub,
+.union-tag,
 .union-node__label,
 .graph-edge,
 .graph-edge-arrow,

@@ -2,7 +2,7 @@
 name: Herakles
 greek: Ἡρακλῆς
 roman: Hercules
-category: mortal
+category: hero
 domains: [Heldentum, Stärke]
 symbols: [Keule, Löwenfell]
 parentage:

@@ -39,6 +39,11 @@ const figures = defineCollection({
       .array(
         z.object({
           parents: z.array(id).min(1).max(2),
+          /**
+           * Zweiter Elternteil ohne eigenen Eintrag, z. B. `Memphis`, oder `ungenannt`, wenn die
+           * Quelle keinen nennt. Fehlt die Angabe, gilt ein einzelner Elternteil als allein (z. B. Nyx).
+           */
+          otherParent: z.string().optional(),
           source: id,
           ref: z.string().optional(),
           note: z.string().optional(),

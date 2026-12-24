@@ -15,8 +15,15 @@ import {
   type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { CATEGORIES, categoryColor, type CategoryKey } from '../../lib/categories';
-import { filterBySources, focusSubgraph, type FamilyData } from '../../lib/family';
+import {
+  CATEGORIES,
+  categoryColor,
+  SCOPES,
+  swatchClass,
+  type CategoryKey,
+  type ScopeKey,
+} from '../../lib/categories';
+import { filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData } from '../../lib/family';
 import { withBase } from '../../lib/url';
 import {
   ElkEdge,
@@ -37,7 +44,7 @@ interface Props {
   focus?: string;
   /** Generationen nach oben und unten im Fokus-Modus. */
   depth?: number;
-  /** Fokus und Tiefe aus der URL lesen und dort aktualisieren (?fokus=zeus&tiefe=2). */
+  /** Ansicht aus der URL lesen und dort aktualisieren (?fokus=zeus&tiefe=2 oder ?bereich=heroen). */
   syncUrl?: boolean;
   /** Auswahlfelder für Fokus und Tiefe anzeigen. */
   showFocusControls?: boolean;
@@ -48,6 +55,9 @@ interface Props {
 const nodeTypes = { person: PersonNode, siblings: GroupNode, union: UnionNode };
 const edgeTypes = { elk: ElkEdge };
 const DEPTHS = [1, 2, 3];
+const DEFAULT_SCOPE: ScopeKey = 'goetter';
+/** Im Auswahlfeld stehen Bereiche und Figuren; das Präfix unterscheidet sie. */
+const SCOPE_PREFIX = 'bereich:';
 
 export default function FamilyGraph(props: Props) {
   const [data, setData] = useState<FamilyData | null>(null);
@@ -84,10 +94,15 @@ function GraphMessage({ children }: { children: ReactNode }) {
   );
 }
 
-function readUrl(): { focus?: string; depth?: number } {
+function readUrl(): { focus?: string; depth?: number; scope?: ScopeKey } {
   const params = new URLSearchParams(window.location.search);
   const depth = Number(params.get('tiefe'));
-  return { focus: params.get('fokus') ?? undefined, depth: DEPTHS.includes(depth) ? depth : undefined };
+  const scope = params.get('bereich');
+  return {
+    focus: params.get('fokus') ?? undefined,
+    depth: DEPTHS.includes(depth) ? depth : undefined,
+    scope: scope && Object.hasOwn(SCOPES, scope) ? (scope as ScopeKey) : undefined,
+  };
 }
 
 function Graph({
@@ -107,6 +122,7 @@ function Graph({
     return candidate && personsById.has(candidate) ? candidate : null;
   });
   const [depth, setDepth] = useState(() => (syncUrl ? readUrl().depth : undefined) ?? initialDepth);
+  const [scope, setScope] = useState<ScopeKey>(() => (syncUrl ? readUrl().scope : undefined) ?? DEFAULT_SCOPE);
   const [activeSources, setActiveSources] = useState(() => new Set(data.sources.map((s) => s.id)));
 
   const [nodes, setNodes] = useState<Node[]>([]);
@@ -117,7 +133,7 @@ function Graph({
   // Im gesamten Stammbaum zählt die Übersicht, im Fokus-Modus zeigen die Karten alle Angaben.
   const compact = focus === null;
 
-  // Fokus und Tiefe in der URL festhalten, damit Ansichten verlinkbar sind.
+  // Fokus, Tiefe und Bereich in der URL festhalten, damit Ansichten verlinkbar sind.
   useEffect(() => {
     if (!syncUrl) return;
     const url = new URL(window.location.href);
@@ -128,15 +144,21 @@ function Graph({
       url.searchParams.delete('fokus');
       url.searchParams.delete('tiefe');
     }
+    if (!focus && scope !== DEFAULT_SCOPE) url.searchParams.set('bereich', scope);
+    else url.searchParams.delete('bereich');
     window.history.replaceState(null, '', url);
-  }, [syncUrl, focus, depth]);
+  }, [syncUrl, focus, depth, scope]);
 
   const subgraph = useMemo(() => {
     const unions = filterBySources(data.unions, activeSources);
-    return focus
-      ? focusSubgraph(unions, focus, depth)
-      : { personIds: new Set(data.persons.map((p) => p.id)), unions };
-  }, [data, activeSources, focus, depth]);
+    if (focus) return focusSubgraph(unions, focus, depth);
+    const categories: readonly CategoryKey[] = SCOPES[scope].categories;
+    const hidden = new Set(data.persons.filter((p) => !categories.includes(p.category)).map((p) => p.id));
+    return {
+      personIds: new Set(data.persons.filter((p) => !hidden.has(p.id)).map((p) => p.id)),
+      unions: hidePersons(unions, hidden),
+    };
+  }, [data, activeSources, focus, depth, scope]);
 
   const highlightContext = useMemo(
     () => ({ highlight: hovered ? highlightFor(subgraph.unions, hovered) : null, setHovered }),
@@ -181,14 +203,18 @@ function Graph({
                 data: { persons: (n.members ?? []).map((id) => personsById.get(id)!) },
               };
             }
-            const parents = unionsById.get(n.id)?.parents ?? [];
+            const union = unionsById.get(n.id);
+            const parents = [...(union?.parents ?? []), ...(union?.hiddenParents ?? [])].map(name);
+            if (union?.otherParent) {
+              parents.push(union.otherParent === UNNAMED_PARENT ? 'anderer Elternteil ungenannt' : union.otherParent);
+            }
             return {
               ...box,
               type: 'union',
               data: {
-                title: parents.length === 1 ? `Nur ${name(parents[0])}` : parents.map(name).join(' & '),
+                title: parents.length === 1 ? `Nur ${parents[0]}` : parents.join(' & '),
                 single: parents.length === 1,
-                hub: n.hub ? personsById.get(n.hub) : undefined,
+                tag: n.tag && { text: n.tag.text, person: n.tag.person ? personsById.get(n.tag.person) : undefined },
                 label: n.label,
               },
             };
@@ -295,19 +321,35 @@ function Graph({
               <div className="graph-panel flex flex-wrap items-end gap-3">
                 <label className="flex flex-col gap-1">
                   <span className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
-                    Fokus
+                    Ansicht
                   </span>
                   <select
                     className="graph-select"
-                    value={focus ?? ''}
-                    onChange={(e) => setFocus(e.target.value || null)}
+                    value={focus ?? `${SCOPE_PREFIX}${scope}`}
+                    onChange={(e) => {
+                      const { value } = e.target;
+                      if (value.startsWith(SCOPE_PREFIX)) {
+                        setScope(value.slice(SCOPE_PREFIX.length) as ScopeKey);
+                        setFocus(null);
+                      } else {
+                        setFocus(value);
+                      }
+                    }}
                   >
-                    <option value="">Gesamter Stammbaum</option>
-                    {data.persons.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
+                    <optgroup label="Übersicht">
+                      {(Object.keys(SCOPES) as ScopeKey[]).map((key) => (
+                        <option key={key} value={`${SCOPE_PREFIX}${key}`}>
+                          {SCOPES[key].label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Einzelne Figur">
+                      {data.persons.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                 </label>
                 <label className="flex flex-col gap-1">
@@ -354,7 +396,7 @@ function Graph({
                   {(Object.keys(CATEGORIES) as CategoryKey[]).map((key) => (
                     <li key={key} className="flex items-center gap-2">
                       <span
-                        className={`legend-swatch${key === 'mortal' ? ' legend-swatch--mortal' : ''}`}
+                        className={swatchClass(key)}
                         style={{ '--accent': categoryColor(key) } as CSSProperties}
                       />
                       {CATEGORIES[key].label}
@@ -367,7 +409,7 @@ function Graph({
                     <span className="union-node union-node--single union-node--legend" /> Nur ein Elternteil
                   </li>
                   <li className="flex items-center gap-2">
-                    <span className="union-hub union-hub--legend">mit …</span> Elternteil ohne eigene Linie
+                    <span className="union-tag union-tag--legend">mit …</span> Elternteil ohne eigene Linie
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="legend-line legend-line--contested" /> Abweichende Überlieferung

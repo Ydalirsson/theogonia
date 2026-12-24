@@ -68,7 +68,7 @@ name: Aphrodite
 greek: Ἀφροδίτη
 roman: Venus
 aliases: [Kypris, Kythereia]
-category: olympian # primordial | titan | olympian | deity | nymph | mortal
+category: olympian # primordial | titan | olympian | deity | nymph | creature | hero | mortal
 domains: [Liebe, Schönheit]
 symbols: [Taube, Myrte]
 parentage: # mehrere Einträge = abweichende Überlieferungen
@@ -89,6 +89,18 @@ Fließtext über die Figur (Markdown).
 ```
 
 Paare mit Kindern ergeben sich automatisch aus `parentage` und müssen nicht unter `partners` stehen.
+
+Hat ein Elternteil keinen eigenen Eintrag, steht sein Name in `otherParent`. Nennt die Quelle ihn nicht, lautet der
+Wert `ungenannt`. Ohne die Angabe gilt ein einzelner Elternteil als allein (z. B. Hera und Hephaistos bei Hesiod):
+
+```yaml
+parentage:
+  - parents: [epaphos]
+    otherParent: Memphis
+    source: apollodor-bibliotheke
+    ref: "2.1.4"
+```
+
 Verweist eine Angabe auf eine unbekannte Figur oder Quelle, **bricht der Build mit einer Fehlermeldung ab**.
 
 ## Datenmodell des Graphen
@@ -113,12 +125,16 @@ Jede Quelle lässt sich in der Legende ein- und ausblenden.
 Die Generationen stehen als Spalten von links nach rechts. Damit der Baum mit wachsender Figurenzahl lesbar bleibt,
 vereinfacht `layout.ts` ihn vor der Berechnung:
 
-- **Markierung statt Linie:** Wer an mindestens fünf sichtbaren Verbindungen beteiligt ist (derzeit nur Zeus), behält
+- **Bereiche:** Alle Figuren zugleich sind unlesbar. Die Übersicht zeigt deshalb „Götter & Fabelwesen“, „Heroen &
+  Sterbliche“ (`?bereich=heroen`) oder auf Wunsch alles (`?bereich=alles`). Ausgeblendete Eltern bleiben als Markierung
+  wie „mit Zeus“ stehen. Die Bereiche sind in `categories.ts` festgelegt.
+- **Markierung statt Linie:** Wer an mindestens fünf sichtbaren Verbindungen beteiligt ist (vor allem Zeus), behält
   nur die kinderreichste als Linie. An den übrigen steht „mit Zeus“. Steht die Figur selbst im Fokus, bleiben alle Linien.
-- **Geschwisterkarten:** Im gesamten Stammbaum teilen sich Geschwister ohne eigene Verbindungen eine Karte.
+- **Geschwisterkarten:** In der Übersicht teilen sich Geschwister ohne eigene Verbindungen eine Karte.
 - **Hervorhebung:** Beim Überfahren oder Ansteuern per Tastatur bleiben nur Eltern, Partner und Kinder hell.
 
-Kartengrößen stehen in `layout.ts` **und** `global.css` und müssen zusammenpassen.
+Die Berechnung läuft in einem Web Worker. Kartengrößen stehen in `layout.ts` **und** `global.css` und müssen
+zusammenpassen.
 
 ## Gruppen
 
@@ -140,8 +156,8 @@ automatisch; lokal läuft die Seite unter `/`.
 
 ## Mögliche nächste Schritte
 
-- Weitere Figuren und Quellen ergänzen (z. B. Thanatos, Hypnos, Kyklopen, Erinyen, Heroen wie Perseus und Theseus;
-  Quellen wie Aischylos, Ovid, Hyginus).
+- Weitere Figuren und Quellen ergänzen (z. B. Daidalos, Atalante, Meleagros, die Nachkommen des Herakles; Quellen wie
+  Pindar, die Tragiker oder Hyginus).
 - Grunddaten aus [Wikidata](https://www.wikidata.org) importieren (Eigenschaften P22 Vater, P25 Mutter,
   P26 Ehepartner, P40 Kind; Lizenz CC0) und anschließend redaktionell prüfen.
 - Volltextsuche mit [Pagefind](https://pagefind.app) (statisch, ohne Server).

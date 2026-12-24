@@ -5,23 +5,25 @@
  *
  * Damit der Baum trotz vieler Figuren lesbar bleibt, wird er vorher vereinfacht:
  *  - Figuren mit sehr vielen Verbindungen (Zeus) behalten nur die kinderreichste als Linie.
- *    An den übrigen Verbindungen steht stattdessen eine Markierung („mit Zeus“).
+ *    An den übrigen Verbindungen steht stattdessen eine Markierung („mit Zeus“). Dasselbe gilt für
+ *    Eltern, die im gewählten Bereich ausgeblendet sind.
  *  - In der kompakten Ansicht teilen sich Geschwister ohne eigene Nachkommen eine Karte.
  *  - Alle Kanten einer Verbindung laufen als gemeinsamer Strang und verzweigen sich erst am Ziel.
  */
-import ELK from 'elkjs/lib/elk.bundled.js';
+import ELK from 'elkjs/lib/elk-api.js';
+import workerUrl from 'elkjs/lib/elk-worker.min.js?url';
 import type { ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
-import type { Union } from '../../lib/family';
+import { UNNAMED_PARENT, type Union } from '../../lib/family';
 
 /** Karte mit griechischem Namen und Kategorie (Fokusansicht). */
 export const PERSON_SIZE = { width: 156, height: 64 };
 /** Karte nur mit Namen (gesamter Stammbaum). */
-export const COMPACT_SIZE = { width: 140, height: 44 };
+export const COMPACT_SIZE = { width: 140, height: 34 };
 /** Zeilenhöhe und Innenabstand der Geschwisterkarten, passend zu .person-group in global.css. */
-const GROUP_ROW_HEIGHT = 30;
-const GROUP_PADDING = 4;
+const GROUP_ROW_HEIGHT = 25;
+const GROUP_PADDING = 3;
 const UNION_SIZE = { width: 12, height: 12 };
-const HUB_HEIGHT = 22;
+const TAG_HEIGHT = 22;
 const LABEL_HEIGHT = 18;
 
 /** Ab so vielen sichtbaren Verbindungen wird eine Figur an den meisten nur noch als Markierung gezeigt. */
@@ -31,8 +33,8 @@ const LAYOUT_OPTIONS: LayoutOptions = {
   'elk.algorithm': 'layered',
   'elk.direction': 'RIGHT',
   'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.spacing.nodeNode': '16',
-  'elk.spacing.edgeNode': '14',
+  'elk.spacing.nodeNode': '11',
+  'elk.spacing.edgeNode': '10',
   'elk.spacing.edgeEdge': '8',
   'elk.layered.spacing.nodeNodeBetweenLayers': '36',
   'elk.layered.spacing.edgeNodeBetweenLayers': '14',
@@ -41,7 +43,9 @@ const LAYOUT_OPTIONS: LayoutOptions = {
   // der feste Startwert sorgt dafür, dass dieselben Daten immer dasselbe Bild ergeben.
   'elk.layered.considerModelOrder.strategy': 'NONE',
   'elk.layered.thoroughness': '60',
-  'elk.randomSeed': '1',
+  'elk.randomSeed': '2',
+  // Kleine, nicht verbundene Teilbäume unter statt neben den großen Baum setzen.
+  'elk.aspectRatio': '1',
 };
 
 export interface EdgeLabel {
@@ -50,6 +54,12 @@ export interface EdgeLabel {
   y: number;
   width: number;
   height: number;
+}
+
+export interface UnionTag {
+  text: string;
+  /** Figur, deren Kategorie die Farbe bestimmt; fehlt bei Eltern ohne eigenen Eintrag. */
+  person?: string;
 }
 
 export interface LaidOutNode {
@@ -61,8 +71,8 @@ export interface LaidOutNode {
   height: number;
   /** Nur bei Gruppen: die Geschwister auf der gemeinsamen Karte. */
   members?: string[];
-  /** Nur bei Verbindungen: dieser Elternteil ist als Markierung statt als Linie dargestellt. */
-  hub?: string;
+  /** Nur bei Verbindungen: Eltern, die als Markierung statt als Linie dargestellt sind. */
+  tag?: UnionTag;
   /** Quelle am Verbindungspunkt (siehe unten); Position relativ zum Knoten. */
   label?: EdgeLabel;
 }
@@ -93,7 +103,8 @@ export interface LayoutInput {
   personName: (personId: string) => string;
 }
 
-const elk = new ELK();
+// Eigener Thread, damit die Seite während der Berechnung bedienbar bleibt.
+const elk = new ELK({ workerUrl });
 
 const estimateLabelWidth = (text: string) => Math.ceil(text.length * 6.4) + 12;
 
@@ -151,7 +162,18 @@ export async function computeLayout({
   const groups = compact ? findSiblingGroups(unions, parentUnionCount) : new Map<string, string[]>();
   const grouped = new Set([...groups.values()].flat());
 
-  type NodeInfo = Pick<LaidOutNode, 'kind' | 'members' | 'hub'>;
+  /** Eltern ohne Linie: „mit …“ neben einem sichtbaren Elternteil, sonst „von …“. */
+  const tagFor = (u: Union, hub: string | undefined): UnionTag | undefined => {
+    const persons = [...(hub ? [hub] : []), ...(u.hiddenParents ?? [])];
+    const names = persons.map(personName);
+    // Eltern ohne eigenen Eintrag stehen in der Gesamtansicht nur im Tooltip, das spart Platz.
+    if (u.otherParent && u.otherParent !== UNNAMED_PARENT && (!compact || names.length > 0)) names.push(u.otherParent);
+    if (names.length === 0) return undefined;
+    const hasLine = u.parents.some((p) => p !== hub);
+    return { text: `${hasLine ? 'mit' : 'von'} ${names.join(' & ')}`, person: persons[0] };
+  };
+
+  type NodeInfo = Pick<LaidOutNode, 'kind' | 'members' | 'tag'>;
   type EdgeInfo = Omit<LaidOutEdge, 'id' | 'points' | 'label'>;
   const nodeInfo = new Map<string, NodeInfo>();
   const edgeInfo = new Map<string, EdgeInfo>();
@@ -197,10 +219,11 @@ export async function computeLayout({
     const labelAtUnion = unionSources.size === 1 && [...sourcesByChild.keys()].some(isContested);
     const unionLabel = labelAtUnion ? [...unionSources][0] : undefined;
 
-    nodeInfo.set(u.id, { kind: 'union', hub });
+    const tag = tagFor(u, hub);
+    nodeInfo.set(u.id, { kind: 'union', tag });
     children.push({
       id: u.id,
-      ...(hub ? { width: estimateLabelWidth(hubText(personName(hub))) + 8, height: HUB_HEIGHT } : UNION_SIZE),
+      ...(tag ? { width: estimateLabelWidth(tag.text) + 8, height: TAG_HEIGHT } : UNION_SIZE),
       ports: [
         { id: portIn(u.id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'WEST' } },
         { id: portOut(u.id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'EAST' } },
@@ -269,8 +292,6 @@ export async function computeLayout({
     }),
   };
 }
-
-export const hubText = (name: string) => `mit ${name}`;
 
 const toLabel = (text: string, box: Partial<Omit<EdgeLabel, 'text'>>): EdgeLabel => ({
   text,

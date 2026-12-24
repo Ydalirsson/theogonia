@@ -16,11 +16,14 @@ import type { ElkPoint } from 'elkjs/lib/elk-api';
 import { CATEGORIES, categoryColor } from '../../lib/categories';
 import type { Person, Union } from '../../lib/family';
 import { figureUrl } from '../../lib/url';
-import { hubText, type EdgeLabel } from './layout';
+import type { EdgeLabel } from './layout';
 
 export type PersonNodeType = Node<{ person: Person; isFocus: boolean; compact: boolean }, 'person'>;
 export type GroupNodeType = Node<{ persons: Person[] }, 'siblings'>;
-export type UnionNodeType = Node<{ title: string; single: boolean; hub?: Person; label?: EdgeLabel }, 'union'>;
+export type UnionNodeType = Node<
+  { title: string; single: boolean; tag?: { text: string; person?: Person }; label?: EdgeLabel },
+  'union'
+>;
 export type ElkEdgeType = Edge<
   {
     points: ElkPoint[];
@@ -90,6 +93,9 @@ function HiddenHandles() {
   );
 }
 
+/** Ab dieser Länge wird der Name auf den Karten kleiner gesetzt, damit er hineinpasst. */
+const LONG_NAME = 13;
+
 function PersonLink({
   person,
   className,
@@ -110,7 +116,12 @@ function PersonLink({
   return (
     <a
       href={figureUrl(person.id)}
-      className={classes(className, dimmed && 'graph-dimmed')}
+      className={classes(
+        className,
+        `person--${person.category}`,
+        person.name.length > LONG_NAME && 'person--long',
+        dimmed && 'graph-dimmed',
+      )}
       style={{ '--accent': categoryColor(person.category) } as CSSProperties}
       aria-current={isFocus ? 'page' : undefined}
       draggable={false}
@@ -139,7 +150,6 @@ export function PersonNode({ data }: NodeProps<PersonNodeType>) {
         className={classes(
           'person-node',
           compact && 'person-node--compact',
-          person.category === 'mortal' && 'person-node--mortal',
           isFocus && 'person-node--focus',
         )}
       />
@@ -165,7 +175,7 @@ export function GroupNode({ data }: NodeProps<GroupNodeType>) {
 }
 
 export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
-  const { title, single, hub, label } = data;
+  const { title, single, tag, label } = data;
   const { highlight } = useContext(HighlightContext);
   const { onMouseEnter, onMouseLeave } = useHover(id);
   const dimmed = highlight !== null && !highlight.unions.has(id);
@@ -175,16 +185,16 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
       <HiddenHandles />
       <div
         className={classes(
-          hub ? 'union-hub' : 'union-node',
-          !hub && single && 'union-node--single',
+          tag ? 'union-tag' : 'union-node',
+          !tag && single && 'union-node--single',
           dimmed && 'graph-dimmed',
         )}
-        style={hub && ({ '--accent': categoryColor(hub.category) } as CSSProperties)}
+        style={tag?.person && ({ '--accent': categoryColor(tag.person.category) } as CSSProperties)}
         title={title}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
-        {hub && hubText(hub.name)}
+        {tag?.text}
       </div>
       {label && (
         <span

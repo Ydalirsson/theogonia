@@ -20,3 +20,23 @@ apollodor-bibliotheke:
   title: Bibliotheke
   date: 1./2. Jh. n. Chr.
   year: 100
+homerische-hymnen:
+  author: Homer (zugeschrieben)
+  title: Homerische Hymnen
+  date: 7.–5. Jh. v. Chr.
+  year: -600
+ovid-metamorphosen:
+  author: Ovid
+  title: Metamorphosen
+  date: um 8 n. Chr.
+  year: 8
+pausanias:
+  author: Pausanias
+  title: Beschreibung Griechenlands
+  date: um 170 n. Chr.
+  year: 170
+nonnos-dionysiaka:
+  author: Nonnos
+  title: Dionysiaka
+  date: 5. Jh. n. Chr.
+  year: 450

@@ -3,8 +3,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FamilyGraph from '../../components/graph/FamilyGraph';
 import { loadFamily } from '../../lib/data';
-import { relationsOf } from '../../lib/family';
-import { CATEGORIES, categoryColor } from '../../lib/categories';
+import { relationsOf, UNNAMED_PARENT } from '../../lib/family';
+import { CATEGORIES, categoryColor, swatchClass } from '../../lib/categories';
 import { figureUrl, graphUrl, withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -31,6 +31,10 @@ const cite = (sourceId: string, ref?: string) => {
 };
 const authors = (ids: string[]) => [...new Set(ids.map((id) => sources.get(id)?.author ?? id))].join(', ');
 
+/** Zusatz für den Elternteil, der keinen eigenen Eintrag hat – oder den es gar nicht gibt. */
+const missingParent = (otherParent: string | undefined, prefix: string) =>
+  !otherParent ? ' (allein)' : otherParent === UNNAMED_PARENT ? ' (anderer Elternteil ungenannt)' : ` ${prefix} ${otherParent}`;
+
 const facts = [
   { label: 'Einzeln', value: figure.members.join(', ') },
   { label: 'Römisch', value: figure.roman },
@@ -52,7 +56,7 @@ const facts = [
         {figure.greek && <span class="ml-2 text-2xl font-normal text-stone-500 dark:text-stone-400" lang="grc">{figure.greek}</span>}
       </h1>
       <p class="mt-2 flex items-center gap-2 text-stone-600 dark:text-stone-300">
-        <span class="legend-swatch" style={`--accent: ${categoryColor(figure.category)}`} />
+        <span class={swatchClass(figure.category)} style={`--accent: ${categoryColor(figure.category)}`} />
         {CATEGORIES[figure.category].label}
       </p>
     </header>
@@ -91,7 +95,7 @@ const facts = [
                         <a class="underline" href={figureUrl(id)}>{nameOf(id)}</a>
                       </>
                     ))}
-                    {p.parents.length === 1 && ' (allein)'}
+                    {p.parents.length === 1 && missingParent(p.otherParent, '&')}
                     <span class="block text-stone-500 dark:text-stone-400">
                       {cite(p.source, p.ref)}
                       {p.note && ` – ${p.note}`}
@@ -127,7 +131,7 @@ const facts = [
                 {relations.children.map((c) => (
                   <li>
                     <a class="underline" href={figureUrl(c.id)}>{nameOf(c.id)}</a>
-                    {c.otherParent ? ` mit ${nameOf(c.otherParent)}` : ' (allein)'}
+                    {c.coParent ? ` mit ${nameOf(c.coParent)}` : missingParent(c.otherParent, 'mit')}
                     <span class="text-stone-500 dark:text-stone-400"> ({cite(c.source, c.ref)})</span>
                   </li>
                 ))}
