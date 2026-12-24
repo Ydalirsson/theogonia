@@ -1,7 +1,7 @@
 /**
  * Knoten- und Kantentypen für React Flow.
  */
-import { createContext, useContext, type CSSProperties } from 'react';
+import { createContext, useContext, type CSSProperties, type MouseEvent } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -15,6 +15,7 @@ import {
 import type { ElkPoint } from 'elkjs/lib/elk-api';
 import { CATEGORIES, categoryColor } from '../../lib/categories';
 import type { Person, Union } from '../../lib/family';
+import { SYMBOLS, type SymbolKey } from '../../lib/symbols';
 import { figureUrl } from '../../lib/url';
 import type { EdgeLabel } from './layout';
 
@@ -67,8 +68,11 @@ export function highlightFor(unions: Union[], id: string): Highlight {
 
 export const HighlightContext = createContext<{
   highlight: Highlight | null;
+  /** Per Klick fixierte Figur; ihre Hervorhebung bleibt auch ohne Maus stehen. */
+  pinned: string | null;
   setHovered: (id: string | null) => void;
-}>({ highlight: null, setHovered: () => {} });
+  togglePinned: (id: string) => void;
+}>({ highlight: null, pinned: null, setHovered: () => {}, togglePinned: () => {} });
 
 /** Maus- und Tastaturfokus lösen dieselbe Hervorhebung aus. */
 function useHover(id: string) {
@@ -93,9 +97,27 @@ function HiddenHandles() {
   );
 }
 
+/** Zeichen hinter dem Namen. Die Bedeutung steht im Tooltip; für Screenreader wäre sie hier nur Beiwerk. */
+export function FigureSymbol({ icon }: { icon: SymbolKey }) {
+  const { label, body } = SYMBOLS[icon];
+  return (
+    <svg
+      className="figure-symbol"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: `<title>${label}</title>${body}` }}
+    />
+  );
+}
+
 /** Ab dieser Länge wird der Name auf den Karten kleiner gesetzt, damit er hineinpasst. */
 const LONG_NAME = 13;
 
+/**
+ * Karte einer Figur. Ein Klick fixiert ihre Hervorhebung, erst ein Doppelklick öffnet den Eintrag.
+ * Es bleibt trotzdem ein echter Link: Eingabetaste, Screenreader und „In neuem Tab öffnen“
+ * funktionieren wie gewohnt.
+ */
 function PersonLink({
   person,
   className,
@@ -107,8 +129,14 @@ function PersonLink({
   compact: boolean;
   isFocus?: boolean;
 }) {
-  const { highlight } = useContext(HighlightContext);
+  const { highlight, pinned, togglePinned } = useContext(HighlightContext);
   const hover = useHover(person.id);
+  const onClick = (event: MouseEvent) => {
+    // detail === 0: per Tastatur oder Hilfstechnik ausgelöst
+    if (event.detail === 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (event.detail === 1) togglePinned(person.id);
+  };
   const dimmed = highlight !== null && !highlight.persons.has(person.id);
   // In der kompakten Ansicht sind Zusatzangaben nur für Screenreader da; sichtbar stehen sie in der Infozeile.
   const detail = (name: string) => (compact ? 'sr-only' : name);
@@ -120,14 +148,20 @@ function PersonLink({
         className,
         `person--${person.category}`,
         person.name.length > LONG_NAME && 'person--long',
+        pinned === person.id && 'person--pinned',
         dimmed && 'graph-dimmed',
       )}
       style={{ '--accent': categoryColor(person.category) } as CSSProperties}
       aria-current={isFocus ? 'page' : undefined}
       draggable={false}
+      onClick={onClick}
+      onDoubleClick={() => window.location.assign(figureUrl(person.id))}
       {...hover}
     >
-      <span className="person-node__name">{person.name}</span>
+      <span className="person-node__name">
+        {person.name}
+        {person.icon && <FigureSymbol icon={person.icon} />}
+      </span>
       {person.greek && (
         <span className={detail('person-node__greek')} lang="grc">
           {person.greek}

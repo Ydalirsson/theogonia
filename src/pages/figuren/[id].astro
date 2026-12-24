@@ -1,10 +1,12 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FigureSymbol from '../../components/FigureSymbol.astro';
 import FamilyGraph from '../../components/graph/FamilyGraph';
 import { loadFamily } from '../../lib/data';
 import { relationsOf, UNNAMED_PARENT } from '../../lib/family';
 import { CATEGORIES, categoryColor, swatchClass } from '../../lib/categories';
+import { SYMBOLS } from '../../lib/symbols';
 import { figureUrl, graphUrl, withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
@@ -41,6 +43,7 @@ const facts = [
   { label: 'Beinamen', value: figure.aliases.join(', ') },
   { label: 'Zuständig für', value: figure.domains.join(', ') },
   { label: 'Symbole', value: figure.symbols.join(', ') },
+  { label: 'Zeichen im Stammbaum', value: figure.icon && SYMBOLS[figure.icon].label },
 ].filter((f) => f.value);
 ---
 
@@ -53,6 +56,7 @@ const facts = [
     <header class="mt-3">
       <h1 class="font-serif text-4xl font-semibold tracking-tight">
         {figure.name}
+        {figure.icon && <FigureSymbol icon={figure.icon} />}
         {figure.greek && <span class="ml-2 text-2xl font-normal text-stone-500 dark:text-stone-400" lang="grc">{figure.greek}</span>}
       </h1>
       <p class="mt-2 flex items-center gap-2 text-stone-600 dark:text-stone-300">

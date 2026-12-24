@@ -3,6 +3,7 @@ name: Demeter
 greek: Δημήτηρ
 roman: Ceres
 category: olympian
+icon: ceres
 domains: [Ackerbau, Getreide, Fruchtbarkeit]
 symbols: [Ähre, Fackel]
 parentage:

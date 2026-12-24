@@ -95,7 +95,7 @@ export interface LaidOutEdge {
 export interface LayoutInput {
   personIds: string[];
   unions: Union[];
-  /** Gesamtansicht: kleine Karten, Geschwister ohne Nachkommen zusammengefasst. */
+  /** Bei vielen Figuren: kleine Karten, Geschwister ohne Nachkommen zusammengefasst. */
   compact: boolean;
   /** Figur im Fokus; ihre Verbindungen bleiben immer als Linien sichtbar. */
   focus: string | null;
@@ -130,11 +130,17 @@ function findHubs(unions: Union[], focus: string | null): Map<string, string> {
 }
 
 /** Geschwister ohne eigene Verbindungen und mit eindeutiger Abstammung, je Verbindung. */
-function findSiblingGroups(unions: Union[], parentUnionCount: Map<string, number>): Map<string, string[]> {
+function findSiblingGroups(
+  unions: Union[],
+  parentUnionCount: Map<string, number>,
+  focus: string | null,
+): Map<string, string[]> {
   const hasOwnUnion = new Set(unions.flatMap((u) => u.parents));
   const groups = new Map<string, string[]>();
   for (const u of unions) {
-    const leaves = childrenOf(u).filter((c) => !hasOwnUnion.has(c) && parentUnionCount.get(c) === 1);
+    const leaves = childrenOf(u).filter(
+      (c) => c !== focus && !hasOwnUnion.has(c) && parentUnionCount.get(c) === 1,
+    );
     if (leaves.length > 1) groups.set(u.id, leaves);
   }
   return groups;
@@ -159,7 +165,7 @@ export async function computeLayout({
   }
 
   const hubs = findHubs(unions, focus);
-  const groups = compact ? findSiblingGroups(unions, parentUnionCount) : new Map<string, string[]>();
+  const groups = compact ? findSiblingGroups(unions, parentUnionCount, focus) : new Map<string, string[]>();
   const grouped = new Set([...groups.values()].flat());
 
   /** Eltern ohne Linie: „mit …“ neben einem sichtbaren Elternteil, sonst „von …“. */
@@ -180,23 +186,40 @@ export async function computeLayout({
   const children: ElkNode[] = [];
   const edges: ElkExtendedEdge[] = [];
 
+  // Alle Kanten einer Verbindung nutzen denselben Ein- und Ausgang und laufen so als ein Strang.
+  const portIn = (id: string) => `${id}|in`;
+  const portOut = (id: string) => `${id}|out`;
+  const ports = (id: string): Pick<ElkNode, 'ports'> => ({
+    ports: [
+      { id: portIn(id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'WEST' } },
+      { id: portOut(id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'EAST' } },
+    ],
+  });
+
+  // Dasselbe gilt für Figuren mit vielen Linien (Zeus im Fokus), sonst fächern sie wie ein Kamm auf.
+  const lineCount = new Map<string, number>();
+  for (const u of unions) {
+    for (const p of u.parents) if (p !== hubs.get(u.id)) lineCount.set(p, (lineCount.get(p) ?? 0) + 1);
+  }
+  const isBundled = (person: string) => (lineCount.get(person) ?? 0) >= HUB_MIN_UNIONS;
+
   for (const id of personIds) {
     if (grouped.has(id)) continue;
     nodeInfo.set(id, { kind: 'person' });
-    children.push({ id, ...(compact ? COMPACT_SIZE : PERSON_SIZE) });
+    children.push({
+      id,
+      ...(compact ? COMPACT_SIZE : PERSON_SIZE),
+      ...(isBundled(id) && { ...ports(id), layoutOptions: { 'elk.portConstraints': 'FIXED_SIDE' } }),
+    });
   }
-
-  // Alle Kanten einer Verbindung nutzen denselben Ein- und Ausgang und laufen so als ein Strang.
-  const portIn = (unionId: string) => `${unionId}|in`;
-  const portOut = (unionId: string) => `${unionId}|out`;
 
   const addEdge = (info: EdgeInfo, labelText?: string) => {
     const id = `${info.source}->${info.target}`;
     edgeInfo.set(id, info);
     edges.push({
       id,
-      sources: [info.kind === 'child' ? portOut(info.unionId) : info.source],
-      targets: [info.kind === 'parent' ? portIn(info.unionId) : info.target],
+      sources: [info.kind === 'child' || isBundled(info.source) ? portOut(info.source) : info.source],
+      targets: [info.kind === 'parent' || isBundled(info.target) ? portIn(info.target) : info.target],
       labels: labelText
         ? [{ text: labelText, width: estimateLabelWidth(labelText), height: LABEL_HEIGHT }]
         : undefined,
@@ -224,10 +247,7 @@ export async function computeLayout({
     children.push({
       id: u.id,
       ...(tag ? { width: estimateLabelWidth(tag.text) + 8, height: TAG_HEIGHT } : UNION_SIZE),
-      ports: [
-        { id: portIn(u.id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'WEST' } },
-        { id: portOut(u.id), width: 0, height: 0, layoutOptions: { 'elk.port.side': 'EAST' } },
-      ],
+      ...ports(u.id),
       // Beschriftung über dem Punkt; ELK hält dafür Abstand zu Nachbarn.
       labels: unionLabel
         ? [{ text: unionLabel, width: estimateLabelWidth(unionLabel), height: LABEL_HEIGHT }]

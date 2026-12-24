@@ -17,6 +17,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import {
   CATEGORIES,
+  CATEGORY_KEYS,
   categoryColor,
   SCOPES,
   swatchClass,
@@ -24,9 +25,10 @@ import {
   type ScopeKey,
 } from '../../lib/categories';
 import { filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData } from '../../lib/family';
-import { withBase } from '../../lib/url';
+import { figureUrl, withBase } from '../../lib/url';
 import {
   ElkEdge,
+  FigureSymbol,
   GroupNode,
   HighlightContext,
   highlightFor,
@@ -40,11 +42,11 @@ import {
 import { computeLayout } from './layout';
 
 interface Props {
-  /** Startfokus; ohne Fokus wird der gesamte Stammbaum gezeigt. */
+  /** Figur, die anfangs im Zentrum steht; ohne Angabe beginnt der Graph mit einer Übersicht. */
   focus?: string;
-  /** Generationen nach oben und unten im Fokus-Modus. */
+  /** Generationen nach oben und unten in der Startansicht. */
   depth?: number;
-  /** Ansicht aus der URL lesen und dort aktualisieren (?fokus=zeus&tiefe=2 oder ?bereich=heroen). */
+  /** Ansicht aus der URL lesen und dort aktualisieren (?fokus=zeus&tiefe=2, ?bereich=heroen, ?gruppen=titan,nymph). */
   syncUrl?: boolean;
   /** Auswahlfelder für Fokus und Tiefe anzeigen. */
   showFocusControls?: boolean;
@@ -55,9 +57,25 @@ interface Props {
 const nodeTypes = { person: PersonNode, siblings: GroupNode, union: UnionNode };
 const edgeTypes = { elk: ElkEdge };
 const DEPTHS = [1, 2, 3];
+/** Gilt, wenn ein Link nur die Figur nennt (?fokus=styx). */
+const DEFAULT_DEPTH = 2;
 const DEFAULT_SCOPE: ScopeKey = 'goetter';
 /** Im Auswahlfeld stehen Bereiche und Figuren; das Präfix unterscheidet sie. */
 const SCOPE_PREFIX = 'bereich:';
+/** Ab so vielen Figuren zeigt auch die Ansicht um eine Figur kompakte Karten. */
+const COMPACT_FROM = 30;
+/** Passt eine Ansicht nur kleiner als MIN_ZOOM ins Bild, beginnt sie stattdessen lesbar bei der Figur im Fokus. */
+const MIN_ZOOM = 0.5;
+const FOCUS_ZOOM = 0.7;
+
+const ALL_GROUPS: ReadonlySet<CategoryKey> = new Set(CATEGORY_KEYS);
+
+/** Vorgefertigter Bereich, der genau diesen Gruppen entspricht. */
+const findScope = (groups: ReadonlySet<CategoryKey>) =>
+  (Object.keys(SCOPES) as ScopeKey[]).find((key) => {
+    const categories: readonly CategoryKey[] = SCOPES[key].categories;
+    return categories.length === groups.size && categories.every((c) => groups.has(c));
+  });
 
 export default function FamilyGraph(props: Props) {
   const [data, setData] = useState<FamilyData | null>(null);
@@ -94,77 +112,116 @@ function GraphMessage({ children }: { children: ReactNode }) {
   );
 }
 
-function readUrl(): { focus?: string; depth?: number; scope?: ScopeKey } {
+interface View {
+  /** Figur im Zentrum oder null für eine Übersicht. */
+  focus: string | null;
+  depth: number;
+  /** Sichtbare Gruppen. */
+  groups: ReadonlySet<CategoryKey>;
+}
+
+/** Liest die Ansicht aus der URL; null, wenn dort keine (gültige) steht. */
+function readUrl(isFigure: (id: string) => boolean): View | null {
   const params = new URLSearchParams(window.location.search);
-  const depth = Number(params.get('tiefe'));
+  const focus = params.get('fokus');
   const scope = params.get('bereich');
-  return {
-    focus: params.get('fokus') ?? undefined,
-    depth: DEPTHS.includes(depth) ? depth : undefined,
-    scope: scope && Object.hasOwn(SCOPES, scope) ? (scope as ScopeKey) : undefined,
-  };
+  const depth = Number(params.get('tiefe'));
+  const groups = (params.get('gruppen') ?? '').split(',').filter((g): g is CategoryKey => Object.hasOwn(CATEGORIES, g));
+  const view = { depth: DEPTHS.includes(depth) ? depth : DEFAULT_DEPTH };
+
+  if (focus && isFigure(focus)) return { ...view, focus, groups: groups.length > 0 ? new Set(groups) : ALL_GROUPS };
+  if (groups.length > 0) return { ...view, focus: null, groups: new Set(groups) };
+  if (scope && Object.hasOwn(SCOPES, scope)) {
+    return { ...view, focus: null, groups: new Set(SCOPES[scope as ScopeKey].categories) };
+  }
+  return null;
 }
 
 function Graph({
   data,
   focus: initialFocus,
-  depth: initialDepth = 2,
+  depth: initialDepth = DEFAULT_DEPTH,
   syncUrl = false,
   showFocusControls = false,
   legendOpen = window.innerWidth >= 1024,
 }: Props & { data: FamilyData }) {
-  const { fitView } = useReactFlow();
+  const { fitView, setViewport } = useReactFlow();
   const personsById = useMemo(() => new Map(data.persons.map((p) => [p.id, p])), [data]);
   const authorBySource = useMemo(() => new Map(data.sources.map((s) => [s.id, s.author])), [data]);
 
-  const [focus, setFocus] = useState<string | null>(() => {
-    const candidate = (syncUrl ? readUrl().focus : undefined) ?? initialFocus;
-    return candidate && personsById.has(candidate) ? candidate : null;
-  });
-  const [depth, setDepth] = useState(() => (syncUrl ? readUrl().depth : undefined) ?? initialDepth);
-  const [scope, setScope] = useState<ScopeKey>(() => (syncUrl ? readUrl().scope : undefined) ?? DEFAULT_SCOPE);
+  const startView = useMemo<View>(
+    () =>
+      initialFocus && personsById.has(initialFocus)
+        ? { focus: initialFocus, depth: initialDepth, groups: ALL_GROUPS }
+        : { focus: null, depth: initialDepth, groups: new Set(SCOPES[DEFAULT_SCOPE].categories) },
+    [initialFocus, initialDepth, personsById],
+  );
+  const [view, setView] = useState<View>(() => (syncUrl && readUrl((id) => personsById.has(id))) || startView);
+  const { focus, depth, groups } = view;
+  const scope = focus ? undefined : findScope(groups);
   const [activeSources, setActiveSources] = useState(() => new Set(data.sources.map((s) => s.id)));
 
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [status, setStatus] = useState<'layout' | 'ready' | 'error'>('layout');
   const [hovered, setHovered] = useState<string | null>(null);
+  const [pinnedId, setPinnedId] = useState<string | null>(null);
   const needsFit = useRef(false);
-  // Im gesamten Stammbaum zählt die Übersicht, im Fokus-Modus zeigen die Karten alle Angaben.
-  const compact = focus === null;
 
-  // Fokus, Tiefe und Bereich in der URL festhalten, damit Ansichten verlinkbar sind.
+  // Ansicht in der URL festhalten, damit sie verlinkbar ist. Die Startansicht bleibt ohne Parameter.
   useEffect(() => {
     if (!syncUrl) return;
     const url = new URL(window.location.href);
-    if (focus) {
-      url.searchParams.set('fokus', focus);
-      url.searchParams.set('tiefe', String(depth));
-    } else {
-      url.searchParams.delete('fokus');
-      url.searchParams.delete('tiefe');
+    ['fokus', 'tiefe', 'bereich', 'gruppen'].forEach((key) => url.searchParams.delete(key));
+    const isStart = focus === startView.focus && depth === startView.depth && groups === startView.groups;
+    if (!isStart) {
+      if (focus) {
+        url.searchParams.set('fokus', focus);
+        url.searchParams.set('tiefe', String(depth));
+      }
+      if (scope) url.searchParams.set('bereich', scope);
+      else if (groups.size < CATEGORY_KEYS.length) url.searchParams.set('gruppen', [...groups].join(','));
     }
-    if (!focus && scope !== DEFAULT_SCOPE) url.searchParams.set('bereich', scope);
-    else url.searchParams.delete('bereich');
-    window.history.replaceState(null, '', url);
-  }, [syncUrl, focus, depth, scope]);
+    window.history.replaceState(null, '', url.href.replaceAll('%2C', ','));
+  }, [syncUrl, startView, focus, depth, groups, scope]);
 
   const subgraph = useMemo(() => {
     const unions = filterBySources(data.unions, activeSources);
-    if (focus) return focusSubgraph(unions, focus, depth);
-    const categories: readonly CategoryKey[] = SCOPES[scope].categories;
-    const hidden = new Set(data.persons.filter((p) => !categories.includes(p.category)).map((p) => p.id));
+    const all = focus
+      ? focusSubgraph(unions, focus, depth)
+      : { personIds: new Set(data.persons.map((p) => p.id)), unions };
+    // Die Figur im Zentrum bleibt immer sichtbar, auch wenn ihre Gruppe ausgeblendet ist.
+    const isHidden = (id: string) => id !== focus && !groups.has(personsById.get(id)!.category);
+    const hidden = new Set([...all.personIds].filter(isHidden));
     return {
-      personIds: new Set(data.persons.filter((p) => !hidden.has(p.id)).map((p) => p.id)),
-      unions: hidePersons(unions, hidden),
+      personIds: new Set([...all.personIds].filter((id) => !hidden.has(id))),
+      unions: hidePersons(all.unions, hidden),
     };
-  }, [data, activeSources, focus, depth, scope]);
+  }, [data, personsById, activeSources, focus, depth, groups]);
 
+  // Übersichten und große Verwandtschaften brauchen Platz, sonst zeigen die Karten alle Angaben.
+  const compact = focus === null || subgraph.personIds.size >= COMPACT_FROM;
+
+  // Eine fixierte Figur, die in der aktuellen Ansicht fehlt, würde alles abdunkeln.
+  const pinned = pinnedId && subgraph.personIds.has(pinnedId) ? pinnedId : null;
+  const active = pinned ?? hovered;
   const highlightContext = useMemo(
-    () => ({ highlight: hovered ? highlightFor(subgraph.unions, hovered) : null, setHovered }),
-    [subgraph, hovered],
+    () => ({
+      highlight: active ? highlightFor(subgraph.unions, active) : null,
+      pinned,
+      setHovered,
+      togglePinned: (id: string) => setPinnedId((prev) => (prev === id ? null : id)),
+    }),
+    [subgraph, active, pinned],
   );
-  const hoveredPerson = hovered ? personsById.get(hovered) : undefined;
+  const activePerson = active ? personsById.get(active) : undefined;
+
+  useEffect(() => {
+    if (!pinned) return;
+    const onKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && setPinnedId(null);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pinned]);
 
   useEffect(() => {
     let cancelled = false;
@@ -262,14 +319,15 @@ function Graph({
    */
   const fitPadding = () => {
     const base = 32;
+    const even = { top: base, right: base, bottom: base, left: base };
     const panel = panelRef.current?.getBoundingClientRect();
     const box = containerRef.current?.getBoundingClientRect();
-    if (!panel || !box || panel.width === 0) return base;
+    if (!panel || !box || panel.width === 0) return even;
     const left = panel.right - box.left + 16;
     const top = panel.bottom - box.top + 16;
     return left * box.height < top * box.width
-      ? { top: base, right: base, bottom: base, left }
-      : { top, right: base, bottom: base, left: base };
+      ? { ...even, left }
+      : { ...even, top };
   };
 
   // Nach jedem neuen Layout den Ausschnitt einpassen (sobald React Flow die Knoten gerendert hat).
@@ -279,11 +337,34 @@ function Graph({
     const frame = requestAnimationFrame(() => {
       // Auf schmalen Bildschirmen lieber lesbar bleiben und schwenken als alles winzig zeigen;
       // auf dem Desktop darf die Gesamtansicht weiter herauszoomen, damit sie vollständig passt.
-      const narrow = (containerRef.current?.clientWidth ?? 0) < 768;
-      void fitView({ padding: fitPadding(), duration: 250, minZoom: narrow ? 0.45 : 0.2 });
+      const box = containerRef.current?.getBoundingClientRect();
+      const padding = fitPadding();
+      const center = nodes.find((n) => n.id === focus);
+      if (box && center) {
+        const width = box.width - padding.left - padding.right;
+        const height = box.height - padding.top - padding.bottom;
+        const right = Math.max(...nodes.map((n) => n.position.x + (n.width ?? 0)));
+        const bottom = Math.max(...nodes.map((n) => n.position.y + (n.height ?? 0)));
+        if (Math.min(width / right, height / bottom) < MIN_ZOOM) {
+          const x = center.position.x + (center.width ?? 0) / 2;
+          const y = center.position.y + (center.height ?? 0) / 2;
+          void setViewport(
+            {
+              x: padding.left + width / 2 - x * FOCUS_ZOOM,
+              y: padding.top + height / 2 - y * FOCUS_ZOOM,
+              zoom: FOCUS_ZOOM,
+            },
+            { duration: 250 },
+          );
+          return;
+        }
+      }
+      const narrow = (box?.width ?? 0) < 768;
+      void fitView({ padding, duration: 250, minZoom: narrow ? 0.45 : 0.2 });
     });
     return () => cancelAnimationFrame(frame);
-  }, [nodes, fitView]);
+    // focus ist hier bewusst keine Abhängigkeit: Maßgeblich ist das neue Layout, das erst später eintrifft.
+  }, [nodes, fitView, setViewport]);
 
   const toggleSource = (id: string) => {
     setActiveSources((prev) => {
@@ -292,6 +373,13 @@ function Graph({
       else next.add(id);
       return next;
     });
+  };
+
+  const setGroups = (next: ReadonlySet<CategoryKey>) => setView((prev) => ({ ...prev, groups: next }));
+  const toggleGroup = (key: CategoryKey) => {
+    const next = new Set(CATEGORY_KEYS.filter((k) => (k === key ? !groups.has(k) : groups.has(k))));
+    // Dieselbe Menge verwenden, damit die unveränderte Startansicht als solche erkannt wird.
+    setGroups(next.size === CATEGORY_KEYS.length ? ALL_GROUPS : next);
   };
 
   return (
@@ -308,6 +396,8 @@ function Graph({
           edgesFocusable={false}
           minZoom={0.1}
           maxZoom={2}
+          zoomOnDoubleClick={false}
+          onPaneClick={() => setPinnedId(null)}
           aria-label="Stammbaum der griechischen Götter"
         >
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
@@ -325,18 +415,24 @@ function Graph({
                   </span>
                   <select
                     className="graph-select"
-                    value={focus ?? `${SCOPE_PREFIX}${scope}`}
+                    value={focus ?? `${SCOPE_PREFIX}${scope ?? ''}`}
                     onChange={(e) => {
                       const { value } = e.target;
                       if (value.startsWith(SCOPE_PREFIX)) {
-                        setScope(value.slice(SCOPE_PREFIX.length) as ScopeKey);
-                        setFocus(null);
+                        const key = value.slice(SCOPE_PREFIX.length) as ScopeKey;
+                        setView((prev) => ({ ...prev, focus: null, groups: new Set(SCOPES[key].categories) }));
                       } else {
-                        setFocus(value);
+                        // Aus einer Übersicht heraus alle Gruppen zeigen, sonst fehlte ein Teil der Familie.
+                        setView((prev) => ({ ...prev, focus: value, groups: prev.focus ? prev.groups : ALL_GROUPS }));
                       }
                     }}
                   >
                     <optgroup label="Übersicht">
+                      {!focus && !scope && (
+                        <option value={SCOPE_PREFIX} disabled>
+                          Eigene Auswahl
+                        </option>
+                      )}
                       {(Object.keys(SCOPES) as ScopeKey[]).map((key) => (
                         <option key={key} value={`${SCOPE_PREFIX}${key}`}>
                           {SCOPES[key].label}
@@ -360,7 +456,7 @@ function Graph({
                     className="graph-select"
                     value={depth}
                     disabled={!focus}
-                    onChange={(e) => setDepth(Number(e.target.value))}
+                    onChange={(e) => setView((prev) => ({ ...prev, depth: Number(e.target.value) }))}
                   >
                     {DEPTHS.map((d) => (
                       <option key={d} value={d}>
@@ -371,10 +467,47 @@ function Graph({
                 </label>
               </div>
             )}
-            <details className="graph-panel" open={legendOpen}>
-              <summary className="cursor-pointer font-semibold">Quellen &amp; Legende</summary>
+            <details className="graph-panel graph-panel--scroll nowheel" open={legendOpen}>
+              <summary className="cursor-pointer font-semibold">Filter &amp; Legende</summary>
 
               <fieldset className="mt-2">
+                <legend className="w-full text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
+                  Gruppen
+                </legend>
+                {CATEGORY_KEYS.map((key) => (
+                  <div key={key} className="mt-1 flex items-center gap-2">
+                    <label className="flex grow items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={groups.has(key)}
+                        // Mindestens eine Gruppe bleibt sichtbar, sonst wäre der Graph leer.
+                        disabled={groups.size === 1 && groups.has(key)}
+                        onChange={() => toggleGroup(key)}
+                      />
+                      <span
+                        className={swatchClass(key)}
+                        style={{ '--accent': categoryColor(key) } as CSSProperties}
+                      />
+                      {CATEGORIES[key].label}
+                    </label>
+                    <button
+                      type="button"
+                      className="graph-link"
+                      aria-label={`Nur ${CATEGORIES[key].label} anzeigen`}
+                      onClick={() => setView((prev) => ({ ...prev, focus: null, groups: new Set([key]) }))}
+                    >
+                      nur
+                    </button>
+                  </div>
+                ))}
+                {groups.size < CATEGORY_KEYS.length && (
+                  <button type="button" className="graph-link mt-1" onClick={() => setGroups(ALL_GROUPS)}>
+                    Alle Gruppen anzeigen
+                  </button>
+                )}
+              </fieldset>
+
+              <fieldset className="mt-3">
                 <legend className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
                   Quellen
                 </legend>
@@ -393,15 +526,6 @@ function Graph({
                   Legende
                 </p>
                 <ul className="mt-1 space-y-1">
-                  {(Object.keys(CATEGORIES) as CategoryKey[]).map((key) => (
-                    <li key={key} className="flex items-center gap-2">
-                      <span
-                        className={swatchClass(key)}
-                        style={{ '--accent': categoryColor(key) } as CSSProperties}
-                      />
-                      {CATEGORIES[key].label}
-                    </li>
-                  ))}
                   <li className="flex items-center gap-2">
                     <span className="union-node union-node--legend" /> Verbindung (Eltern)
                   </li>
@@ -415,16 +539,32 @@ function Graph({
                     <span className="legend-line legend-line--contested" /> Abweichende Überlieferung
                   </li>
                 </ul>
+                <p className="mt-2 text-stone-500 dark:text-stone-400">
+                  Klick fixiert eine Figur, Doppelklick öffnet ihren Eintrag.
+                </p>
               </div>
             </details>
           </Panel>
 
-          {compact && hoveredPerson && (
-            <Panel position="bottom-center" className="graph-info" aria-hidden="true">
-              <div className="graph-panel">
-                <strong>{hoveredPerson.name}</strong>
-                {hoveredPerson.greek && <span lang="grc"> · {hoveredPerson.greek}</span>} ·{' '}
-                {CATEGORIES[hoveredPerson.category].label}
+          {activePerson && (
+            <Panel position="bottom-center" className={pinned ? undefined : 'graph-info'} aria-hidden={!pinned}>
+              <div className="graph-panel flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>
+                  <strong>{activePerson.name}</strong>
+                  {activePerson.icon && <FigureSymbol icon={activePerson.icon} />}
+                  {activePerson.greek && <span lang="grc"> · {activePerson.greek}</span>} ·{' '}
+                  {CATEGORIES[activePerson.category].label}
+                </span>
+                {pinned && (
+                  <>
+                    <a className="graph-link" href={figureUrl(pinned)}>
+                      Eintrag öffnen
+                    </a>
+                    <button type="button" className="graph-link" onClick={() => setPinnedId(null)}>
+                      Lösen
+                    </button>
+                  </>
+                )}
               </div>
             </Panel>
           )}

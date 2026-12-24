@@ -3,6 +3,7 @@ name: Uranos
 greek: Οὐρανός
 roman: Caelus
 category: primordial
+icon: uranus
 domains: [Himmel]
 parentage:
   - parents: [gaia]

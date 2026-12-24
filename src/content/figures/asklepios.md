@@ -3,6 +3,7 @@ name: Asklepios
 greek: Ἀσκληπιός
 roman: Aesculapius
 category: deity
+icon: aeskulapstab
 domains: [Heilkunst, Medizin]
 symbols: [Äskulapstab, Schlange]
 parentage:

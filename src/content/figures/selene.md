@@ -3,6 +3,7 @@ name: Selene
 greek: Σελήνη
 roman: Luna
 category: titan
+icon: mond
 domains: [Mond]
 parentage:
   - parents: [hyperion, theia]

@@ -3,6 +3,7 @@ name: Hermes
 greek: Ἑρμῆς
 roman: Merkur
 category: olympian
+icon: merkur
 domains: [Boten, Reisende, Handel, Diebe, Geleit der Toten]
 symbols: [Heroldstab, Flügelschuhe, Reisehut]
 parentage:

@@ -3,6 +3,7 @@ name: Ares
 greek: Ἄρης
 roman: Mars
 category: olympian
+icon: mars
 domains: [Krieg, Kampfeswut]
 symbols: [Speer, Helm]
 parentage:

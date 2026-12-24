@@ -4,6 +4,7 @@ greek: Διόνυσος
 roman: Bacchus
 aliases: [Bakchos]
 category: olympian
+icon: traube
 domains: [Wein, Rausch, Theater, Ekstase]
 symbols: [Thyrsosstab, Weinrebe, Efeu, Panther]
 parentage:

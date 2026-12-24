@@ -3,6 +3,7 @@ name: Hestia
 greek: Ἑστία
 roman: Vesta
 category: olympian
+icon: vesta
 domains: [Herdfeuer, Haus, Opferfeuer]
 parentage:
   - parents: [kronos, rhea]

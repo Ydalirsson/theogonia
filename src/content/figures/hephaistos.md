@@ -3,6 +3,7 @@ name: Hephaistos
 greek: Ἥφαιστος
 roman: Vulcanus
 category: olympian
+icon: hammer
 domains: [Schmiedekunst, Feuer, Handwerk]
 symbols: [Hammer, Amboss, Zange]
 parentage:

@@ -3,6 +3,7 @@ name: Helios
 greek: Ἥλιος
 roman: Sol
 category: titan
+icon: sonne
 domains: [Sonne]
 symbols: [Sonnenwagen, Strahlenkranz]
 parentage:

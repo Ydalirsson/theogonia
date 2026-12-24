@@ -24,14 +24,17 @@ export type CategoryKey = keyof typeof CATEGORIES;
 export const CATEGORY_KEYS = Object.keys(CATEGORIES) as [CategoryKey, ...CategoryKey[]];
 
 /**
- * Bereiche der Übersicht. Alle Figuren auf einmal sind unlesbar, deshalb zeigt sie standardmäßig nur
- * die Götterwelt. Der Schlüssel steht in der URL (?bereich=heroen).
+ * Vorgefertigte Übersichten im Auswahlfeld „Ansicht“. Alle Figuren auf einmal sind unlesbar, deshalb
+ * zeigen sie jeweils nur einige Gruppen; über die Legende lässt sich die Auswahl weiter anpassen.
+ * Der Schlüssel steht in der URL (?bereich=heroen).
  */
 export const SCOPES = {
   goetter: {
     label: 'Götter & Fabelwesen',
     categories: ['primordial', 'titan', 'olympian', 'deity', 'nymph', 'creature'],
   },
+  gottheiten: { label: 'Nur Götter', categories: ['olympian', 'deity'] },
+  titanen: { label: 'Nur Titanen', categories: ['titan'] },
   heroen: { label: 'Heroen & Sterbliche', categories: ['hero', 'mortal'] },
   alles: { label: 'Alles zusammen', categories: CATEGORY_KEYS },
 } as const satisfies Record<string, { label: string; categories: readonly CategoryKey[] }>;

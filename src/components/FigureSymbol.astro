@@ -1,0 +1,14 @@
+---
+import { SYMBOLS, type SymbolKey } from '../lib/symbols';
+
+interface Props {
+  icon: SymbolKey;
+}
+
+const { label, body } = SYMBOLS[Astro.props.icon];
+---
+
+<svg class="figure-symbol" viewBox="0 0 24 24" role="img" aria-label={label}>
+  <title>{label}</title>
+  <Fragment set:html={body} />
+</svg>

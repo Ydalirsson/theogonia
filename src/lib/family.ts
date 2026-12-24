@@ -15,6 +15,7 @@
  * Build als auch im Browser (Graph-Komponente) genutzt werden kann.
  */
 import type { CategoryKey } from './categories';
+import type { SymbolKey } from './symbols';
 
 export interface SourceInfo {
   id: string;
@@ -29,6 +30,7 @@ export interface FigureInput {
   name: string;
   greek?: string;
   category: CategoryKey;
+  icon?: SymbolKey;
   parentage: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string }[];
   partners: { id: string; source: string; ref?: string }[];
 }
@@ -38,6 +40,7 @@ export interface Person {
   name: string;
   greek?: string;
   category: CategoryKey;
+  icon?: SymbolKey;
 }
 
 /** Laut `source` stammt `child` von dieser Verbindung ab. */
@@ -141,7 +144,7 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
 
   return {
     persons: figures
-      .map(({ id, name, greek, category }) => ({ id, name, greek, category }))
+      .map(({ id, name, greek, category, icon }) => ({ id, name, greek, category, icon }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de')),
     unions: [...unions.values()].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)),

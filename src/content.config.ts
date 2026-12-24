@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORY_KEYS } from './lib/categories';
+import { SYMBOL_KEYS } from './lib/symbols';
 
 /** Verweis auf eine andere Figur oder Quelle über ihre ID (= Dateiname ohne .md). */
 const id = z.string().regex(/^[a-z0-9-]+$/, 'IDs bestehen nur aus Kleinbuchstaben, Ziffern und Bindestrichen');
@@ -27,6 +28,8 @@ const figures = defineCollection({
     roman: z.string().optional(),
     aliases: z.array(z.string()).default([]),
     category: z.enum(CATEGORY_KEYS),
+    /** Zeichen hinter dem Namen, siehe src/lib/symbols.ts. */
+    icon: z.enum(SYMBOL_KEYS).optional(),
     domains: z.array(z.string()).default([]),
     symbols: z.array(z.string()).default([]),
     /** Für Gruppen wie die Musen: die einzelnen Mitglieder (werden nicht als eigene Knoten gezeigt). */

@@ -3,6 +3,7 @@ name: Artemis
 greek: Ἄρτεμις
 roman: Diana
 category: olympian
+icon: bogen
 domains: [Jagd, Wildnis, Geburt]
 symbols: [Bogen, Hirsch]
 parentage:

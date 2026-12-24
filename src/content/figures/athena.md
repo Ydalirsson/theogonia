@@ -4,6 +4,7 @@ greek: Ἀθηνᾶ
 roman: Minerva
 aliases: [Pallas Athene]
 category: olympian
+icon: pallas
 domains: [Weisheit, Kriegskunst, Handwerk]
 symbols: [Eule, Ölbaum, Aigis]
 parentage:

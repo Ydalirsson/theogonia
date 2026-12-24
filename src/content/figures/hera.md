@@ -3,6 +3,7 @@ name: Hera
 greek: Ἥρα
 roman: Juno
 category: olympian
+icon: juno
 domains: [Ehe, Familie, Geburt]
 symbols: [Pfau, Granatapfel, Diadem]
 parentage:

@@ -4,6 +4,7 @@ greek: Περσεφόνη
 roman: Proserpina
 aliases: [Kore]
 category: deity
+icon: granatapfel
 domains: [Unterwelt, Frühling, Vegetation]
 symbols: [Granatapfel, Fackel]
 parentage:

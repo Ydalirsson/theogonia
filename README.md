@@ -40,7 +40,8 @@ npm run preview   # gebaute Seite lokal ansehen
     ├── lib/
     │   ├── family.ts              Graph-Modell: Aufbau, Prüfung, Filter, Fokus-Ausschnitt
     │   ├── data.ts                lädt die Collections und baut das Graph-Modell
-    │   ├── categories.ts          Kategorien (Titanen, Olympier, …) und ihre Farben
+    │   ├── categories.ts          Kategorien (Titanen, Olympier, …), Farben und Bereiche
+    │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
     │   ├── site.ts                Titel und Beschreibung der Seite
     │   └── url.ts                 Links unter Berücksichtigung des Basis-Pfads
     ├── components/graph/
@@ -69,6 +70,7 @@ greek: Ἀφροδίτη
 roman: Venus
 aliases: [Kypris, Kythereia]
 category: olympian # primordial | titan | olympian | deity | nymph | creature | hero | mortal
+icon: venus # optional, Zeichen hinter dem Namen aus src/lib/symbols.ts
 domains: [Liebe, Schönheit]
 symbols: [Taube, Myrte]
 parentage: # mehrere Einträge = abweichende Überlieferungen
@@ -125,13 +127,16 @@ Jede Quelle lässt sich in der Legende ein- und ausblenden.
 Die Generationen stehen als Spalten von links nach rechts. Damit der Baum mit wachsender Figurenzahl lesbar bleibt,
 vereinfacht `layout.ts` ihn vor der Berechnung:
 
-- **Bereiche:** Alle Figuren zugleich sind unlesbar. Die Übersicht zeigt deshalb „Götter & Fabelwesen“, „Heroen &
-  Sterbliche“ (`?bereich=heroen`) oder auf Wunsch alles (`?bereich=alles`). Ausgeblendete Eltern bleiben als Markierung
-  wie „mit Zeus“ stehen. Die Bereiche sind in `categories.ts` festgelegt.
+- **Startansicht:** Zeus mit einer Generation nach oben und unten, festgelegt in `stammbaum.astro`.
+- **Bereiche und Gruppen:** Alle Figuren zugleich sind unlesbar. Unter „Ansicht“ stehen deshalb fertige Bereiche wie
+  „Nur Titanen“ (`?bereich=titanen`, siehe `categories.ts`), in der Legende lässt sich jede Gruppe einzeln ein- und
+  ausblenden (`?gruppen=titan,nymph`). Ausgeblendete Eltern bleiben als Markierung wie „mit Zeus“ stehen.
 - **Markierung statt Linie:** Wer an mindestens fünf sichtbaren Verbindungen beteiligt ist (vor allem Zeus), behält
-  nur die kinderreichste als Linie. An den übrigen steht „mit Zeus“. Steht die Figur selbst im Fokus, bleiben alle Linien.
-- **Geschwisterkarten:** In der Übersicht teilen sich Geschwister ohne eigene Verbindungen eine Karte.
-- **Hervorhebung:** Beim Überfahren oder Ansteuern per Tastatur bleiben nur Eltern, Partner und Kinder hell.
+  nur die kinderreichste als Linie. An den übrigen steht „mit Zeus“. Steht die Figur selbst im Fokus, bleiben alle
+  Linien und beginnen als gemeinsamer Strang.
+- **Geschwisterkarten:** In Übersichten und ab 30 Figuren teilen sich Geschwister ohne eigene Verbindungen eine Karte.
+- **Hervorhebung:** Beim Überfahren oder Ansteuern per Tastatur bleiben nur Eltern, Partner und Kinder hell. Ein Klick
+  fixiert das (Lösen: erneuter Klick, Klick ins Leere oder Escape), ein Doppelklick öffnet den Eintrag.
 
 Die Berechnung läuft in einem Web Worker. Kartengrößen stehen in `layout.ts` **und** `global.css` und müssen
 zusammenpassen.

@@ -4,6 +4,7 @@ greek: Ἀφροδίτη
 roman: Venus
 aliases: [Kypris, Kythereia]
 category: olympian
+icon: venus
 domains: [Liebe, Schönheit, Begehren]
 symbols: [Taube, Myrte, Muschel]
 parentage:

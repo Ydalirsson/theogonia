@@ -180,9 +180,35 @@
   pointer-events: none;
 }
 
+/* Per Klick fixiert */
+.person--pinned.person--pinned {
+  outline: 2px solid var(--graph-text);
+  outline-offset: 1px;
+}
+
+.person-group__row.person--pinned.person--pinned {
+  outline-offset: -2px;
+}
+
+/* Zeichen hinter dem Namen (src/lib/symbols.ts) */
+.figure-symbol {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.4em;
+  vertical-align: -0.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* React Flow schaltet Mausereignisse auf nicht verschiebbaren Knoten ab; Links und Hervorhebung brauchen sie. */
 .react-flow__node :is(.person-node, .person-group__row, .union-node, .union-tag) {
   pointer-events: all;
+  user-select: none;
 }
 
 /* Beim Überfahren einer Figur tritt alles zurück, was nicht direkt mit ihr verwandt ist. */
@@ -265,6 +291,27 @@
   color: var(--graph-text);
   font-size: 13px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+/* Lange Legende scrollt, statt unten die Zoom-Knöpfe zu verdecken (cqh = Höhe des Graphen). */
+.family-graph {
+  container-type: size;
+}
+
+.graph-panel--scroll {
+  max-height: calc(100cqh - 14rem);
+  overflow-y: auto;
+}
+
+.graph-link {
+  color: var(--graph-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.graph-link:hover {
+  color: var(--graph-text);
 }
 
 .graph-select {

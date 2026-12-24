@@ -4,6 +4,7 @@ greek: Ἀπόλλων
 roman: Apollo
 aliases: [Phoibos]
 category: olympian
+icon: leier
 domains: [Licht, Musik, Dichtung, Weissagung, Heilkunst]
 symbols: [Lyra, Bogen, Lorbeer]
 parentage:

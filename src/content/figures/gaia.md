@@ -4,6 +4,7 @@ greek: Γαῖα
 roman: Terra
 aliases: [Ge]
 category: primordial
+icon: erde
 domains: [Erde]
 ---
 

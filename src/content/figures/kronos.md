@@ -3,6 +3,7 @@ name: Kronos
 greek: Κρόνος
 roman: Saturn
 category: titan
+icon: saturn
 domains: [Ernte, Herrschaft vor Zeus]
 symbols: [Sichel]
 parentage:

@@ -3,6 +3,7 @@ name: Poseidon
 greek: Ποσειδῶν
 roman: Neptun
 category: olympian
+icon: neptun
 domains: [Meer, Erdbeben, Pferde]
 symbols: [Dreizack, Pferd, Delfin]
 parentage:

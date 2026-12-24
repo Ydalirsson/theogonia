@@ -3,6 +3,7 @@ name: Hades
 greek: ᾍδης
 roman: Pluto
 category: deity
+icon: pluto
 domains: [Unterwelt, Tote, Reichtum der Erde]
 symbols: [Helm der Unsichtbarkeit, Kerberos]
 parentage:

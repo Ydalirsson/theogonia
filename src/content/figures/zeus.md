@@ -3,6 +3,7 @@ name: Zeus
 greek: Ζεύς
 roman: Jupiter
 category: olympian
+icon: jupiter
 domains: [Himmel, Wetter, Recht, Gastfreundschaft]
 symbols: [Blitz, Adler, Eiche, Aigis]
 parentage:
