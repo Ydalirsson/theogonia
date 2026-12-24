@@ -10,10 +10,8 @@
  *  - In der kompakten Ansicht teilen sich Geschwister ohne eigene Nachkommen eine Karte.
  *  - Alle Kanten einer Verbindung laufen als gemeinsamer Strang und verzweigen sich erst am Ziel.
  */
-import ELK from 'elkjs/lib/elk-api.js';
-import workerUrl from 'elkjs/lib/elk-worker.min.js?url';
-import type { ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
-import { UNNAMED_PARENT, type Union } from '../../lib/family';
+import type { ELK, ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
+import { UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 
 /** Karte mit griechischem Namen und Kategorie (Fokusansicht). */
 export const PERSON_SIZE = { width: 156, height: 64 };
@@ -103,8 +101,27 @@ export interface LayoutInput {
   personName: (personId: string) => string;
 }
 
-// Eigener Thread, damit die Seite während der Berechnung bedienbar bleibt.
-const elk = new ELK({ workerUrl });
+export interface Layout {
+  nodes: LaidOutNode[];
+  edges: LaidOutEdge[];
+}
+
+/** Eingabe für einen Ausschnitt; die Reihenfolge der Figuren kommt aus den Daten, damit das Layout stabil bleibt. */
+export function layoutInput(
+  data: FamilyData,
+  subgraph: { personIds: ReadonlySet<string>; unions: Union[] },
+  view: Pick<LayoutInput, 'compact' | 'focus'>,
+): LayoutInput {
+  const names = new Map(data.persons.map((p) => [p.id, p.name]));
+  const authors = new Map(data.sources.map((s) => [s.id, s.author]));
+  return {
+    ...view,
+    personIds: data.persons.filter((p) => subgraph.personIds.has(p.id)).map((p) => p.id),
+    unions: subgraph.unions,
+    sourceLabel: (id) => authors.get(id) ?? id,
+    personName: (id) => names.get(id) ?? id,
+  };
+}
 
 const estimateLabelWidth = (text: string) => Math.ceil(text.length * 6.4) + 12;
 
@@ -146,14 +163,11 @@ function findSiblingGroups(
   return groups;
 }
 
-export async function computeLayout({
-  personIds,
-  unions,
-  compact,
-  focus,
-  sourceLabel,
-  personName,
-}: LayoutInput): Promise<{ nodes: LaidOutNode[]; edges: LaidOutEdge[] }> {
+/** `elk` läuft im Browser in einem eigenen Thread (layout.client.ts), beim Bauen direkt (data/overview.json.ts). */
+export async function computeLayout(
+  elk: Pick<ELK, 'layout'>,
+  { personIds, unions, compact, focus, sourceLabel, personName }: LayoutInput,
+): Promise<Layout> {
   const visible = new Set(personIds);
 
   // Hat ein Kind mehrere sichtbare Abstammungen, beschriften wir die Kanten mit der Quelle.

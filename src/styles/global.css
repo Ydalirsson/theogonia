@@ -633,6 +633,11 @@ a.underline:hover {
   accent-color: var(--color-aegean);
 }
 
+/* Karten erst zeigen, wenn das Fenster am richtigen Ort steht, sonst blitzt kurz die obere Ecke auf. */
+.family-graph:not([data-placed]) .react-flow__viewport {
+  visibility: hidden;
+}
+
 .graph-panel--scroll {
   max-height: calc(100cqh - 14rem);
   overflow-y: auto;

@@ -24,7 +24,7 @@ import {
   type CategoryKey,
   type ScopeKey,
 } from '../../lib/categories';
-import { filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData } from '../../lib/family';
+import { filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 import { figureUrl, withBase } from '../../lib/url';
 import {
   ElkEdge,
@@ -39,11 +39,14 @@ import {
   type PersonNodeType,
   type UnionNodeType,
 } from './elements';
-import { computeLayout } from './layout';
+import { layoutInput } from './layout';
+import { liveLayout, overviewLayout } from './layout.client';
 
 interface Props {
-  /** Figur, die anfangs im Zentrum steht; ohne Angabe beginnt der Graph mit einer Übersicht. */
+  /** Figur, deren Verwandtschaft anfangs gezeigt wird; ohne Angabe beginnt der Graph mit allen Figuren. */
   focus?: string;
+  /** Figur, bei der das Fenster in großen Übersichten startet. */
+  center?: string;
   /** Generationen nach oben und unten in der Startansicht. */
   depth?: number;
   /** Ansicht aus der URL lesen und dort aktualisieren (?fokus=zeus&tiefe=2, ?bereich=heroen, ?gruppen=titan,nymph). */
@@ -59,16 +62,19 @@ const edgeTypes = { elk: ElkEdge };
 const DEPTHS = [1, 2, 3];
 /** Gilt, wenn ein Link nur die Figur nennt (?fokus=styx). */
 const DEFAULT_DEPTH = 2;
-const DEFAULT_SCOPE: ScopeKey = 'goetter';
 /** Im Auswahlfeld stehen Bereiche und Figuren; das Präfix unterscheidet sie. */
 const SCOPE_PREFIX = 'bereich:';
 /** Ab so vielen Figuren zeigt auch die Ansicht um eine Figur kompakte Karten. */
 const COMPACT_FROM = 30;
-/** Passt eine Ansicht nur kleiner als MIN_ZOOM ins Bild, beginnt sie stattdessen lesbar bei der Figur im Fokus. */
-const MIN_ZOOM = 0.5;
-const FOCUS_ZOOM = 0.7;
+/** Passt eine Ansicht nur kleiner als MIN_ZOOM ins Bild, beginnt sie stattdessen in Lesegröße bei einer Figur. */
+const MIN_ZOOM = 0.7;
+const READING_ZOOM = 1;
 
 const ALL_GROUPS: ReadonlySet<CategoryKey> = new Set(CATEGORY_KEYS);
+
+/** Dieselbe Menge für „alle Gruppen“ verwenden, damit die unveränderte Startansicht als solche erkannt wird. */
+const groupSet = (categories: readonly CategoryKey[]): ReadonlySet<CategoryKey> =>
+  categories.length === CATEGORY_KEYS.length ? ALL_GROUPS : new Set(categories);
 
 /** Vorgefertigter Bereich, der genau diesen Gruppen entspricht. */
 const findScope = (groups: ReadonlySet<CategoryKey>) =>
@@ -76,6 +82,13 @@ const findScope = (groups: ReadonlySet<CategoryKey>) =>
     const categories: readonly CategoryKey[] = SCOPES[key].categories;
     return categories.length === groups.size && categories.every((c) => groups.has(c));
   });
+
+/** Figur mit den meisten Verbindungen, falls die gewünschte Startfigur ausgeblendet ist. */
+function mostConnected(unions: Union[]): string | undefined {
+  const count = new Map<string, number>();
+  for (const id of unions.flatMap((u) => u.parents)) count.set(id, (count.get(id) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
 
 export default function FamilyGraph(props: Props) {
   const [data, setData] = useState<FamilyData | null>(null);
@@ -132,7 +145,7 @@ function readUrl(isFigure: (id: string) => boolean): View | null {
   if (focus && isFigure(focus)) return { ...view, focus, groups: groups.length > 0 ? new Set(groups) : ALL_GROUPS };
   if (groups.length > 0) return { ...view, focus: null, groups: new Set(groups) };
   if (scope && Object.hasOwn(SCOPES, scope)) {
-    return { ...view, focus: null, groups: new Set(SCOPES[scope as ScopeKey].categories) };
+    return { ...view, focus: null, groups: groupSet(SCOPES[scope as ScopeKey].categories) };
   }
   return null;
 }
@@ -140,20 +153,21 @@ function readUrl(isFigure: (id: string) => boolean): View | null {
 function Graph({
   data,
   focus: initialFocus,
+  center,
   depth: initialDepth = DEFAULT_DEPTH,
   syncUrl = false,
   showFocusControls = false,
   legendOpen = window.innerWidth >= 1024,
 }: Props & { data: FamilyData }) {
-  const { fitView, setViewport } = useReactFlow();
+  const { fitView, setViewport, viewportInitialized } = useReactFlow();
   const personsById = useMemo(() => new Map(data.persons.map((p) => [p.id, p])), [data]);
-  const authorBySource = useMemo(() => new Map(data.sources.map((s) => [s.id, s.author])), [data]);
 
   const startView = useMemo<View>(
-    () =>
-      initialFocus && personsById.has(initialFocus)
-        ? { focus: initialFocus, depth: initialDepth, groups: ALL_GROUPS }
-        : { focus: null, depth: initialDepth, groups: new Set(SCOPES[DEFAULT_SCOPE].categories) },
+    () => ({
+      focus: initialFocus && personsById.has(initialFocus) ? initialFocus : null,
+      depth: initialDepth,
+      groups: ALL_GROUPS,
+    }),
     [initialFocus, initialDepth, personsById],
   );
   const [view, setView] = useState<View>(() => (syncUrl && readUrl((id) => personsById.has(id))) || startView);
@@ -167,6 +181,7 @@ function Graph({
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const needsFit = useRef(false);
+  const firstFit = useRef(true);
 
   // Ansicht in der URL festhalten, damit sie verlinkbar ist. Die Startansicht bleibt ohne Parameter.
   useEffect(() => {
@@ -199,6 +214,9 @@ function Graph({
     };
   }, [data, personsById, activeSources, focus, depth, groups]);
 
+  /** Nichts ausgeblendet: Dafür liegt das Layout fertig bereit. */
+  const isEverything = focus === null && groups === ALL_GROUPS && activeSources.size === data.sources.length;
+
   // Übersichten und große Verwandtschaften brauchen Platz, sonst zeigen die Karten alle Angaben.
   const compact = focus === null || subgraph.personIds.size >= COMPACT_FROM;
 
@@ -227,18 +245,10 @@ function Graph({
     let cancelled = false;
     setStatus('layout');
     setHovered(null);
-    // Reihenfolge aus data.persons übernehmen, damit das Layout stabil bleibt.
-    const personIds = data.persons.filter((p) => subgraph.personIds.has(p.id)).map((p) => p.id);
-    const name = (id: string) => personsById.get(id)?.name ?? id;
+    const input = layoutInput(data, subgraph, { compact, focus });
+    const name = input.personName;
 
-    computeLayout({
-      personIds,
-      unions: subgraph.unions,
-      compact,
-      focus,
-      sourceLabel: (id) => authorBySource.get(id) ?? id,
-      personName: name,
-    })
+    (isEverything ? overviewLayout : liveLayout)(input)
       .then((layout) => {
         if (cancelled) return;
         const unionsById = new Map(subgraph.unions.map((u) => [u.id, u]));
@@ -250,7 +260,7 @@ function Graph({
               return {
                 ...box,
                 type: 'person',
-                data: { person: personsById.get(n.id)!, isFocus: n.id === focus, compact },
+                data: { person: personsById.get(n.id)!, isFocus: n.id === (focus ?? center), compact },
               };
             }
             if (n.kind === 'group') {
@@ -307,7 +317,7 @@ function Graph({
     return () => {
       cancelled = true;
     };
-  }, [data, subgraph, focus, compact, personsById, authorBySource]);
+  }, [data, subgraph, focus, center, compact, isEverything, personsById]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -332,39 +342,44 @@ function Graph({
 
   // Nach jedem neuen Layout den Ausschnitt einpassen (sobald React Flow die Knoten gerendert hat).
   useEffect(() => {
-    if (!needsFit.current) return;
-    needsFit.current = false;
+    // Vorher nimmt React Flow noch keinen Ausschnitt an.
+    if (!needsFit.current || !viewportInitialized) return;
     const frame = requestAnimationFrame(() => {
-      // Auf schmalen Bildschirmen lieber lesbar bleiben und schwenken als alles winzig zeigen;
-      // auf dem Desktop darf die Gesamtansicht weiter herauszoomen, damit sie vollständig passt.
+      // Erst hier abhaken: Läuft der Effekt vorher noch einmal, wird dieser Durchgang abgebrochen und wiederholt.
+      needsFit.current = false;
+      containerRef.current?.setAttribute('data-placed', '');
       const box = containerRef.current?.getBoundingClientRect();
       const padding = fitPadding();
-      const center = nodes.find((n) => n.id === focus);
-      if (box && center) {
+      // Beim ersten Mal direkt am Ziel erscheinen, danach sanft hinfahren.
+      const duration = firstFit.current ? 0 : 250;
+      firstFit.current = false;
+      const nodeOf = (id?: string | null) =>
+        nodes.find((n) => n.id === id || (n.type === 'siblings' && (n as GroupNodeType).data.persons.some((p) => p.id === id)));
+      const start = nodeOf(focus) ?? nodeOf(center) ?? nodeOf(mostConnected(subgraph.unions));
+      if (box && start) {
         const width = box.width - padding.left - padding.right;
         const height = box.height - padding.top - padding.bottom;
         const right = Math.max(...nodes.map((n) => n.position.x + (n.width ?? 0)));
         const bottom = Math.max(...nodes.map((n) => n.position.y + (n.height ?? 0)));
         if (Math.min(width / right, height / bottom) < MIN_ZOOM) {
-          const x = center.position.x + (center.width ?? 0) / 2;
-          const y = center.position.y + (center.height ?? 0) / 2;
+          const x = start.position.x + (start.width ?? 0) / 2;
+          const y = start.position.y + (start.height ?? 0) / 2;
           void setViewport(
             {
-              x: padding.left + width / 2 - x * FOCUS_ZOOM,
-              y: padding.top + height / 2 - y * FOCUS_ZOOM,
-              zoom: FOCUS_ZOOM,
+              x: padding.left + width / 2 - x * READING_ZOOM,
+              y: padding.top + height / 2 - y * READING_ZOOM,
+              zoom: READING_ZOOM,
             },
-            { duration: 250 },
+            { duration },
           );
           return;
         }
       }
-      const narrow = (box?.width ?? 0) < 768;
-      void fitView({ padding, duration: 250, minZoom: narrow ? 0.45 : 0.2 });
+      void fitView({ padding, duration });
     });
     return () => cancelAnimationFrame(frame);
-    // focus ist hier bewusst keine Abhängigkeit: Maßgeblich ist das neue Layout, das erst später eintrifft.
-  }, [nodes, fitView, setViewport]);
+    // focus und subgraph sind hier bewusst keine Abhängigkeiten: Maßgeblich ist das neue Layout, das später eintrifft.
+  }, [nodes, fitView, setViewport, viewportInitialized]);
 
   const toggleSource = (id: string) => {
     setActiveSources((prev) => {
@@ -377,9 +392,7 @@ function Graph({
 
   const setGroups = (next: ReadonlySet<CategoryKey>) => setView((prev) => ({ ...prev, groups: next }));
   const toggleGroup = (key: CategoryKey) => {
-    const next = new Set(CATEGORY_KEYS.filter((k) => (k === key ? !groups.has(k) : groups.has(k))));
-    // Dieselbe Menge verwenden, damit die unveränderte Startansicht als solche erkannt wird.
-    setGroups(next.size === CATEGORY_KEYS.length ? ALL_GROUPS : next);
+    setGroups(groupSet(CATEGORY_KEYS.filter((k) => (k === key ? !groups.has(k) : groups.has(k)))));
   };
 
   return (
@@ -420,7 +433,7 @@ function Graph({
                       const { value } = e.target;
                       if (value.startsWith(SCOPE_PREFIX)) {
                         const key = value.slice(SCOPE_PREFIX.length) as ScopeKey;
-                        setView((prev) => ({ ...prev, focus: null, groups: new Set(SCOPES[key].categories) }));
+                        setView((prev) => ({ ...prev, focus: null, groups: groupSet(SCOPES[key].categories) }));
                       } else {
                         // Aus einer Übersicht heraus alle Gruppen zeigen, sonst fehlte ein Teil der Familie.
                         setView((prev) => ({ ...prev, focus: value, groups: prev.focus ? prev.groups : ALL_GROUPS }));

@@ -47,14 +47,16 @@ npm run preview   # gebaute Seite lokal ansehen
     ├── components/graph/
     │   ├── FamilyGraph.tsx        interaktiver Stammbaum (React-Island)
     │   ├── elements.tsx           Knoten- und Kantentypen
-    │   └── layout.ts              automatisches Layout mit ELK
+    │   ├── layout.ts              automatisches Layout mit ELK
+    │   └── layout.client.ts       Layout im Browser: vorberechnet laden oder live berechnen
     ├── layouts/BaseLayout.astro
     ├── pages/
     │   ├── index.astro            Startseite
     │   ├── stammbaum.astro        Vollbild-Stammbaum (?fokus=zeus&tiefe=2)
     │   ├── figuren/index.astro    Übersicht aller Figuren
     │   ├── figuren/[id].astro     Detailseite je Figur
-    │   └── data/family.json.ts    Graph-Daten als statisches JSON für den Browser
+    │   ├── data/family.json.ts    Graph-Daten als statisches JSON für den Browser
+    │   └── data/overview.json.ts  fertiges Layout des gesamten Stammbaums
     └── styles/global.css
 ```
 
@@ -127,8 +129,12 @@ Jede Quelle lässt sich in der Legende ein- und ausblenden.
 Die Generationen stehen als Spalten von links nach rechts. Damit der Baum mit wachsender Figurenzahl lesbar bleibt,
 vereinfacht `layout.ts` ihn vor der Berechnung:
 
-- **Startansicht:** Zeus mit einer Generation nach oben und unten, festgelegt in `stammbaum.astro`.
-- **Bereiche und Gruppen:** Alle Figuren zugleich sind unlesbar. Unter „Ansicht“ stehen deshalb fertige Bereiche wie
+- **Startansicht:** Alle Figuren, das Fenster steht in Lesegröße bei Zeus (`center` in `stammbaum.astro`). Ihr Layout
+  entsteht schon beim Build (`data/overview.json`), weil die Berechnung mehrere Sekunden dauert. Jede andere Auswahl
+  berechnet der Browser selbst.
+- **Lesegröße:** Passt eine Auswahl nicht lesbar ins Bild, startet sie bei Zeus oder, falls er fehlt, bei der Figur mit
+  den meisten Verbindungen. Der Knopf unten links zeigt alles auf einmal.
+- **Bereiche und Gruppen:** Unter „Ansicht“ stehen fertige Bereiche wie
   „Nur Titanen“ (`?bereich=titanen`, siehe `categories.ts`), in der Legende lässt sich jede Gruppe einzeln ein- und
   ausblenden (`?gruppen=titan,nymph`). Ausgeblendete Eltern bleiben als Markierung wie „mit Zeus“ stehen.
 - **Markierung statt Linie:** Wer an mindestens fünf sichtbaren Verbindungen beteiligt ist (vor allem Zeus), behält
