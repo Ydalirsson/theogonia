@@ -1,6 +1,6 @@
 ---
 name: Styx
-greek: Στύξ
+original: Στύξ
 domains: [Unterweltsfluss, Eid der Götter]
 parentage:
   - parents: [okeanos, tethys]

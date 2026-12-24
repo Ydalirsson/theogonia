@@ -1,6 +1,6 @@
 ---
 name: Geryoneus
-greek: Γηρυονεύς
+original: Γηρυονεύς
 symbols: [Rinderherde]
 parentage:
   - parents: [chrysaor]

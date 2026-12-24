@@ -1,6 +1,6 @@
 ---
 name: Typhon
-greek: Τυφῶν
+original: Τυφῶν
 aliases: [Typhoeus]
 domains: [Stürme, Vulkane]
 parentage:

@@ -1,39 +1,49 @@
 import { defineCollection } from 'astro:content';
-import { file } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { CATEGORY_KEYS } from './lib/categories';
 import { DATING_KEYS } from './lib/dating';
 import { figureLoader } from './lib/figure-loader';
+import { MYTHOLOGY_KEYS } from './lib/mythologies';
 import { SYMBOL_KEYS } from './lib/symbols';
 
-/** Jede Mythologie hat ihren eigenen Ordner mit Figuren, Quellen und Epochen. */
-const GREEK = 'src/content/greek';
+/** Jede Mythologie hat hier ihren eigenen Ordner mit Figuren, Quellen und Epochen (siehe src/lib/mythologies.ts). */
+const CONTENT = 'src/content';
+
+/** Eine YAML-Datei je Mythologie; die ID des Eintrags ist der Ordner, z. B. `greek`. */
+const perMythology = (name: string) =>
+  glob({ pattern: `*/${name}.yaml`, base: CONTENT, generateId: ({ entry }) => entry.split('/')[0]! });
 
 /** Verweis auf eine andere Figur oder Quelle über ihre ID (= Dateiname ohne .md). */
 const id = z.string().regex(/^[a-z0-9-]+$/, 'IDs bestehen nur aus Kleinbuchstaben, Ziffern und Bindestrichen');
 
 /** Antike Quellen, auf die sich Abstammungs- und Partnerangaben beziehen. */
 const sources = defineCollection({
-  loader: file(`${GREEK}/sources.yaml`),
-  schema: z.object({
-    author: z.string(),
-    title: z.string(),
-    date: z.string(),
-    /** Ungefähres Jahr (negativ = v. Chr.), nur für die chronologische Sortierung. */
-    year: z.number().int(),
-  }),
+  loader: perMythology('sources'),
+  schema: z.record(
+    id,
+    z.object({
+      author: z.string(),
+      title: z.string(),
+      date: z.string(),
+      /** Ungefähres Jahr (negativ = v. Chr.), nur für die chronologische Sortierung. */
+      year: z.number().int(),
+    }),
+  ),
 });
 
-/** Eine Figur pro Markdown-Datei, sortiert in Ordner je Gruppe (siehe figure-loader.ts). */
+/** Eine Figur pro Markdown-Datei, sortiert in Ordner je Mythologie und Gruppe (siehe figure-loader.ts). */
 const figures = defineCollection({
-  loader: figureLoader(`${GREEK}/figures`),
+  loader: figureLoader(CONTENT),
   schema: z.object({
     name: z.string(),
-    greek: z.string().optional(),
+    /** Name in der Originalsprache und -schrift, z. B. Ἀφροδίτη. */
+    original: z.string().optional(),
+    /** Römische Entsprechung, nur bei griechischen Figuren. */
     roman: z.string().optional(),
     aliases: z.array(z.string()).default([]),
-    /** Kommt aus dem Ordnernamen, nicht aus der Datei. */
-    category: z.enum(CATEGORY_KEYS),
+    /** Mythologie und Gruppe kommen aus den Ordnernamen, nicht aus der Datei. */
+    mythology: z.enum(MYTHOLOGY_KEYS),
+    category: z.string(),
     /** Zeichen hinter dem Namen, siehe src/lib/symbols.ts. */
     icon: z.enum(SYMBOL_KEYS).optional(),
     domains: z.array(z.string()).default([]),
@@ -74,8 +84,8 @@ const figures = defineCollection({
 
 /** Zeitstrahl: Epochen mit ihren Ereignissen in der Reihenfolge, in der sie auf der Seite stehen. */
 const epochs = defineCollection({
-  loader: file(`${GREEK}/epochs.yaml`),
-  schema: z.object({
+  loader: perMythology('epochs'),
+  schema: z.record(id, z.object({
     order: z.number().int(),
     title: z.string(),
     /** Kurzer Name für die Sprungmarken. */
@@ -110,7 +120,7 @@ const epochs = defineCollection({
         }),
       )
       .min(1),
-  }),
+  })),
 });
 
 export const collections = { figures, sources, epochs };

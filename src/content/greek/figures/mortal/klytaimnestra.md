@@ -1,6 +1,6 @@
 ---
 name: Klytaimnestra
-greek: Κλυταιμνήστρα
+original: Κλυταιμνήστρα
 aliases: [Klytaimestra]
 parentage:
   - parents: [leda, tyndareos]

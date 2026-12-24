@@ -1,6 +1,6 @@
 ---
 name: Erichthonios
-greek: Ἐριχθόνιος
+original: Ἐριχθόνιος
 symbols: [Pferde]
 parentage:
   - parents: [dardanos]

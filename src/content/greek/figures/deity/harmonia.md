@@ -1,6 +1,6 @@
 ---
 name: Harmonia
-greek: Ἁρμονία
+original: Ἁρμονία
 roman: Concordia
 domains: [Eintracht]
 parentage:

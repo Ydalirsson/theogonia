@@ -1,6 +1,6 @@
 ---
 name: Jason
-greek: Ἰάσων
+original: Ἰάσων
 symbols: [Goldenes Vlies, Argo]
 parentage:
   - parents: [aison]

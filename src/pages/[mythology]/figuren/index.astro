@@ -1,19 +1,29 @@
 ---
-import { getCollection } from 'astro:content';
-import FigureSymbol from '../../components/FigureSymbol.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { CATEGORIES, categoryColor, swatchClass, type CategoryKey } from '../../lib/categories';
-import { figureUrl } from '../../lib/url';
+import FigureSymbol from '../../../components/FigureSymbol.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { loadFigures } from '../../../lib/data';
+import { categoryColor, MYTHOLOGIES, mythologyPaths, swatchClass, type MythologyKey } from '../../../lib/mythologies';
+import { urlsFor } from '../../../lib/url';
 
-const figures = (await getCollection('figures')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'de'));
-const groups = (Object.keys(CATEGORIES) as CategoryKey[])
-  .map((key) => ({ key, figures: figures.filter((f) => f.data.category === key) }))
+export const getStaticPaths = mythologyPaths;
+
+interface Props {
+  mythology: MythologyKey;
+}
+
+const { mythology } = Astro.props;
+const { categories, lang, backdrop } = MYTHOLOGIES[mythology];
+const { figureUrl } = urlsFor(mythology);
+
+const figures = (await loadFigures(mythology)).sort((a, b) => a.data.name.localeCompare(b.data.name, 'de'));
+const groups = Object.entries(categories)
+  .map(([key, category]) => ({ key, category, figures: figures.filter((f) => f.data.category === key) }))
   .filter((g) => g.figures.length > 0);
 ---
 
-<BaseLayout title="Figuren">
+<BaseLayout mythology={mythology} title="Figuren">
   <Fragment slot="band">
-    <span class="greek-backdrop" aria-hidden="true" lang="el">ΘΕΟΙ</span>
+    <span class="backdrop-word" aria-hidden="true" lang={backdrop.lang}>{backdrop.figures}</span>
     <div class="relative mx-auto max-w-6xl px-4 pt-8 pb-12">
       <h1 class="font-display text-5xl leading-none sm:text-7xl">Figuren</h1>
       <p class="mt-4 text-lg">{figures.length} Figuren, nach Gruppen geordnet.</p>
@@ -25,8 +35,8 @@ const groups = (Object.keys(CATEGORIES) as CategoryKey[])
       groups.map((g) => (
         <section id={g.key} class="mt-10 scroll-mt-6">
           <h2 class="flex items-center gap-3 font-display text-3xl text-aegean sm:text-4xl">
-            <span class={swatchClass(g.key)} style={`--accent: ${categoryColor(g.key)}`} />
-            {CATEGORIES[g.key].label}
+            <span class={swatchClass(g.category)} style={`--accent: ${categoryColor(g.category)}`} />
+            {g.category.label}
           </h2>
           <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {g.figures.map((f) => (
@@ -39,9 +49,9 @@ const groups = (Object.keys(CATEGORIES) as CategoryKey[])
                     {f.data.name}
                     {f.data.icon && <FigureSymbol icon={f.data.icon} />}
                   </span>
-                  {f.data.greek && (
-                    <span class="ml-2 text-stone-500" lang="grc">
-                      {f.data.greek}
+                  {f.data.original && (
+                    <span class="ml-2 text-stone-500" lang={lang}>
+                      {f.data.original}
                     </span>
                   )}
                   {f.data.domains.length > 0 && (

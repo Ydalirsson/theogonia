@@ -1,6 +1,6 @@
 ---
 name: Autolykos
-greek: Αὐτόλυκος
+original: Αὐτόλυκος
 domains: [Diebstahl, List]
 parentage:
   - parents: [hermes]

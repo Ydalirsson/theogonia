@@ -1,6 +1,6 @@
 ---
 name: Uranos
-greek: Οὐρανός
+original: Οὐρανός
 roman: Caelus
 icon: uranus
 domains: [Himmel]

@@ -1,6 +1,6 @@
 ---
 name: Aristaios
-greek: Ἀρισταῖος
+original: Ἀρισταῖος
 domains: [Bienenzucht, Landwirtschaft]
 parentage:
   - parents: [apollon]

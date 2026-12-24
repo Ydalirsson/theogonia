@@ -1,6 +1,6 @@
 ---
 name: Phaidra
-greek: Φαίδρα
+original: Φαίδρα
 parentage:
   - parents: [minos, pasiphae]
     source: apollodor-bibliotheke

@@ -1,6 +1,6 @@
 ---
 name: Neoptolemos
-greek: Νεοπτόλεμος
+original: Νεοπτόλεμος
 aliases: [Pyrrhos]
 parentage:
   - parents: [achilleus]

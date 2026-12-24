@@ -1,6 +1,6 @@
 ---
 name: Thaumas
-greek: Θαύμας
+original: Θαύμας
 domains: [Meer]
 parentage:
   - parents: [gaia, pontos]

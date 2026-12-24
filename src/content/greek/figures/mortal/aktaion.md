@@ -1,6 +1,6 @@
 ---
 name: Aktaion
-greek: Ἀκταίων
+original: Ἀκταίων
 symbols: [Hirschgeweih, Jagdhunde]
 parentage:
   - parents: [aristaios, autonoe]

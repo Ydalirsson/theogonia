@@ -1,6 +1,6 @@
 ---
 name: Tros
-greek: Τρώς
+original: Τρώς
 parentage:
   - parents: [erichthonios]
     otherParent: Astyoche

@@ -1,6 +1,6 @@
 ---
 name: Minotauros
-greek: Μινώταυρος
+original: Μινώταυρος
 aliases: [Asterios]
 symbols: [Labyrinth, Stierkopf]
 parentage:

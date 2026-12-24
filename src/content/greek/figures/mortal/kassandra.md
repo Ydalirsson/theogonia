@@ -1,6 +1,6 @@
 ---
 name: Kassandra
-greek: Κασσάνδρα
+original: Κασσάνδρα
 domains: [Weissagung]
 parentage:
   - parents: [priamos]

@@ -1,6 +1,6 @@
 ---
 name: Kastor
-greek: Κάστωρ
+original: Κάστωρ
 roman: Castor
 domains: [Reiter, Seefahrer in Not]
 symbols: [Pferde, Zwillingssterne]

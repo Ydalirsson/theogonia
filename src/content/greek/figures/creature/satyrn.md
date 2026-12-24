@@ -1,6 +1,6 @@
 ---
 name: Satyrn
-greek: Σάτυροι
+original: Σάτυροι
 domains: [Wein, Tanz, Wildnis]
 symbols: [Aulos, Weinschlauch]
 members: [Poimenios, Thiasos, Lykon, Skirtos, Pronomos]

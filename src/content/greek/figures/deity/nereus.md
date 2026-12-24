@@ -1,6 +1,6 @@
 ---
 name: Nereus
-greek: Νηρεύς
+original: Νηρεύς
 domains: [Meer, Weissagung]
 parentage:
   - parents: [pontos]

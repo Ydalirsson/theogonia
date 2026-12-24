@@ -1,6 +1,6 @@
 ---
 name: Flussgötter
-greek: Ποταμοί
+original: Ποταμοί
 domains: [Flüsse]
 symbols: [Stierhörner]
 members: [Nil, Alpheios, Eridanos, Strymon, Maiandros, Istros, Phasis, Acheloos, Skamandros]

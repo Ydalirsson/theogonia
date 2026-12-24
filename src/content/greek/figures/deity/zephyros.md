@@ -1,6 +1,6 @@
 ---
 name: Zephyros
-greek: Ζέφυρος
+original: Ζέφυρος
 roman: Favonius
 domains: [Westwind, Frühling]
 parentage:

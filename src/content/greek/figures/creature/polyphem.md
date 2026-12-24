@@ -1,6 +1,6 @@
 ---
 name: Polyphem
-greek: Πολύφημος
+original: Πολύφημος
 symbols: [Ein Auge, Schafherde]
 parentage:
   - parents: [poseidon]

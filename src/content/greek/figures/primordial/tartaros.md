@@ -1,6 +1,6 @@
 ---
 name: Tartaros
-greek: Τάρταρος
+original: Τάρταρος
 domains: [Abgrund, Unterwelt]
 ---
 

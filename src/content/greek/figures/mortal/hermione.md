@@ -1,6 +1,6 @@
 ---
 name: Hermione
-greek: Ἑρμιόνη
+original: Ἑρμιόνη
 parentage:
   - parents: [helena, menelaos]
     source: homer-odyssee

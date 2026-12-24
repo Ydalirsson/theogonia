@@ -1,6 +1,6 @@
 ---
 name: Chrysaor
-greek: Χρυσάωρ
+original: Χρυσάωρ
 symbols: [Goldenes Schwert]
 parentage:
   - parents: [medusa, poseidon]

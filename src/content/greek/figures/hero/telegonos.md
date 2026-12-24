@@ -1,6 +1,6 @@
 ---
 name: Telegonos
-greek: Τηλέγονος
+original: Τηλέγονος
 parentage:
   - parents: [kirke, odysseus]
     source: hesiod-theogonie

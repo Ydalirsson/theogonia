@@ -1,6 +1,6 @@
 ---
 name: Pan
-greek: Πάν
+original: Πάν
 roman: Faunus
 domains: [Hirten, Herden, Wildnis]
 symbols: [Panflöte, Bocksfüße]

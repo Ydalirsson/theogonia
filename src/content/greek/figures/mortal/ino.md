@@ -1,6 +1,6 @@
 ---
 name: Ino
-greek: Ἰνώ
+original: Ἰνώ
 aliases: [Leukothea]
 symbols: [Schleier]
 parentage:

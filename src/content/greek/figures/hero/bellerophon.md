@@ -1,6 +1,6 @@
 ---
 name: Bellerophon
-greek: Βελλεροφῶν
+original: Βελλεροφῶν
 symbols: [Pegasos]
 parentage:
   - parents: [glaukos]

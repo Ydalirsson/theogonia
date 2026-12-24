@@ -1,6 +1,6 @@
 ---
 name: Danaë
-greek: Δανάη
+original: Δανάη
 symbols: [Goldener Regen]
 parentage:
   - parents: [akrisios]

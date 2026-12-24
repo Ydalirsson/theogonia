@@ -1,6 +1,6 @@
 ---
 name: Nyx
-greek: Νύξ
+original: Νύξ
 roman: Nox
 domains: [Nacht]
 parentage:

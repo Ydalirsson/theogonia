@@ -1,6 +1,6 @@
 ---
 name: Dardanos
-greek: Δάρδανος
+original: Δάρδανος
 parentage:
   - parents: [elektra-pleiade, zeus]
     source: apollodor-bibliotheke

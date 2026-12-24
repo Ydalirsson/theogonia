@@ -1,6 +1,6 @@
 ---
 name: Io
-greek: Ἰώ
+original: Ἰώ
 symbols: [Weiße Kuh]
 ---
 

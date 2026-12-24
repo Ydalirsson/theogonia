@@ -1,6 +1,6 @@
 ---
 name: Gaia
-greek: Γαῖα
+original: Γαῖα
 roman: Terra
 aliases: [Ge]
 icon: erde

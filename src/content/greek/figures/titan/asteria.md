@@ -1,6 +1,6 @@
 ---
 name: Asteria
-greek: Ἀστερία
+original: Ἀστερία
 domains: [Sterne]
 parentage:
   - parents: [koios, phoibe]

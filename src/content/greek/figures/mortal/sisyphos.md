@@ -1,6 +1,6 @@
 ---
 name: Sisyphos
-greek: Σίσυφος
+original: Σίσυφος
 symbols: [Felsblock]
 parentage:
   - parents: [aiolos]

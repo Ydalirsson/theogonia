@@ -1,6 +1,6 @@
 ---
 name: Graien
-greek: Γραῖαι
+original: Γραῖαι
 domains: [Alter]
 members: [Pemphredo, Enyo, Deino]
 parentage:

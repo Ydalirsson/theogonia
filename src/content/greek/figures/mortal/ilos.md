@@ -1,6 +1,6 @@
 ---
 name: Ilos
-greek: Ἶλος
+original: Ἶλος
 parentage:
   - parents: [tros]
     otherParent: Kallirrhoe

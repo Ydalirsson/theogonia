@@ -1,6 +1,6 @@
 ---
 name: Kreios
-greek: Κρεῖος
+original: Κρεῖος
 aliases: [Krios]
 parentage:
   - parents: [gaia, uranos]

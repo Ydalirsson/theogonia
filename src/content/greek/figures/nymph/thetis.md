@@ -1,6 +1,6 @@
 ---
 name: Thetis
-greek: Θέτις
+original: Θέτις
 domains: [Meer]
 symbols: [Delphin]
 parentage:

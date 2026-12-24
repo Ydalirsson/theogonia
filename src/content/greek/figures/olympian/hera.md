@@ -1,6 +1,6 @@
 ---
 name: Hera
-greek: Ἥρα
+original: Ἥρα
 roman: Juno
 icon: juno
 domains: [Ehe, Familie, Geburt]

@@ -1,6 +1,6 @@
 ---
 name: Kretheus
-greek: Κρηθεύς
+original: Κρηθεύς
 parentage:
   - parents: [aiolos]
     otherParent: Enarete

@@ -1,6 +1,6 @@
 ---
 name: Dionysos
-greek: Διόνυσος
+original: Διόνυσος
 roman: Bacchus
 aliases: [Bakchos]
 icon: traube

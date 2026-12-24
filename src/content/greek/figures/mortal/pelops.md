@@ -1,6 +1,6 @@
 ---
 name: Pelops
-greek: Πέλοψ
+original: Πέλοψ
 symbols: [Elfenbeinschulter, Wagen]
 parentage:
   - parents: [tantalos]

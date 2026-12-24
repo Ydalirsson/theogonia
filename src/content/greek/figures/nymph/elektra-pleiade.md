@@ -1,6 +1,6 @@
 ---
 name: Elektra (Pleiade)
-greek: Ἠλέκτρα
+original: Ἠλέκτρα
 parentage:
   - parents: [atlas, pleione]
     source: apollodor-bibliotheke

@@ -1,6 +1,6 @@
 ---
 name: Polydoros
-greek: Πολύδωρος
+original: Πολύδωρος
 parentage:
   - parents: [harmonia, kadmos]
     source: hesiod-theogonie

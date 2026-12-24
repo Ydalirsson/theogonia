@@ -1,6 +1,6 @@
 ---
 name: Assarakos
-greek: Ἀσσάρακος
+original: Ἀσσάρακος
 parentage:
   - parents: [tros]
     otherParent: Kallirrhoe

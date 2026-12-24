@@ -1,6 +1,6 @@
 ---
 name: Penelope
-greek: Πηνελόπη
+original: Πηνελόπη
 symbols: [Webstuhl]
 ---
 

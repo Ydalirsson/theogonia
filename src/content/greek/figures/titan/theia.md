@@ -1,6 +1,6 @@
 ---
 name: Theia
-greek: Θεία
+original: Θεία
 domains: [Glanz, Licht]
 parentage:
   - parents: [gaia, uranos]

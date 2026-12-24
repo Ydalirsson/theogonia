@@ -1,6 +1,6 @@
 ---
 name: Perseus
-greek: Περσεύς
+original: Περσεύς
 symbols: [Haupt der Medusa, Flügelschuhe, Sichelschwert]
 parentage:
   - parents: [danae, zeus]

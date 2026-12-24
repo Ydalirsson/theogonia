@@ -1,6 +1,6 @@
 ---
 name: Ares
-greek: Ἄρης
+original: Ἄρης
 roman: Mars
 icon: mars
 domains: [Krieg, Kampfeswut]

@@ -1,6 +1,6 @@
 ---
 name: Perseis
-greek: Περσηΐς
+original: Περσηΐς
 aliases: [Perse]
 parentage:
   - parents: [okeanos, tethys]

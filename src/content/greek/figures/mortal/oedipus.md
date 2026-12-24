@@ -1,6 +1,6 @@
 ---
 name: Ödipus
-greek: Οἰδίπους
+original: Οἰδίπους
 parentage:
   - parents: [iokaste, laios]
     source: apollodor-bibliotheke

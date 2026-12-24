@@ -1,6 +1,6 @@
 ---
 name: Hephaistos
-greek: Ἥφαιστος
+original: Ἥφαιστος
 roman: Vulcanus
 icon: hammer
 domains: [Schmiedekunst, Feuer, Handwerk]

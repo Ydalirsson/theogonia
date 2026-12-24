@@ -1,6 +1,6 @@
 ---
 name: Mnemosyne
-greek: Μνημοσύνη
+original: Μνημοσύνη
 domains: [Gedächtnis, Erinnerung]
 parentage:
   - parents: [gaia, uranos]

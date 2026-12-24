@@ -1,36 +1,44 @@
 /**
- * Liest die Figuren einer Mythologie. Der Ordner bestimmt die Gruppe, der Dateiname die ID:
- * `figures/olympian/zeus.md` ist die Figur `zeus` in der Gruppe `olympian`. Innerhalb einer Gruppe darf es
- * weitere Unterordner geben.
+ * Liest die Figuren aller Mythologien. Die Ordner bestimmen Mythologie und Gruppe, der Dateiname die ID:
+ * `greek/figures/olympian/zeus.md` ist die Figur `greek/zeus` in der Gruppe `olympian`. Innerhalb einer Gruppe
+ * darf es weitere Unterordner geben.
  */
 import { existsSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { glob, type Loader } from 'astro/loaders';
-import { CATEGORY_KEYS } from './categories';
+import { MYTHOLOGIES, type MythologyKey } from './mythologies';
 
 const ID = /^[a-z0-9-]+$/;
 
-function groupOf(base: string, filePath: string): string {
-  const [group = ''] = relative(resolve(base), filePath).split(sep);
-  if (!(CATEGORY_KEYS as string[]).includes(group)) {
-    throw new Error(`${filePath}: „${group}“ ist keine Gruppe. Erlaubte Ordner: ${CATEGORY_KEYS.join(', ')}`);
+/** Mythologie und Gruppe aus einem Pfad wie `greek/figures/olympian/zeus.md`. */
+function placeOf(entry: string): { mythology: string; category: string } {
+  const [mythology = '', , category = ''] = entry.split('/');
+  if (!Object.hasOwn(MYTHOLOGIES, mythology)) {
+    throw new Error(`${entry}: Für den Ordner „${mythology}“ fehlt ein Eintrag in src/lib/mythologies.ts`);
   }
-  return group;
+  const groups = MYTHOLOGIES[mythology as MythologyKey].categories;
+  if (!Object.hasOwn(groups, category)) {
+    throw new Error(`${entry}: „${category}“ ist keine Gruppe. Erlaubte Ordner: ${Object.keys(groups).join(', ')}`);
+  }
+  return { mythology, category };
 }
 
 export function figureLoader(base: string): Loader {
   const files = new Map<string, string>();
 
   const loader = glob({
-    pattern: '**/*.md',
+    pattern: '*/figures/**/*.md',
     base,
     generateId: ({ entry }) => {
-      const id = basename(entry, '.md');
-      if (!ID.test(id)) throw new Error(`${entry}: Dateinamen bestehen nur aus Kleinbuchstaben, Ziffern und Bindestrichen`);
-      // Verweise nennen nur die ID, deshalb muss sie über alle Ordner hinweg eindeutig sein.
+      const name = basename(entry, '.md');
+      if (!ID.test(name)) {
+        throw new Error(`${entry}: Dateinamen bestehen nur aus Kleinbuchstaben, Ziffern und Bindestrichen`);
+      }
+      // Verweise nennen nur den Dateinamen, deshalb muss er innerhalb einer Mythologie eindeutig sein.
+      const id = `${placeOf(entry).mythology}/${name}`;
       const other = files.get(id);
       if (other && other !== entry && existsSync(join(base, other))) {
-        throw new Error(`Die Figur „${id}“ gibt es doppelt: ${other} und ${entry}`);
+        throw new Error(`Die Figur „${name}“ gibt es doppelt: ${other} und ${entry}`);
       }
       files.set(id, entry);
       return id;
@@ -43,11 +51,12 @@ export function figureLoader(base: string): Loader {
     load: (context) =>
       loader.load({
         ...context,
-        parseData: (entry) => {
-          if ('category' in entry.data) {
-            throw new Error(`${entry.filePath}: „category“ bitte entfernen, die Gruppe ergibt sich aus dem Ordner`);
+        parseData: (figure) => {
+          if ('category' in figure.data) {
+            throw new Error(`${figure.filePath}: „category“ bitte entfernen, die Gruppe ergibt sich aus dem Ordner`);
           }
-          return context.parseData({ ...entry, data: { ...entry.data, category: groupOf(base, entry.filePath!) } });
+          const entry = relative(resolve(base), figure.filePath!).split(sep).join('/');
+          return context.parseData({ ...figure, data: { ...figure.data, ...placeOf(entry) } });
         },
       }),
   };

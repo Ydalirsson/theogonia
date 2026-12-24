@@ -1,6 +1,6 @@
 /**
  * Interaktiver Stammbaum (React-Island, wird mit client:only="react" eingebunden).
- * Die Daten kommen aus /data/family.json, das beim Build aus den Content Collections entsteht.
+ * Die Daten kommen aus /<mythologie>/data/family.json, das beim Build aus den Content Collections entsteht.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
@@ -15,23 +15,16 @@ import {
   type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import {
-  CATEGORIES,
-  CATEGORY_KEYS,
-  categoryColor,
-  SCOPES,
-  swatchClass,
-  type CategoryKey,
-  type ScopeKey,
-} from '../../lib/categories';
 import { filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
-import { figureUrl, withBase } from '../../lib/url';
+import { categoryColor, MYTHOLOGIES, scopesOf, swatchClass, type Mythology, type MythologyKey } from '../../lib/mythologies';
+import { urlsFor } from '../../lib/url';
 import {
   ElkEdge,
   FigureSymbol,
   GroupNode,
   HighlightContext,
   highlightFor,
+  MythologyContext,
   PersonNode,
   UnionNode,
   type ElkEdgeType,
@@ -43,6 +36,7 @@ import { layoutInput } from './layout';
 import { liveLayout, overviewLayout } from './layout.client';
 
 interface Props {
+  mythology: MythologyKey;
   /** Figur, deren Verwandtschaft anfangs gezeigt wird; ohne Angabe beginnt der Graph mit allen Figuren. */
   focus?: string;
   /** Figur, bei der das Fenster in großen Übersichten startet. */
@@ -70,16 +64,10 @@ const COMPACT_FROM = 30;
 const MIN_ZOOM = 0.7;
 const READING_ZOOM = 1;
 
-const ALL_GROUPS: ReadonlySet<CategoryKey> = new Set(CATEGORY_KEYS);
-
-/** Dieselbe Menge für „alle Gruppen“ verwenden, damit die unveränderte Startansicht als solche erkannt wird. */
-const groupSet = (categories: readonly CategoryKey[]): ReadonlySet<CategoryKey> =>
-  categories.length === CATEGORY_KEYS.length ? ALL_GROUPS : new Set(categories);
-
 /** Vorgefertigter Bereich, der genau diesen Gruppen entspricht. */
-const findScope = (groups: ReadonlySet<CategoryKey>) =>
-  (Object.keys(SCOPES) as ScopeKey[]).find((key) => {
-    const categories: readonly CategoryKey[] = SCOPES[key].categories;
+const findScope = (scopes: Mythology['scopes'], groups: ReadonlySet<string>) =>
+  Object.keys(scopes).find((key) => {
+    const { categories } = scopes[key]!;
     return categories.length === groups.size && categories.every((c) => groups.has(c));
   });
 
@@ -95,7 +83,7 @@ export default function FamilyGraph(props: Props) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetch(withBase('data/family.json'))
+    fetch(urlsFor(props.mythology).sectionUrl('data/family.json'))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<FamilyData>;
@@ -105,15 +93,17 @@ export default function FamilyGraph(props: Props) {
         console.error('Stammbaum-Daten konnten nicht geladen werden:', err);
         setFailed(true);
       });
-  }, []);
+  }, [props.mythology]);
 
   if (failed) return <GraphMessage>Die Stammbaum-Daten konnten nicht geladen werden.</GraphMessage>;
   if (!data) return <GraphMessage>Stammbaum wird geladen …</GraphMessage>;
 
   return (
-    <ReactFlowProvider>
-      <Graph data={data} {...props} />
-    </ReactFlowProvider>
+    <MythologyContext value={props.mythology}>
+      <ReactFlowProvider>
+        <Graph data={data} {...props} />
+      </ReactFlowProvider>
+    </MythologyContext>
   );
 }
 
@@ -130,28 +120,29 @@ interface View {
   focus: string | null;
   depth: number;
   /** Sichtbare Gruppen. */
-  groups: ReadonlySet<CategoryKey>;
+  groups: ReadonlySet<string>;
 }
 
 /** Liest die Ansicht aus der URL; null, wenn dort keine (gültige) steht. */
-function readUrl(isFigure: (id: string) => boolean): View | null {
+function readUrl({ categories, scopes }: Pick<Mythology, 'categories' | 'scopes'>, isFigure: (id: string) => boolean): View | null {
   const params = new URLSearchParams(window.location.search);
   const focus = params.get('fokus');
   const scope = params.get('bereich');
   const depth = Number(params.get('tiefe'));
-  const groups = (params.get('gruppen') ?? '').split(',').filter((g): g is CategoryKey => Object.hasOwn(CATEGORIES, g));
+  const groups = (params.get('gruppen') ?? '').split(',').filter((g) => Object.hasOwn(categories, g));
   const view = { depth: DEPTHS.includes(depth) ? depth : DEFAULT_DEPTH };
 
-  if (focus && isFigure(focus)) return { ...view, focus, groups: groups.length > 0 ? new Set(groups) : ALL_GROUPS };
+  if (focus && isFigure(focus)) return { ...view, focus, groups: new Set(groups.length > 0 ? groups : Object.keys(categories)) };
   if (groups.length > 0) return { ...view, focus: null, groups: new Set(groups) };
-  if (scope && Object.hasOwn(SCOPES, scope)) {
-    return { ...view, focus: null, groups: groupSet(SCOPES[scope as ScopeKey].categories) };
+  if (scope && Object.hasOwn(scopes, scope)) {
+    return { ...view, focus: null, groups: new Set(scopes[scope]!.categories) };
   }
   return null;
 }
 
 function Graph({
   data,
+  mythology,
   focus: initialFocus,
   center,
   depth: initialDepth = DEFAULT_DEPTH,
@@ -160,19 +151,24 @@ function Graph({
   legendOpen = window.innerWidth >= 1024,
 }: Props & { data: FamilyData }) {
   const { fitView, setViewport, viewportInitialized } = useReactFlow();
+  const { categories, inflected, lang } = MYTHOLOGIES[mythology];
+  const { figureUrl } = urlsFor(mythology);
+  const scopes = useMemo(() => scopesOf(MYTHOLOGIES[mythology]), [mythology]);
+  const categoryKeys = useMemo(() => Object.keys(categories), [categories]);
   const personsById = useMemo(() => new Map(data.persons.map((p) => [p.id, p])), [data]);
 
   const startView = useMemo<View>(
     () => ({
       focus: initialFocus && personsById.has(initialFocus) ? initialFocus : null,
       depth: initialDepth,
-      groups: ALL_GROUPS,
+      groups: new Set(categoryKeys),
     }),
-    [initialFocus, initialDepth, personsById],
+    [initialFocus, initialDepth, personsById, categoryKeys],
   );
-  const [view, setView] = useState<View>(() => (syncUrl && readUrl((id) => personsById.has(id))) || startView);
+  const [view, setView] = useState<View>(() => (syncUrl && readUrl({ categories, scopes }, (id) => personsById.has(id))) || startView);
   const { focus, depth, groups } = view;
-  const scope = focus ? undefined : findScope(groups);
+  const showsAllGroups = groups.size === categoryKeys.length;
+  const scope = focus ? undefined : findScope(scopes, groups);
   const [activeSources, setActiveSources] = useState(() => new Set(data.sources.map((s) => s.id)));
 
   const [nodes, setNodes] = useState<Node[]>([]);
@@ -188,17 +184,17 @@ function Graph({
     if (!syncUrl) return;
     const url = new URL(window.location.href);
     ['fokus', 'tiefe', 'bereich', 'gruppen'].forEach((key) => url.searchParams.delete(key));
-    const isStart = focus === startView.focus && depth === startView.depth && groups === startView.groups;
+    const isStart = focus === startView.focus && depth === startView.depth && showsAllGroups;
     if (!isStart) {
       if (focus) {
         url.searchParams.set('fokus', focus);
         url.searchParams.set('tiefe', String(depth));
       }
       if (scope) url.searchParams.set('bereich', scope);
-      else if (groups.size < CATEGORY_KEYS.length) url.searchParams.set('gruppen', [...groups].join(','));
+      else if (!showsAllGroups) url.searchParams.set('gruppen', [...groups].join(','));
     }
     window.history.replaceState(null, '', url.href.replaceAll('%2C', ','));
-  }, [syncUrl, startView, focus, depth, groups, scope]);
+  }, [syncUrl, startView, focus, depth, groups, scope, showsAllGroups]);
 
   const subgraph = useMemo(() => {
     const unions = filterBySources(data.unions, activeSources);
@@ -215,7 +211,7 @@ function Graph({
   }, [data, personsById, activeSources, focus, depth, groups]);
 
   /** Nichts ausgeblendet: Dafür liegt das Layout fertig bereit. */
-  const isEverything = focus === null && groups === ALL_GROUPS && activeSources.size === data.sources.length;
+  const isEverything = focus === null && showsAllGroups && activeSources.size === data.sources.length;
 
   // Übersichten und große Verwandtschaften brauchen Platz, sonst zeigen die Karten alle Angaben.
   const compact = focus === null || subgraph.personIds.size >= COMPACT_FROM;
@@ -248,7 +244,7 @@ function Graph({
     const input = layoutInput(data, subgraph, { compact, focus });
     const name = input.personName;
 
-    (isEverything ? overviewLayout : liveLayout)(input)
+    (isEverything ? overviewLayout(mythology, input) : liveLayout(input))
       .then((layout) => {
         if (cancelled) return;
         const unionsById = new Map(subgraph.unions.map((u) => [u.id, u]));
@@ -317,7 +313,7 @@ function Graph({
     return () => {
       cancelled = true;
     };
-  }, [data, subgraph, focus, center, compact, isEverything, personsById]);
+  }, [data, mythology, subgraph, focus, center, compact, isEverything, personsById]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -390,9 +386,9 @@ function Graph({
     });
   };
 
-  const setGroups = (next: ReadonlySet<CategoryKey>) => setView((prev) => ({ ...prev, groups: next }));
-  const toggleGroup = (key: CategoryKey) => {
-    setGroups(groupSet(CATEGORY_KEYS.filter((k) => (k === key ? !groups.has(k) : groups.has(k)))));
+  const setGroups = (next: string[]) => setView((prev) => ({ ...prev, groups: new Set(next) }));
+  const toggleGroup = (key: string) => {
+    setGroups(categoryKeys.filter((k) => (k === key ? !groups.has(k) : groups.has(k))));
   };
 
   return (
@@ -411,7 +407,7 @@ function Graph({
           maxZoom={2}
           zoomOnDoubleClick={false}
           onPaneClick={() => setPinnedId(null)}
-          aria-label="Stammbaum der griechischen Götter"
+          aria-label={`Stammbaum der ${inflected} Mythologie`}
         >
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
           <Controls
@@ -432,11 +428,11 @@ function Graph({
                     onChange={(e) => {
                       const { value } = e.target;
                       if (value.startsWith(SCOPE_PREFIX)) {
-                        const key = value.slice(SCOPE_PREFIX.length) as ScopeKey;
-                        setView((prev) => ({ ...prev, focus: null, groups: groupSet(SCOPES[key].categories) }));
+                        const { categories: shown } = scopes[value.slice(SCOPE_PREFIX.length)]!;
+                        setView((prev) => ({ ...prev, focus: null, groups: new Set(shown) }));
                       } else {
                         // Aus einer Übersicht heraus alle Gruppen zeigen, sonst fehlte ein Teil der Familie.
-                        setView((prev) => ({ ...prev, focus: value, groups: prev.focus ? prev.groups : ALL_GROUPS }));
+                        setView((prev) => ({ ...prev, focus: value, groups: prev.focus ? prev.groups : new Set(categoryKeys) }));
                       }
                     }}
                   >
@@ -446,9 +442,9 @@ function Graph({
                           Eigene Auswahl
                         </option>
                       )}
-                      {(Object.keys(SCOPES) as ScopeKey[]).map((key) => (
+                      {Object.entries(scopes).map(([key, { label }]) => (
                         <option key={key} value={`${SCOPE_PREFIX}${key}`}>
-                          {SCOPES[key].label}
+                          {label}
                         </option>
                       ))}
                     </optgroup>
@@ -487,7 +483,7 @@ function Graph({
                 <legend className="w-full text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
                   Gruppen
                 </legend>
-                {CATEGORY_KEYS.map((key) => (
+                {Object.entries(categories).map(([key, category]) => (
                   <div key={key} className="mt-1 flex items-center gap-2">
                     <label className="flex grow items-center gap-2">
                       <input
@@ -498,23 +494,23 @@ function Graph({
                         onChange={() => toggleGroup(key)}
                       />
                       <span
-                        className={swatchClass(key)}
-                        style={{ '--accent': categoryColor(key) } as CSSProperties}
+                        className={swatchClass(category)}
+                        style={{ '--accent': categoryColor(category) } as CSSProperties}
                       />
-                      {CATEGORIES[key].label}
+                      {category.label}
                     </label>
                     <button
                       type="button"
                       className="graph-link"
-                      aria-label={`Nur ${CATEGORIES[key].label} anzeigen`}
+                      aria-label={`Nur ${category.label} anzeigen`}
                       onClick={() => setView((prev) => ({ ...prev, focus: null, groups: new Set([key]) }))}
                     >
                       nur
                     </button>
                   </div>
                 ))}
-                {groups.size < CATEGORY_KEYS.length && (
-                  <button type="button" className="graph-link mt-1" onClick={() => setGroups(ALL_GROUPS)}>
+                {!showsAllGroups && (
+                  <button type="button" className="graph-link mt-1" onClick={() => setGroups(categoryKeys)}>
                     Alle Gruppen anzeigen
                   </button>
                 )}
@@ -565,8 +561,8 @@ function Graph({
                 <span>
                   <strong>{activePerson.name}</strong>
                   {activePerson.icon && <FigureSymbol icon={activePerson.icon} />}
-                  {activePerson.greek && <span lang="grc"> · {activePerson.greek}</span>} ·{' '}
-                  {CATEGORIES[activePerson.category].label}
+                  {activePerson.original && <span lang={lang}> · {activePerson.original}</span>} ·{' '}
+                  {categories[activePerson.category]!.label}
                 </span>
                 {pinned && (
                   <>

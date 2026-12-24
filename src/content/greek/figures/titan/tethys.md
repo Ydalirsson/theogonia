@@ -1,6 +1,6 @@
 ---
 name: Tethys
-greek: Τηθύς
+original: Τηθύς
 domains: [Quellen, Süßwasser]
 parentage:
   - parents: [gaia, uranos]

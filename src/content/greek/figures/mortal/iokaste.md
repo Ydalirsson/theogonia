@@ -1,6 +1,6 @@
 ---
 name: Iokaste
-greek: Ἰοκάστη
+original: Ἰοκάστη
 aliases: [Epikaste]
 ---
 

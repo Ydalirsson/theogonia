@@ -1,6 +1,6 @@
 ---
 name: Boreas
-greek: Βορέας
+original: Βορέας
 roman: Aquilo
 domains: [Nordwind, Winter]
 parentage:

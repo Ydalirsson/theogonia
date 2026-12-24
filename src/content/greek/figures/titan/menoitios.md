@@ -1,6 +1,6 @@
 ---
 name: Menoitios
-greek: Μενοίτιος
+original: Μενοίτιος
 parentage:
   - parents: [iapetos, klymene]
     source: hesiod-theogonie

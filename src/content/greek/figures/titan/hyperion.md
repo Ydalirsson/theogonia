@@ -1,6 +1,6 @@
 ---
 name: Hyperion
-greek: Ὑπερίων
+original: Ὑπερίων
 domains: [Licht]
 parentage:
   - parents: [gaia, uranos]

@@ -1,6 +1,6 @@
 ---
 name: Triton
-greek: Τρίτων
+original: Τρίτων
 domains: [Meer]
 symbols: [Muschelhorn]
 parentage:

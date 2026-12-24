@@ -1,6 +1,6 @@
 ---
 name: Priamos
-greek: Πρίαμος
+original: Πρίαμος
 aliases: [Podarkes]
 parentage:
   - parents: [laomedon]

@@ -1,6 +1,6 @@
 ---
 name: Ganymedes
-greek: Γανυμήδης
+original: Γανυμήδης
 roman: Ganymed
 symbols: [Adler, Weinkrug]
 parentage:

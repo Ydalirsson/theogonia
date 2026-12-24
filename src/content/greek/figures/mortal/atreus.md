@@ -1,6 +1,6 @@
 ---
 name: Atreus
-greek: Ἀτρεύς
+original: Ἀτρεύς
 parentage:
   - parents: [pelops]
     otherParent: ungenannt

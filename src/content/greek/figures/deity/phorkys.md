@@ -1,6 +1,6 @@
 ---
 name: Phorkys
-greek: Φόρκυς
+original: Φόρκυς
 domains: [Meer]
 parentage:
   - parents: [gaia, pontos]

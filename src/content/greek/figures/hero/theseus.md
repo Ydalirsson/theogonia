@@ -1,6 +1,6 @@
 ---
 name: Theseus
-greek: Θησεύς
+original: Θησεύς
 symbols: [Faden, Schwert und Sandalen]
 parentage:
   - parents: [aigeus, aithra]

@@ -1,6 +1,6 @@
 ---
 name: Orpheus
-greek: Ὀρφεύς
+original: Ὀρφεύς
 domains: [Gesang, Musik]
 symbols: [Leier]
 parentage:

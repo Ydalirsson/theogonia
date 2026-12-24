@@ -1,6 +1,6 @@
 ---
 name: Laios
-greek: Λάϊος
+original: Λάϊος
 parentage:
   - parents: [labdakos]
     otherParent: ungenannt

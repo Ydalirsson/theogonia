@@ -1,6 +1,6 @@
 ---
 name: Rhea
-greek: Ῥέα
+original: Ῥέα
 roman: Ops
 domains: [Mutterschaft]
 parentage:

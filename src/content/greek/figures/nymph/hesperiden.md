@@ -1,6 +1,6 @@
 ---
 name: Hesperiden
-greek: Ἑσπερίδες
+original: Ἑσπερίδες
 domains: [Abend, goldene Äpfel]
 members: [Aigle, Erytheia, Hesperia, Arethusa]
 parentage:

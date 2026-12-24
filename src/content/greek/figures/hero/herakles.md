@@ -1,6 +1,6 @@
 ---
 name: Herakles
-greek: Ἡρακλῆς
+original: Ἡρακλῆς
 roman: Hercules
 domains: [Heldentum, Stärke]
 symbols: [Keule, Löwenfell]

@@ -1,6 +1,6 @@
 ---
 name: Laomedon
-greek: Λαομέδων
+original: Λαομέδων
 parentage:
   - parents: [ilos]
     otherParent: Eurydike

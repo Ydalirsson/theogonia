@@ -1,6 +1,6 @@
 ---
 name: Giganten
-greek: Γίγαντες
+original: Γίγαντες
 domains: [Krieg]
 members: [Alkyoneus, Porphyrion, Enkelados, Ephialtes, Polybotes]
 parentage:

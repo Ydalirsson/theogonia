@@ -1,6 +1,6 @@
 ---
 name: Paris
-greek: Πάρις
+original: Πάρις
 aliases: [Alexandros]
 symbols: [Apfel, Bogen]
 parentage:

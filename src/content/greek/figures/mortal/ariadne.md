@@ -1,6 +1,6 @@
 ---
 name: Ariadne
-greek: Ἀριάδνη
+original: Ἀριάδνη
 parentage:
   - parents: [minos, pasiphae]
     source: apollodor-bibliotheke

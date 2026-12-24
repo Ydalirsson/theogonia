@@ -1,6 +1,6 @@
 ---
 name: Nemeischer Löwe
-greek: Λέων Νεμεαῖος
+original: Λέων Νεμεαῖος
 symbols: [Undurchdringliches Fell]
 parentage:
   - parents: [echidna, orthos]

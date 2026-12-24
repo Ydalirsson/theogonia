@@ -1,6 +1,6 @@
 ---
 name: Chimaira
-greek: Χίμαιρα
+original: Χίμαιρα
 symbols: [Löwe, Ziege und Schlange]
 parentage:
   - parents: [echidna, typhon]

@@ -1,6 +1,6 @@
 ---
 name: Hypnos
-greek: Ὕπνος
+original: Ὕπνος
 roman: Somnus
 domains: [Schlaf]
 symbols: [Mohn, Flügel]

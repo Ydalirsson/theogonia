@@ -1,6 +1,6 @@
 ---
 name: Antigone
-greek: Ἀντιγόνη
+original: Ἀντιγόνη
 parentage:
   - parents: [iokaste, oedipus]
     source: apollodor-bibliotheke

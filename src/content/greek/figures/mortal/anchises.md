@@ -1,6 +1,6 @@
 ---
 name: Anchises
-greek: Ἀγχίσης
+original: Ἀγχίσης
 parentage:
   - parents: [kapys]
     otherParent: Themiste

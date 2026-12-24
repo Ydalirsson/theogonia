@@ -1,6 +1,6 @@
 ---
 name: Kapys
-greek: Κάπυς
+original: Κάπυς
 parentage:
   - parents: [assarakos]
     otherParent: Hieromneme

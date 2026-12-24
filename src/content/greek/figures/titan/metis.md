@@ -1,6 +1,6 @@
 ---
 name: Metis
-greek: Μῆτις
+original: Μῆτις
 domains: [Klugheit, List]
 parentage:
   - parents: [okeanos, tethys]

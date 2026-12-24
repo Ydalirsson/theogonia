@@ -13,10 +13,10 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import type { ElkPoint } from 'elkjs/lib/elk-api';
-import { CATEGORIES, categoryColor } from '../../lib/categories';
 import type { Person, Union } from '../../lib/family';
+import { categoryColor, MYTHOLOGIES, MYTHOLOGY_KEYS, type MythologyKey } from '../../lib/mythologies';
 import { SYMBOLS, type SymbolKey } from '../../lib/symbols';
-import { figureUrl } from '../../lib/url';
+import { urlsFor } from '../../lib/url';
 import type { EdgeLabel } from './layout';
 
 export type PersonNodeType = Node<{ person: Person; isFocus: boolean; compact: boolean }, 'person'>;
@@ -65,6 +65,9 @@ export function highlightFor(unions: Union[], id: string): Highlight {
   if (!unions.some((u) => u.id === id)) result.persons.add(id);
   return result;
 }
+
+/** Mythologie des Stammbaums; sie bestimmt Gruppen, Adressen und die Sprache der Originalnamen. */
+export const MythologyContext = createContext<MythologyKey>(MYTHOLOGY_KEYS[0]);
 
 export const HighlightContext = createContext<{
   highlight: Highlight | null;
@@ -129,8 +132,12 @@ function PersonLink({
   compact: boolean;
   isFocus?: boolean;
 }) {
+  const mythology = useContext(MythologyContext);
   const { highlight, pinned, togglePinned } = useContext(HighlightContext);
   const hover = useHover(person.id);
+  const { categories, lang } = MYTHOLOGIES[mythology];
+  const category = categories[person.category]!;
+  const href = urlsFor(mythology).figureUrl(person.id);
   const onClick = (event: MouseEvent) => {
     // detail === 0: per Tastatur oder Hilfstechnik ausgelöst
     if (event.detail === 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -143,31 +150,31 @@ function PersonLink({
 
   return (
     <a
-      href={figureUrl(person.id)}
+      href={href}
       className={classes(
         className,
-        `person--${person.category}`,
+        `person--${category.look}`,
         person.name.length > LONG_NAME && 'person--long',
         pinned === person.id && 'person--pinned',
         dimmed && 'graph-dimmed',
       )}
-      style={{ '--accent': categoryColor(person.category) } as CSSProperties}
+      style={{ '--accent': categoryColor(category) } as CSSProperties}
       aria-current={isFocus ? 'page' : undefined}
       draggable={false}
       onClick={onClick}
-      onDoubleClick={() => window.location.assign(figureUrl(person.id))}
+      onDoubleClick={() => window.location.assign(href)}
       {...hover}
     >
       <span className="person-node__name">
         {person.name}
         {person.icon && <FigureSymbol icon={person.icon} />}
       </span>
-      {person.greek && (
-        <span className={detail('person-node__greek')} lang="grc">
-          {person.greek}
+      {person.original && (
+        <span className={detail('person-node__original')} lang={lang}>
+          {person.original}
         </span>
       )}
-      <span className={detail('person-node__category')}>{CATEGORIES[person.category].label}</span>
+      <span className={detail('person-node__category')}>{category.label}</span>
     </a>
   );
 }
@@ -210,6 +217,7 @@ export function GroupNode({ data }: NodeProps<GroupNodeType>) {
 
 export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
   const { title, single, tag, label } = data;
+  const { categories } = MYTHOLOGIES[useContext(MythologyContext)];
   const { highlight } = useContext(HighlightContext);
   const { onMouseEnter, onMouseLeave } = useHover(id);
   const dimmed = highlight !== null && !highlight.unions.has(id);
@@ -223,7 +231,7 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
           !tag && single && 'union-node--single',
           dimmed && 'graph-dimmed',
         )}
-        style={tag?.person && ({ '--accent': categoryColor(tag.person.category) } as CSSProperties)}
+        style={tag?.person && ({ '--accent': categoryColor(categories[tag.person.category]!) } as CSSProperties)}
         title={title}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}

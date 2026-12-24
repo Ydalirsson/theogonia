@@ -1,6 +1,6 @@
 ---
 name: Erinyen
-greek: Ἐρινύες
+original: Ἐρινύες
 roman: Furien
 aliases: [Eumeniden]
 domains: [Rache, Blutschuld]

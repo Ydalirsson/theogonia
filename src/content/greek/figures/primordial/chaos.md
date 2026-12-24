@@ -1,6 +1,6 @@
 ---
 name: Chaos
-greek: Χάος
+original: Χάος
 domains: [Urzustand, Leere]
 ---
 

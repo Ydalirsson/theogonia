@@ -1,6 +1,6 @@
 ---
 name: Epaphos
-greek: Ἔπαφος
+original: Ἔπαφος
 parentage:
   - parents: [io, zeus]
     source: apollodor-bibliotheke

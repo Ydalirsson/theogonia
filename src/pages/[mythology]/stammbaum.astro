@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FamilyGraph from '../../components/graph/FamilyGraph';
+import { MYTHOLOGIES, mythologyPaths, type MythologyKey } from '../../lib/mythologies';
+import { urlsFor } from '../../lib/url';
+
+export const getStaticPaths = mythologyPaths;
+
+interface Props {
+  mythology: MythologyKey;
+}
+
+const { mythology } = Astro.props;
+const { sectionUrl } = urlsFor(mythology);
+---
+
+<BaseLayout mythology={mythology} title="Stammbaum" bare>
+  <h1 class="sr-only">Stammbaum</h1>
+  <div class="h-[calc(100dvh-var(--header-height))]">
+    <FamilyGraph client:only="react" mythology={mythology} syncUrl showFocusControls center={MYTHOLOGIES[mythology].center}>
+      <div slot="fallback" class="flex h-full items-center justify-center text-sm text-stone-500">
+        Stammbaum wird geladen …
+      </div>
+    </FamilyGraph>
+  </div>
+  <noscript>
+    <p class="p-4">
+      Der interaktive Stammbaum benötigt JavaScript. Alle Verwandtschaften stehen auch auf den
+      <a class="underline" href={sectionUrl('figuren/')}>Seiten der einzelnen Figuren</a>.
+    </p>
+  </noscript>
+</BaseLayout>

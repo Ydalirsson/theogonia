@@ -1,6 +1,6 @@
 ---
 name: Pandora
-greek: Πανδώρα
+original: Πανδώρα
 symbols: [Vorratsgefäß]
 ---
 

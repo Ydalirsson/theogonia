@@ -1,6 +1,6 @@
 ---
 name: Phobos
-greek: Φόβος
+original: Φόβος
 domains: [Furcht, Flucht]
 parentage:
   - parents: [aphrodite, ares]

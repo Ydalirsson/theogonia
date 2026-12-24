@@ -1,6 +1,6 @@
 ---
 name: Thyestes
-greek: Θυέστης
+original: Θυέστης
 parentage:
   - parents: [pelops]
     otherParent: ungenannt

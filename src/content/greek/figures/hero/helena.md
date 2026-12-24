@@ -1,6 +1,6 @@
 ---
 name: Helena
-greek: Ἑλένη
+original: Ἑλένη
 parentage:
   - parents: [leda, zeus]
     source: apollodor-bibliotheke

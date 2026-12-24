@@ -1,6 +1,6 @@
 ---
 name: Niobe
-greek: Νιόβη
+original: Νιόβη
 parentage:
   - parents: [tantalos]
     otherParent: ungenannt

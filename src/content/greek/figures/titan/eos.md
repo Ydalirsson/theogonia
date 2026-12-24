@@ -1,6 +1,6 @@
 ---
 name: Eos
-greek: Ἠώς
+original: Ἠώς
 roman: Aurora
 domains: [Morgenröte]
 parentage:

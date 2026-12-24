@@ -1,6 +1,6 @@
 ---
 name: Kalliope
-greek: Καλλιόπη
+original: Καλλιόπη
 domains: [Epische Dichtung, Beredsamkeit]
 symbols: [Schreibtafel]
 parentage:

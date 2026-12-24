@@ -1,0 +1,13 @@
+---
+import GreekHome from '../../components/greek/Home.astro';
+import { mythologyPaths, type MythologyKey } from '../../lib/mythologies';
+
+export const getStaticPaths = mythologyPaths;
+
+/** Jede Mythologie hat eine eigene Startseite, denn hier steckt am meisten Gestaltung. */
+const HOMES: Record<MythologyKey, typeof GreekHome> = { greek: GreekHome };
+
+const Home = HOMES[Astro.props.mythology as MythologyKey];
+---
+
+<Home />

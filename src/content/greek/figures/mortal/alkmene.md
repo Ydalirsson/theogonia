@@ -1,6 +1,6 @@
 ---
 name: Alkmene
-greek: Ἀλκμήνη
+original: Ἀλκμήνη
 parentage:
   - parents: [elektryon]
     otherParent: Anaxo

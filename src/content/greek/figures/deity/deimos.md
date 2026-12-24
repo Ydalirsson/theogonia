@@ -1,6 +1,6 @@
 ---
 name: Deimos
-greek: Δεῖμος
+original: Δεῖμος
 domains: [Schrecken]
 parentage:
   - parents: [aphrodite, ares]

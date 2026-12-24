@@ -1,6 +1,6 @@
 ---
 name: Tithonos
-greek: Τιθωνός
+original: Τιθωνός
 symbols: [Zikade]
 parentage:
   - parents: [laomedon]

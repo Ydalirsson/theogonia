@@ -1,6 +1,6 @@
 ---
 name: Elektra
-greek: Ἠλέκτρα
+original: Ἠλέκτρα
 parentage:
   - parents: [agamemnon, klytaimnestra]
     source: apollodor-bibliotheke

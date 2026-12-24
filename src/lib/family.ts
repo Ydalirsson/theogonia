@@ -14,7 +14,6 @@
  * Dieses Modul ist reines TypeScript ohne Astro-Importe, damit es sowohl beim
  * Build als auch im Browser (Graph-Komponente) genutzt werden kann.
  */
-import type { CategoryKey } from './categories';
 import type { SymbolKey } from './symbols';
 
 export interface SourceInfo {
@@ -28,8 +27,10 @@ export interface SourceInfo {
 export interface FigureInput {
   id: string;
   name: string;
-  greek?: string;
-  category: CategoryKey;
+  /** Name in der Originalsprache. */
+  original?: string;
+  /** Schlüssel einer Gruppe der Mythologie. */
+  category: string;
   icon?: SymbolKey;
   parentage: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string }[];
   partners: { id: string; source: string; ref?: string }[];
@@ -38,8 +39,10 @@ export interface FigureInput {
 export interface Person {
   id: string;
   name: string;
-  greek?: string;
-  category: CategoryKey;
+  /** Name in der Originalsprache. */
+  original?: string;
+  /** Schlüssel einer Gruppe der Mythologie. */
+  category: string;
   icon?: SymbolKey;
 }
 
@@ -144,7 +147,7 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
 
   return {
     persons: figures
-      .map(({ id, name, greek, category, icon }) => ({ id, name, greek, category, icon }))
+      .map(({ id, name, original, category, icon }) => ({ id, name, original, category, icon }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de')),
     unions: [...unions.values()].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)),

@@ -1,6 +1,6 @@
 ---
 name: Pallas
-greek: Πάλλας
+original: Πάλλας
 parentage:
   - parents: [eurybia, kreios]
     source: hesiod-theogonie

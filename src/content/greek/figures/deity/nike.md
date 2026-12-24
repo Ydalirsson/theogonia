@@ -1,6 +1,6 @@
 ---
 name: Nike
-greek: Νίκη
+original: Νίκη
 roman: Victoria
 domains: [Sieg]
 symbols: [Flügel, Kranz, Palmzweig]

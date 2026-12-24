@@ -1,6 +1,6 @@
 ---
 name: Maia
-greek: Μαῖα
+original: Μαῖα
 parentage:
   - parents: [atlas, pleione]
     source: apollodor-bibliotheke

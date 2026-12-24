@@ -1,6 +1,6 @@
 ---
 name: Agenor
-greek: Ἀγήνωρ
+original: Ἀγήνωρ
 parentage:
   - parents: [libye, poseidon]
     source: apollodor-bibliotheke

@@ -1,6 +1,6 @@
 ---
 name: Athena
-greek: Ἀθηνᾶ
+original: Ἀθηνᾶ
 roman: Minerva
 aliases: [Pallas Athene]
 icon: pallas

@@ -1,6 +1,6 @@
 ---
 name: Amphion
-greek: Ἀμφίων
+original: Ἀμφίων
 domains: [Musik]
 symbols: [Leier]
 parentage:

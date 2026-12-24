@@ -1,6 +1,6 @@
 ---
 name: Hebe
-greek: Ἥβη
+original: Ἥβη
 roman: Iuventas
 domains: [Jugend]
 parentage:

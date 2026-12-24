@@ -1,6 +1,6 @@
 ---
 name: Erebos
-greek: Ἔρεβος
+original: Ἔρεβος
 domains: [Finsternis]
 parentage:
   - parents: [chaos]

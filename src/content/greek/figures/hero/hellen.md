@@ -1,6 +1,6 @@
 ---
 name: Hellen
-greek: Ἕλλην
+original: Ἕλλην
 parentage:
   - parents: [deukalion, pyrrha]
     source: apollodor-bibliotheke

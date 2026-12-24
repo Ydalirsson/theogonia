@@ -1,6 +1,6 @@
 ---
 name: Kirke
-greek: Κίρκη
+original: Κίρκη
 roman: Circe
 domains: [Zauberei, Kräuter]
 symbols: [Zauberstab, Trank]

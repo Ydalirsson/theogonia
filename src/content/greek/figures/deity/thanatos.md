@@ -1,6 +1,6 @@
 ---
 name: Thanatos
-greek: Θάνατος
+original: Θάνατος
 roman: Mors
 domains: [Tod]
 parentage:

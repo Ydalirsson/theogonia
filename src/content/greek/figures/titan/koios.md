@@ -1,6 +1,6 @@
 ---
 name: Koios
-greek: Κοῖος
+original: Κοῖος
 parentage:
   - parents: [gaia, uranos]
     source: hesiod-theogonie

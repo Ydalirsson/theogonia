@@ -1,6 +1,6 @@
 ---
 name: Autonoë
-greek: Αὐτονόη
+original: Αὐτονόη
 parentage:
   - parents: [harmonia, kadmos]
     source: hesiod-theogonie

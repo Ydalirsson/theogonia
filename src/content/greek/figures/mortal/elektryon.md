@@ -1,6 +1,6 @@
 ---
 name: Elektryon
-greek: Ἠλεκτρύων
+original: Ἠλεκτρύων
 parentage:
   - parents: [andromeda, perseus]
     source: apollodor-bibliotheke

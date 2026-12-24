@@ -1,6 +1,6 @@
 ---
 name: Rhadamanthys
-greek: Ῥαδάμανθυς
+original: Ῥαδάμανθυς
 domains: [Gerechtigkeit, Totengericht]
 parentage:
   - parents: [europa, zeus]

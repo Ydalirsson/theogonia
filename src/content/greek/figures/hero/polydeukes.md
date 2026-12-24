@@ -1,6 +1,6 @@
 ---
 name: Polydeukes
-greek: Πολυδεύκης
+original: Πολυδεύκης
 roman: Pollux
 domains: [Faustkampf, Seefahrer in Not]
 symbols: [Pferde, Zwillingssterne]

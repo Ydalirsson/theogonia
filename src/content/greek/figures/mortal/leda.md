@@ -1,6 +1,6 @@
 ---
 name: Leda
-greek: Λήδα
+original: Λήδα
 symbols: [Schwan]
 ---
 

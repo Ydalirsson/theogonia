@@ -1,6 +1,6 @@
 ---
 name: Kerberos
-greek: Κέρβερος
+original: Κέρβερος
 roman: Cerberus
 domains: [Tor der Unterwelt]
 parentage:

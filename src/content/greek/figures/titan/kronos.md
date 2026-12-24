@@ -1,6 +1,6 @@
 ---
 name: Kronos
-greek: Κρόνος
+original: Κρόνος
 roman: Saturn
 icon: saturn
 domains: [Ernte, Herrschaft vor Zeus]

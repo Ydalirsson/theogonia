@@ -1,6 +1,6 @@
 ---
 name: Sphinx
-greek: Σφίγξ
+original: Σφίγξ
 aliases: [Phix]
 symbols: [Flügel, Löwenleib, Rätsel]
 parentage:

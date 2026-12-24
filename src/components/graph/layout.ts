@@ -13,7 +13,7 @@
 import type { ELK, ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
 import { UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 
-/** Karte mit griechischem Namen und Kategorie (Fokusansicht). */
+/** Karte mit Originalnamen und Gruppe (Fokusansicht). */
 export const PERSON_SIZE = { width: 156, height: 64 };
 /** Karte nur mit Namen (gesamter Stammbaum). */
 export const COMPACT_SIZE = { width: 140, height: 34 };

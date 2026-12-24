@@ -1,6 +1,6 @@
 ---
 name: Phoibe
-greek: Φοίβη
+original: Φοίβη
 parentage:
   - parents: [gaia, uranos]
     source: hesiod-theogonie

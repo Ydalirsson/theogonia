@@ -1,6 +1,6 @@
 ---
 name: Hekatoncheiren
-greek: Ἑκατόγχειρες
+original: Ἑκατόγχειρες
 domains: [Kraft]
 members: [Kottos, Briareos, Gyges]
 parentage:

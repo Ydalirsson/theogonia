@@ -1,6 +1,6 @@
 ---
 name: Amphitrite
-greek: Ἀμφιτρίτη
+original: Ἀμφιτρίτη
 domains: [Meer]
 parentage:
   - parents: [doris, nereus]

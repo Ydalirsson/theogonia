@@ -1,6 +1,6 @@
 ---
 name: Hippolytos
-greek: Ἱππόλυτος
+original: Ἱππόλυτος
 parentage:
   - parents: [theseus]
     otherParent: Antiope (Amazone)

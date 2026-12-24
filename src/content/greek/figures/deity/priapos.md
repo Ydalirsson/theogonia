@@ -1,6 +1,6 @@
 ---
 name: Priapos
-greek: Πρίαπος
+original: Πρίαπος
 domains: [Fruchtbarkeit, Gärten, Herden]
 parentage:
   - parents: [aphrodite, dionysos]

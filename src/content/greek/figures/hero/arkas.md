@@ -1,6 +1,6 @@
 ---
 name: Arkas
-greek: Ἀρκάς
+original: Ἀρκάς
 parentage:
   - parents: [kallisto, zeus]
     source: apollodor-bibliotheke

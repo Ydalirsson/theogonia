@@ -1,6 +1,6 @@
 ---
 name: Sarpedon
-greek: Σαρπηδών
+original: Σαρπηδών
 parentage:
   - parents: [zeus]
     otherParent: Laodameia

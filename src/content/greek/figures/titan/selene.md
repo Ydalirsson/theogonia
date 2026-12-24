@@ -1,6 +1,6 @@
 ---
 name: Selene
-greek: Σελήνη
+original: Σελήνη
 roman: Luna
 icon: mond
 domains: [Mond]

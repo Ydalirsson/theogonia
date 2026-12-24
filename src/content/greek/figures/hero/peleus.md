@@ -1,6 +1,6 @@
 ---
 name: Peleus
-greek: Πηλεύς
+original: Πηλεύς
 parentage:
   - parents: [aiakos]
     otherParent: Endeis

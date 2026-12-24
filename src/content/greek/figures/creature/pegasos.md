@@ -1,6 +1,6 @@
 ---
 name: Pegasos
-greek: Πήγασος
+original: Πήγασος
 symbols: [Flügel]
 parentage:
   - parents: [medusa, poseidon]

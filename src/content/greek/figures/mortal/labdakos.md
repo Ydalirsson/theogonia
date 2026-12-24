@@ -1,6 +1,6 @@
 ---
 name: Labdakos
-greek: Λάβδακος
+original: Λάβδακος
 parentage:
   - parents: [polydoros]
     otherParent: Nykteis

@@ -1,6 +1,6 @@
 ---
 name: Demeter
-greek: Δημήτηρ
+original: Δημήτηρ
 roman: Ceres
 icon: ceres
 domains: [Ackerbau, Getreide, Fruchtbarkeit]

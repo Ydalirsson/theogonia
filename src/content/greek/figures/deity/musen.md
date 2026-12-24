@@ -1,6 +1,6 @@
 ---
 name: Musen
-greek: Μοῦσαι
+original: Μοῦσαι
 domains: [Dichtung, Musik, Künste, Wissen]
 members: [Kleio, Euterpe, Thalia, Melpomene, Terpsichore, Erato, Polyhymnia, Urania]
 parentage:

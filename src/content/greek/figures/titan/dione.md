@@ -1,6 +1,6 @@
 ---
 name: Dione
-greek: Διώνη
+original: Διώνη
 parentage:
   - parents: [okeanos, tethys]
     source: hesiod-theogonie

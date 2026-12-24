@@ -1,6 +1,6 @@
 ---
 name: Iasion
-greek: Ἰασίων
+original: Ἰασίων
 parentage:
   - parents: [elektra-pleiade, zeus]
     source: apollodor-bibliotheke

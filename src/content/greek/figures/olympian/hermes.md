@@ -1,6 +1,6 @@
 ---
 name: Hermes
-greek: Ἑρμῆς
+original: Ἑρμῆς
 roman: Merkur
 icon: merkur
 domains: [Boten, Reisende, Handel, Diebe, Geleit der Toten]

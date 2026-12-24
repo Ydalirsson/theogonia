@@ -1,6 +1,6 @@
 ---
 name: Atlas
-greek: Ἄτλας
+original: Ἄτλας
 domains: [Himmelsgewölbe]
 parentage:
   - parents: [iapetos, klymene]

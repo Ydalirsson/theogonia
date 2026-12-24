@@ -1,6 +1,6 @@
 ---
 name: Memnon
-greek: Μέμνων
+original: Μέμνων
 parentage:
   - parents: [eos, tithonos]
     source: hesiod-theogonie

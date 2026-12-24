@@ -1,6 +1,6 @@
 ---
 name: Prometheus
-greek: Προμηθεύς
+original: Προμηθεύς
 domains: [Voraussicht, Feuer, Handwerk]
 parentage:
   - parents: [iapetos, klymene]

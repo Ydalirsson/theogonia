@@ -1,6 +1,6 @@
 ---
 name: Plutos
-greek: Πλοῦτος
+original: Πλοῦτος
 domains: [Reichtum, Ernte]
 symbols: [Füllhorn]
 parentage:

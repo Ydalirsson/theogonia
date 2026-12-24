@@ -1,6 +1,6 @@
 ---
 name: Iris
-greek: Ἶρις
+original: Ἶρις
 domains: [Regenbogen, Botschaften]
 symbols: [Flügel, Krug]
 parentage:

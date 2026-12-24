@@ -1,6 +1,6 @@
 ---
 name: Semele
-greek: Σεμέλη
+original: Σεμέλη
 parentage:
   - parents: [harmonia, kadmos]
     source: hesiod-theogonie

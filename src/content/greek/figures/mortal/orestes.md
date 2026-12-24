@@ -1,6 +1,6 @@
 ---
 name: Orestes
-greek: Ὀρέστης
+original: Ὀρέστης
 parentage:
   - parents: [agamemnon, klytaimnestra]
     source: apollodor-bibliotheke

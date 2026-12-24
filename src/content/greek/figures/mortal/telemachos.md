@@ -1,6 +1,6 @@
 ---
 name: Telemachos
-greek: Τηλέμαχος
+original: Τηλέμαχος
 parentage:
   - parents: [odysseus, penelope]
     source: homer-odyssee

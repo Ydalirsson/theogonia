@@ -1,6 +1,6 @@
 ---
 name: Medusa
-greek: Μέδουσα
+original: Μέδουσα
 symbols: [Schlangenhaar]
 parentage:
   - parents: [keto, phorkys]

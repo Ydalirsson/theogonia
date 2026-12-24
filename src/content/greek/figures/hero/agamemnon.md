@@ -1,6 +1,6 @@
 ---
 name: Agamemnon
-greek: Ἀγαμέμνων
+original: Ἀγαμέμνων
 parentage:
   - parents: [atreus]
     otherParent: ungenannt

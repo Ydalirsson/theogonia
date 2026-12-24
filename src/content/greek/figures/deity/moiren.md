@@ -1,6 +1,6 @@
 ---
 name: Moiren
-greek: Μοῖραι
+original: Μοῖραι
 roman: Parcae
 domains: [Schicksal]
 members: [Klotho, Lachesis, Atropos]

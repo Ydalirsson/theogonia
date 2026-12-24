@@ -1,6 +1,6 @@
 ---
 name: Eros
-greek: Ἔρως
+original: Ἔρως
 roman: Amor, Cupido
 domains: [Liebe, Begehren]
 symbols: [Pfeil und Bogen, Flügel]

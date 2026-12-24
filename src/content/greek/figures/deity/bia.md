@@ -1,6 +1,6 @@
 ---
 name: Bia
-greek: Βία
+original: Βία
 domains: [Gewalt, Kraft]
 parentage:
   - parents: [pallas, styx]

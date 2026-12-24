@@ -1,6 +1,6 @@
 ---
 name: Pleiaden
-greek: Πλειάδες
+original: Πλειάδες
 domains: [Siebengestirn]
 members: [Alkyone, Kelaino, Merope, Sterope, Taygete]
 parentage:

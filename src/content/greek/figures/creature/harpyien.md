@@ -1,6 +1,6 @@
 ---
 name: Harpyien
-greek: Ἅρπυιαι
+original: Ἅρπυιαι
 domains: [Sturm]
 members: [Aello, Okypete]
 parentage:

@@ -1,6 +1,6 @@
 ---
 name: Eurybia
-greek: Εὐρυβία
+original: Εὐρυβία
 domains: [Meer]
 parentage:
   - parents: [gaia, pontos]

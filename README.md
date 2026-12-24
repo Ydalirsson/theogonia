@@ -35,7 +35,7 @@ npm run preview   # gebaute Seite lokal ansehen
 └── src/
     ├── content.config.ts          Schema der Content Collections
     ├── content/
-    │   └── greek/                 griechische Mythologie; weitere Mythologien bekommen eigene Ordner
+    │   └── greek/                 griechische Mythologie; jede weitere bekommt einen eigenen Ordner
     │       ├── figures/           Figuren, ein Ordner je Gruppe
     │       │   ├── olympian/      eine Datei pro Figur, z. B. zeus.md (Dateiname = ID)
     │       │   └── …
@@ -44,26 +44,29 @@ npm run preview   # gebaute Seite lokal ansehen
     ├── lib/
     │   ├── family.ts              Graph-Modell: Aufbau, Prüfung, Filter, Fokus-Ausschnitt
     │   ├── data.ts                lädt die Collections und baut das Graph-Modell
-    │   ├── figure-loader.ts       liest die Figuren; Ordner = Gruppe, Dateiname = ID
-    │   ├── categories.ts          Kategorien (Titanen, Olympier, …), Farben und Bereiche
+    │   ├── figure-loader.ts       liest die Figuren; Ordner = Mythologie und Gruppe, Dateiname = ID
+    │   ├── mythologies.ts         alle Mythologien: Adresse, Gruppen, Farben und Bereiche
     │   ├── dating.ts              antike Zeitrechnungen und Jahreszahlen des Zeitstrahls
     │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
     │   ├── site.ts                Titel und Beschreibung der Seite
-    │   └── url.ts                 Links unter Berücksichtigung des Basis-Pfads
-    ├── components/graph/
-    │   ├── FamilyGraph.tsx        interaktiver Stammbaum (React-Island)
-    │   ├── elements.tsx           Knoten- und Kantentypen
-    │   ├── layout.ts              automatisches Layout mit ELK
-    │   └── layout.client.ts       Layout im Browser: vorberechnet laden oder live berechnen
+    │   └── url.ts                 Links innerhalb einer Mythologie, mit Basis-Pfad
+    ├── components/
+    │   ├── GroupMenu.astro        Gruppen als Speisekarte
+    │   ├── graph/                 interaktiver Stammbaum, gilt für alle Mythologien
+    │   │   ├── FamilyGraph.tsx    React-Island mit Auswahl, Filter und Legende
+    │   │   ├── elements.tsx       Knoten- und Kantentypen
+    │   │   ├── layout.ts          automatisches Layout mit ELK
+    │   │   └── layout.client.ts   Layout im Browser: vorberechnet laden oder live berechnen
+    │   └── greek/                 nur griechisch: Startseite, Amphore, Inschrift, antike Jahreszahlen
     ├── layouts/BaseLayout.astro
     ├── pages/
     │   ├── index.astro            Startseite
-    │   ├── stammbaum.astro        Vollbild-Stammbaum (?fokus=zeus&tiefe=2)
-    │   ├── zeitstrahl.astro       Zeitstrahl mit Epochen und Ereignissen
-    │   ├── figuren/index.astro    Übersicht aller Figuren
-    │   ├── figuren/[id].astro     Detailseite je Figur
-    │   ├── data/family.json.ts    Graph-Daten als statisches JSON für den Browser
-    │   └── data/overview.json.ts  fertiges Layout des gesamten Stammbaums
+    │   └── [mythology]/           dieselben Seiten je Mythologie, z. B. /griechisch/…
+    │       ├── index.astro        Startseite der Mythologie
+    │       ├── figuren/           Übersicht und Detailseite je Figur
+    │       ├── stammbaum.astro    Vollbild-Stammbaum (?fokus=zeus&tiefe=2)
+    │       ├── zeitstrahl.astro   Zeitstrahl mit Epochen und Ereignissen
+    │       └── data/              Graph-Daten und fertiges Layout als statisches JSON
     └── styles/global.css
 ```
 
@@ -86,8 +89,8 @@ Große Gruppen lassen sich bei Bedarf weiter unterteilen, z. B. `hero/troja/hekt
 ```markdown
 ---
 name: Aphrodite
-greek: Ἀφροδίτη
-roman: Venus
+original: Ἀφροδίτη # Name in der Originalsprache
+roman: Venus # nur griechische Figuren
 aliases: [Kypris, Kythereia]
 icon: venus # optional, Zeichen hinter dem Namen aus src/lib/symbols.ts
 domains: [Liebe, Schönheit]
@@ -142,6 +145,18 @@ Epochen und Ereignisse stehen in `src/content/greek/epochs.yaml`, in der Reihenf
 Ohne antike Jahreszahl steht statt `dates` eine Angabe in Worten: `when: zwei Generationen vor Troja`. Der Abstand zu
 heute und zu Trojas Fall wird beim Build berechnet.
 
+## Eine Mythologie hinzufügen
+
+1. In `src/lib/mythologies.ts` einen Eintrag anlegen, z. B. `norse`: Adresse (`nordisch`), Gruppen mit ihrem Aussehen,
+   Startfigur des Stammbaums und Texte.
+2. Den Ordner `src/content/norse/` anlegen, aufgebaut wie `greek`: `figures/<gruppe>/<id>.md`, `sources.yaml` und
+   `epochs.yaml`. Verweise gelten nur innerhalb einer Mythologie, gleiche IDs in verschiedenen sind erlaubt.
+3. Eine Startseite gestalten, z. B. `src/components/norse/Home.astro`, und in `src/pages/[mythology]/index.astro`
+   eintragen.
+
+Figurenliste, Detailseiten, Stammbaum und Zeitstrahl entstehen dann von selbst, und im Seitenkopf erscheint die Auswahl
+der Mythologie. Farben und Schmuck sind bisher für alle gleich.
+
 ## Datenmodell des Graphen
 
 Eltern werden nicht direkt mit ihren Kindern verbunden. Jede Verbindung (ein oder zwei Elternteile) ist ein eigener
@@ -164,13 +179,13 @@ Jede Quelle lässt sich in der Legende ein- und ausblenden.
 Die Generationen stehen als Spalten von links nach rechts. Damit der Baum mit wachsender Figurenzahl lesbar bleibt,
 vereinfacht `layout.ts` ihn vor der Berechnung:
 
-- **Startansicht:** Alle Figuren, das Fenster steht in Lesegröße bei Zeus (`center` in `stammbaum.astro`). Ihr Layout
-  entsteht schon beim Build (`data/overview.json`), weil die Berechnung mehrere Sekunden dauert. Jede andere Auswahl
+- **Startansicht:** Alle Figuren, das Fenster steht in Lesegröße bei Zeus (`center` in `mythologies.ts`). Ihr Layout
+  entsteht schon beim Build (`/griechisch/data/overview.json`), weil die Berechnung mehrere Sekunden dauert. Jede andere Auswahl
   berechnet der Browser selbst.
 - **Lesegröße:** Passt eine Auswahl nicht lesbar ins Bild, startet sie bei Zeus oder, falls er fehlt, bei der Figur mit
   den meisten Verbindungen. Der Knopf unten links zeigt alles auf einmal.
 - **Bereiche und Gruppen:** Unter „Ansicht“ stehen fertige Bereiche wie
-  „Nur Titanen“ (`?bereich=titanen`, siehe `categories.ts`), in der Legende lässt sich jede Gruppe einzeln ein- und
+  „Nur Titanen“ (`?bereich=titanen`, siehe `mythologies.ts`), in der Legende lässt sich jede Gruppe einzeln ein- und
   ausblenden (`?gruppen=titan,nymph`). Ausgeblendete Eltern bleiben als Markierung wie „mit Zeus“ stehen.
 - **Markierung statt Linie:** Wer an mindestens fünf sichtbaren Verbindungen beteiligt ist (vor allem Zeus), behält
   nur die kinderreichste als Linie. An den übrigen steht „mit Zeus“. Steht die Figur selbst im Fokus, bleiben alle

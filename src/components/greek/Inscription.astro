@@ -3,15 +3,16 @@
  * Die griechischen Namen der Götter als Inschrift im Stoichedon-Stil: Großbuchstaben im Raster, ohne
  * Wortabstand. Jeder Name ist ein Link zur Figur.
  */
-import { loadFamily } from '../lib/data';
-import { capitals } from '../lib/greek';
-import { figureUrl } from '../lib/url';
+import { loadFamily } from '../../lib/data';
+import { urlsFor } from '../../lib/url';
+import { capitals } from './capitals';
 
-const family = await loadFamily();
+const { figureUrl } = urlsFor('greek');
+const family = await loadFamily('greek');
 const ORDER = ['olympian', 'titan', 'primordial'];
 
 const figures = family.persons
-  .filter((p) => p.greek && ORDER.includes(p.category))
+  .filter((p) => p.original && ORDER.includes(p.category))
   .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category));
 ---
 
@@ -19,7 +20,7 @@ const figures = family.persons
   {
     figures.map((p) => (
       <a href={figureUrl(p.id)} aria-label={p.name} title={p.name} class:list={[p.category === 'titan' && 'max-sm:hidden']}>
-        {capitals(p.greek!).map((letter) => (
+        {capitals(p.original!).map((letter) => (
           <span aria-hidden="true">{letter}</span>
         ))}
       </a>

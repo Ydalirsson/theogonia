@@ -1,6 +1,6 @@
 ---
 name: Nereiden
-greek: Νηρηΐδες
+original: Νηρηΐδες
 domains: [Meer]
 members: [Galateia, Psamathe, Panope, Galene, Glauke, Kymothoe, Dynamene, Nemertes]
 parentage:

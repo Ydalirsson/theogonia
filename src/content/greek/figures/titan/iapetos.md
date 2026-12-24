@@ -1,6 +1,6 @@
 ---
 name: Iapetos
-greek: Ἰαπετός
+original: Ἰαπετός
 parentage:
   - parents: [gaia, uranos]
     source: hesiod-theogonie

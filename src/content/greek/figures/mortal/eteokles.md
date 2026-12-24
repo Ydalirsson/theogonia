@@ -1,6 +1,6 @@
 ---
 name: Eteokles
-greek: Ἐτεοκλῆς
+original: Ἐτεοκλῆς
 parentage:
   - parents: [iokaste, oedipus]
     source: apollodor-bibliotheke

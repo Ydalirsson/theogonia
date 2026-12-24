@@ -1,6 +1,6 @@
 ---
 name: Aither
-greek: Αἰθήρ
+original: Αἰθήρ
 domains: [Obere Luft, Himmelsglanz]
 parentage:
   - parents: [erebos, nyx]

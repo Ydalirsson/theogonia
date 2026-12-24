@@ -1,6 +1,6 @@
 ---
 name: Tantalos
-greek: Τάνταλος
+original: Τάνταλος
 parentage:
   - parents: [zeus]
     otherParent: Pluto

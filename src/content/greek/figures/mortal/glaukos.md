@@ -1,6 +1,6 @@
 ---
 name: Glaukos
-greek: Γλαῦκος
+original: Γλαῦκος
 parentage:
   - parents: [sisyphos]
     otherParent: Merope

@@ -1,6 +1,6 @@
 ---
 name: Keto
-greek: Κητώ
+original: Κητώ
 domains: [Meer, Seeungeheuer]
 parentage:
   - parents: [gaia, pontos]

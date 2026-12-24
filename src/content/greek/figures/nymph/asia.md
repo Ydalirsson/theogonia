@@ -1,6 +1,6 @@
 ---
 name: Asia
-greek: Ἀσία
+original: Ἀσία
 parentage:
   - parents: [okeanos, tethys]
     source: hesiod-theogonie

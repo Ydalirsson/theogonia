@@ -1,6 +1,6 @@
 ---
 name: Astraios
-greek: Ἀστραῖος
+original: Ἀστραῖος
 domains: [Abenddämmerung, Sterne]
 parentage:
   - parents: [eurybia, kreios]

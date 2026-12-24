@@ -1,6 +1,6 @@
 ---
 name: Polyneikes
-greek: Πολυνείκης
+original: Πολυνείκης
 parentage:
   - parents: [iokaste, oedipus]
     source: apollodor-bibliotheke

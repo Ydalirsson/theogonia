@@ -1,6 +1,6 @@
 ---
 name: Pontos
-greek: Πόντος
+original: Πόντος
 domains: [Meer]
 parentage:
   - parents: [gaia]

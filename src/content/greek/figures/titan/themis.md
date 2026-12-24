@@ -1,6 +1,6 @@
 ---
 name: Themis
-greek: Θέμις
+original: Θέμις
 domains: [Recht, göttliche Ordnung, Orakel]
 parentage:
   - parents: [gaia, uranos]

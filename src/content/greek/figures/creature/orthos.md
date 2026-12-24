@@ -1,6 +1,6 @@
 ---
 name: Orthos
-greek: Ὄρθος
+original: Ὄρθος
 parentage:
   - parents: [echidna, typhon]
     source: hesiod-theogonie

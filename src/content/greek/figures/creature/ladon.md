@@ -1,6 +1,6 @@
 ---
 name: Ladon
-greek: Λάδων
+original: Λάδων
 symbols: [Goldene Äpfel]
 parentage:
   - parents: [keto, phorkys]

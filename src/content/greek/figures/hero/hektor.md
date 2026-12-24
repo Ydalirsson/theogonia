@@ -1,6 +1,6 @@
 ---
 name: Hektor
-greek: Ἕκτωρ
+original: Ἕκτωρ
 symbols: [Helmbusch]
 parentage:
   - parents: [priamos]

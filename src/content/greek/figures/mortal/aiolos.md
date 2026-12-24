@@ -1,6 +1,6 @@
 ---
 name: Aiolos
-greek: Αἴολος
+original: Αἴολος
 parentage:
   - parents: [hellen]
     otherParent: Orseis

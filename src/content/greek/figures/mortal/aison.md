@@ -1,6 +1,6 @@
 ---
 name: Aison
-greek: Αἴσων
+original: Αἴσων
 parentage:
   - parents: [kretheus]
     otherParent: Tyro

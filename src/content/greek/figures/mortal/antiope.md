@@ -1,6 +1,6 @@
 ---
 name: Antiope
-greek: Ἀντιόπη
+original: Ἀντιόπη
 ---
 
 Antiope ist eine Geliebte des Zeus, der sich ihr der Sage nach als Satyr nähert. Sie muss ihre Zwillinge Amphion und Zethos aussetzen und leidet jahrelang unter der grausamen Dirke, bis ihre erwachsenen Söhne sie befreien.

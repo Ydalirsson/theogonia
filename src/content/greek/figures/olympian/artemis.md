@@ -1,6 +1,6 @@
 ---
 name: Artemis
-greek: Ἄρτεμις
+original: Ἄρτεμις
 roman: Diana
 icon: bogen
 domains: [Jagd, Wildnis, Geburt]

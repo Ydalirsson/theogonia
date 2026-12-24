@@ -1,6 +1,6 @@
 ---
 name: Phaethon
-greek: Φαέθων
+original: Φαέθων
 symbols: [Sonnenwagen]
 parentage:
   - parents: [helios, klymene]

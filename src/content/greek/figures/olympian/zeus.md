@@ -1,6 +1,6 @@
 ---
 name: Zeus
-greek: Ζεύς
+original: Ζεύς
 roman: Jupiter
 icon: jupiter
 domains: [Himmel, Wetter, Recht, Gastfreundschaft]

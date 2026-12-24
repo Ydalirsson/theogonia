@@ -1,6 +1,6 @@
 ---
 name: Hemera
-greek: Ἡμέρα
+original: Ἡμέρα
 domains: [Tag]
 parentage:
   - parents: [erebos, nyx]

@@ -1,6 +1,6 @@
 ---
 name: Libye
-greek: Λιβύη
+original: Λιβύη
 parentage:
   - parents: [epaphos]
     otherParent: Memphis

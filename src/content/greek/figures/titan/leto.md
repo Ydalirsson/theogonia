@@ -1,6 +1,6 @@
 ---
 name: Leto
-greek: Λητώ
+original: Λητώ
 roman: Latona
 domains: [Mutterschaft]
 parentage:

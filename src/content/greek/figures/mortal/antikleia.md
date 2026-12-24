@@ -1,6 +1,6 @@
 ---
 name: Antikleia
-greek: Ἀντίκλεια
+original: Ἀντίκλεια
 parentage:
   - parents: [autolykos]
     otherParent: ungenannt

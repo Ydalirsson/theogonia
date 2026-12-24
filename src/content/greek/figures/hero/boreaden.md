@@ -1,6 +1,6 @@
 ---
 name: Boreaden
-greek: Βορεάδαι
+original: Βορεάδαι
 symbols: [Flügel]
 members: [Zetes, Kalais]
 parentage:

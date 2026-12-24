@@ -1,6 +1,6 @@
 ---
 name: Kadmos
-greek: Κάδμος
+original: Κάδμος
 parentage:
   - parents: [agenor]
     otherParent: Telephassa

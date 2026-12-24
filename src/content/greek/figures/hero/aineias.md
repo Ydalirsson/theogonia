@@ -1,6 +1,6 @@
 ---
 name: Aineias
-greek: Αἰνείας
+original: Αἰνείας
 roman: Aeneas
 parentage:
   - parents: [anchises, aphrodite]

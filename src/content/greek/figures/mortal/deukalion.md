@@ -1,6 +1,6 @@
 ---
 name: Deukalion
-greek: Δευκαλίων
+original: Δευκαλίων
 symbols: [Arche]
 parentage:
   - parents: [prometheus]

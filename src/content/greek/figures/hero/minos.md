@@ -1,6 +1,6 @@
 ---
 name: Minos
-greek: Μίνως
+original: Μίνως
 domains: [Gesetz, Totengericht]
 parentage:
   - parents: [europa, zeus]

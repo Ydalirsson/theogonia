@@ -1,6 +1,6 @@
 ---
 name: Epimetheus
-greek: Ἐπιμηθεύς
+original: Ἐπιμηθεύς
 parentage:
   - parents: [iapetos, klymene]
     source: hesiod-theogonie

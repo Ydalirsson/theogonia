@@ -1,6 +1,6 @@
 ---
 name: Hygieia
-greek: Ὑγίεια
+original: Ὑγίεια
 roman: Salus
 domains: [Gesundheit]
 symbols: [Schale, Schlange]

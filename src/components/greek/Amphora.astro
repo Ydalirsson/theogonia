@@ -4,10 +4,10 @@
  * führt zur Figur. Lässt sich mit Maus, Finger oder den beiden Knöpfen drehen.
  */
 import { loadFamily } from '../../lib/data';
-import { figureUrl } from '../../lib/url';
+import { urlsFor } from '../../lib/url';
 import {
   band, handles, HEIGHT, letterTransform, mouth, ORNAMENTS, ornamentPath, patchPath, placeNames, WIDTH, type OrnamentKey,
-} from './geometry';
+} from './amphora-geometry';
 
 /** Namensfriese von oben nach unten: Grundlinie, Schriftgröße und wie viele Namen vorn mittig stehen. */
 const ROWS = [
@@ -30,7 +30,8 @@ const ROWS = [
 ];
 const ON_BLUE = 4;
 
-const family = await loadFamily();
+const { figureUrl } = urlsFor('greek');
+const family = await loadFamily('greek');
 const persons = new Map(family.persons.map((p) => [p.id, p]));
 
 // Jede Figur muss von jemandem aus der Generation darüber abstammen, sonst bricht der Build ab.
@@ -133,7 +134,7 @@ const sides = handles(0);
 <script>
   import {
     handles, letterTransform, normalize, ornamentPath, patchPath, type OrnamentKey, type PlacedName,
-  } from './geometry';
+  } from './amphora-geometry';
 
   /** So viele Pixel des Bauchs entsprechen einer Bogeneinheit: Die Oberfläche folgt dem Finger. */
   const BELLY = 193 / 440;

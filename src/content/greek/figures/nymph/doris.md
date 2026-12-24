@@ -1,6 +1,6 @@
 ---
 name: Doris
-greek: Δωρίς
+original: Δωρίς
 domains: [Meer]
 parentage:
   - parents: [okeanos, tethys]

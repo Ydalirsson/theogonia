@@ -1,6 +1,6 @@
 ---
 name: Achilleus
-greek: Ἀχιλλεύς
+original: Ἀχιλλεύς
 roman: Achilles
 symbols: [Schild des Hephaistos, Ferse]
 parentage:

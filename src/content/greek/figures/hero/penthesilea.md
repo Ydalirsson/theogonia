@@ -1,6 +1,6 @@
 ---
 name: Penthesilea
-greek: Πενθεσίλεια
+original: Πενθεσίλεια
 symbols: [Streitaxt, Bogen]
 parentage:
   - parents: [ares]

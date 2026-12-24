@@ -1,6 +1,6 @@
 ---
 name: Hestia
-greek: Ἑστία
+original: Ἑστία
 roman: Vesta
 icon: vesta
 domains: [Herdfeuer, Haus, Opferfeuer]

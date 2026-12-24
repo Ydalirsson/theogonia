@@ -1,6 +1,6 @@
 ---
 name: Aphrodite
-greek: Ἀφροδίτη
+original: Ἀφροδίτη
 roman: Venus
 aliases: [Kypris, Kythereia]
 icon: venus

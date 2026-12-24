@@ -1,6 +1,6 @@
 ---
 name: Horen
-greek: Ὧραι
+original: Ὧραι
 domains: [Ordnung, Recht, Frieden, Jahreszeiten]
 members: [Eunomia, Dike, Eirene]
 parentage:

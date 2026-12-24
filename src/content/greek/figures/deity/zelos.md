@@ -1,6 +1,6 @@
 ---
 name: Zelos
-greek: Ζῆλος
+original: Ζῆλος
 domains: [Eifer, Rivalität]
 parentage:
   - parents: [pallas, styx]

@@ -1,6 +1,6 @@
 ---
 name: Chariten
-greek: Χάριτες
+original: Χάριτες
 roman: Gratiae
 domains: [Anmut, Freude, Festlichkeit]
 members: [Aglaia, Euphrosyne, Thalia]

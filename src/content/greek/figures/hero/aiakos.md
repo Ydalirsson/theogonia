@@ -1,6 +1,6 @@
 ---
 name: Aiakos
-greek: Αἰακός
+original: Αἰακός
 domains: [Totengericht]
 symbols: [Schlüssel]
 parentage:

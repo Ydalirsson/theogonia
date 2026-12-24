@@ -1,6 +1,6 @@
 ---
 name: Apollon
-greek: Ἀπόλλων
+original: Ἀπόλλων
 roman: Apollo
 aliases: [Phoibos]
 icon: leier

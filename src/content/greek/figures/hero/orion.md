@@ -1,6 +1,6 @@
 ---
 name: Orion
-greek: Ὠρίων
+original: Ὠρίων
 symbols: [Sternbild, Keule]
 parentage:
   - parents: [poseidon]

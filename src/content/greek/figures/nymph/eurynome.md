@@ -1,6 +1,6 @@
 ---
 name: Eurynome
-greek: Εὐρυνόμη
+original: Εὐρυνόμη
 parentage:
   - parents: [okeanos, tethys]
     source: hesiod-theogonie

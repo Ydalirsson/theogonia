@@ -1,6 +1,6 @@
 ---
 name: Kyklopen
-greek: Κύκλωπες
+original: Κύκλωπες
 domains: [Schmiedekunst, Blitz und Donner]
 members: [Brontes, Steropes, Arges]
 parentage:

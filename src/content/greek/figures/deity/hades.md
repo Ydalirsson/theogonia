@@ -1,6 +1,6 @@
 ---
 name: Hades
-greek: ᾍδης
+original: ᾍδης
 roman: Pluto
 icon: pluto
 domains: [Unterwelt, Tote, Reichtum der Erde]

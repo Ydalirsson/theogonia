@@ -1,6 +1,6 @@
 ---
 name: Aietes
-greek: Αἰήτης
+original: Αἰήτης
 symbols: [Goldenes Vlies]
 parentage:
   - parents: [helios, perseis]

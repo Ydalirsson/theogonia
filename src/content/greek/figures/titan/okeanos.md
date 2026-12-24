@@ -1,6 +1,6 @@
 ---
 name: Okeanos
-greek: Ὠκεανός
+original: Ὠκεανός
 domains: [Weltstrom, Flüsse]
 parentage:
   - parents: [gaia, uranos]

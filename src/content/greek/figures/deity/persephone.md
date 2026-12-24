@@ -1,6 +1,6 @@
 ---
 name: Persephone
-greek: Περσεφόνη
+original: Περσεφόνη
 roman: Proserpina
 aliases: [Kore]
 icon: granatapfel

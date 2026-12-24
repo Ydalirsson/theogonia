@@ -1,6 +1,6 @@
 ---
 name: Koronis
-greek: Κορωνίς
+original: Κορωνίς
 ---
 
 Koronis ist eine Tochter des Königs Phlegyas aus Thessalien und eine Geliebte des Apollon. Während sie von ihm schwanger ist, wendet sie sich einem Sterblichen zu. Ein Rabe verrät es dem Gott.

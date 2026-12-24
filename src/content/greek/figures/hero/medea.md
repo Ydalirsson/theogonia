@@ -1,6 +1,6 @@
 ---
 name: Medea
-greek: Μήδεια
+original: Μήδεια
 domains: [Zauberei]
 symbols: [Zauberkräuter, Drachenwagen]
 parentage:

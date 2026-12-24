@@ -1,6 +1,6 @@
 ---
 name: Gorgonen
-greek: Γοργόνες
+original: Γοργόνες
 symbols: [Schlangenhaar]
 members: [Stheno, Euryale]
 parentage:

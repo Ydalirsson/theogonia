@@ -1,6 +1,6 @@
 ---
 name: Hydra
-greek: Ὕδρα
+original: Ὕδρα
 symbols: [Viele Schlangenköpfe]
 parentage:
   - parents: [echidna, typhon]

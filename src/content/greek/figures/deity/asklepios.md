@@ -1,6 +1,6 @@
 ---
 name: Asklepios
-greek: Ἀσκληπιός
+original: Ἀσκληπιός
 roman: Aesculapius
 icon: aeskulapstab
 domains: [Heilkunst, Medizin]

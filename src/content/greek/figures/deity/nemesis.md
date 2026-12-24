@@ -1,6 +1,6 @@
 ---
 name: Nemesis
-greek: Νέμεσις
+original: Νέμεσις
 domains: [Vergeltung, rechtes Maß]
 parentage:
   - parents: [nyx]

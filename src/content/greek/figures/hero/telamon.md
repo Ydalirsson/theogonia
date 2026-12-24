@@ -1,6 +1,6 @@
 ---
 name: Telamon
-greek: Τελαμών
+original: Τελαμών
 parentage:
   - parents: [aiakos]
     otherParent: Endeis

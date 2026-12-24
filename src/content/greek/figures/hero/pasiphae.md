@@ -1,6 +1,6 @@
 ---
 name: Pasiphae
-greek: Πασιφάη
+original: Πασιφάη
 domains: [Zauberei]
 parentage:
   - parents: [helios, perseis]

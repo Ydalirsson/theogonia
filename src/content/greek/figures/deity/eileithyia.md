@@ -1,6 +1,6 @@
 ---
 name: Eileithyia
-greek: Εἰλείθυια
+original: Εἰλείθυια
 roman: Lucina
 domains: [Geburt, Wehen]
 parentage:

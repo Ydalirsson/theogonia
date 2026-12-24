@@ -1,6 +1,6 @@
 ---
 name: Menelaos
-greek: Μενέλαος
+original: Μενέλαος
 parentage:
   - parents: [atreus]
     otherParent: ungenannt

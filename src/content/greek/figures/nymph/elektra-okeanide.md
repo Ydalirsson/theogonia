@@ -1,6 +1,6 @@
 ---
 name: Elektra (Okeanide)
-greek: Ἠλέκτρα
+original: Ἠλέκτρα
 parentage:
   - parents: [okeanos, tethys]
     source: hesiod-theogonie

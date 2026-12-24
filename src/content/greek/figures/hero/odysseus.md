@@ -1,6 +1,6 @@
 ---
 name: Odysseus
-greek: Ὀδυσσεύς
+original: Ὀδυσσεύς
 roman: Ulixes
 symbols: [Bogen, Hölzernes Pferd]
 parentage:

@@ -1,6 +1,6 @@
 ---
 name: Tyche
-greek: Τύχη
+original: Τύχη
 roman: Fortuna
 domains: [Glück, Zufall]
 symbols: [Steuerruder, Füllhorn, Mauerkrone]

@@ -1,6 +1,6 @@
 ---
 name: Pyrrha
-greek: Πύρρα
+original: Πύρρα
 parentage:
   - parents: [epimetheus, pandora]
     source: apollodor-bibliotheke

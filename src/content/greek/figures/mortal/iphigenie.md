@@ -1,6 +1,6 @@
 ---
 name: Iphigenie
-greek: Ἰφιγένεια
+original: Ἰφιγένεια
 parentage:
   - parents: [agamemnon, klytaimnestra]
     source: apollodor-bibliotheke

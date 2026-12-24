@@ -1,6 +1,6 @@
 ---
 name: Poseidon
-greek: Ποσειδῶν
+original: Ποσειδῶν
 roman: Neptun
 icon: neptun
 domains: [Meer, Erdbeben, Pferde]

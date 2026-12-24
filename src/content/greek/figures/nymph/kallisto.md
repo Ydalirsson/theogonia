@@ -1,6 +1,6 @@
 ---
 name: Kallisto
-greek: Καλλιστώ
+original: Καλλιστώ
 symbols: [Bärin]
 ---
 

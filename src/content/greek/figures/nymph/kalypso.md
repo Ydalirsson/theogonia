@@ -1,6 +1,6 @@
 ---
 name: Kalypso
-greek: Καλυψώ
+original: Καλυψώ
 parentage:
   - parents: [okeanos, tethys]
     source: hesiod-theogonie

@@ -1,6 +1,6 @@
 ---
 name: Ismene
-greek: Ἰσμήνη
+original: Ἰσμήνη
 parentage:
   - parents: [iokaste, oedipus]
     source: apollodor-bibliotheke

@@ -1,6 +1,6 @@
 ---
 name: Perses
-greek: Πέρσης
+original: Πέρσης
 parentage:
   - parents: [eurybia, kreios]
     source: hesiod-theogonie

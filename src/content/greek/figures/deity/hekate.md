@@ -1,6 +1,6 @@
 ---
 name: Hekate
-greek: Ἑκάτη
+original: Ἑκάτη
 roman: Trivia
 domains: [Magie, Wegkreuzungen, Nacht]
 symbols: [Fackeln, Schlüssel, Hund]

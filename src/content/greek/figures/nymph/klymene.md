@@ -1,6 +1,6 @@
 ---
 name: Klymene
-greek: Κλυμένη
+original: Κλυμένη
 parentage:
   - parents: [okeanos, tethys]
     source: hesiod-theogonie

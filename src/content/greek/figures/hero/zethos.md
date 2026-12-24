@@ -1,6 +1,6 @@
 ---
 name: Zethos
-greek: Ζῆθος
+original: Ζῆθος
 parentage:
   - parents: [antiope, zeus]
     source: homer-odyssee

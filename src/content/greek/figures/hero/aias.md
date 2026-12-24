@@ -1,6 +1,6 @@
 ---
 name: Aias
-greek: Αἴας
+original: Αἴας
 roman: Ajax
 symbols: [Turmschild]
 parentage:

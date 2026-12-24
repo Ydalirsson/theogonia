@@ -1,6 +1,6 @@
 ---
 name: Notos
-greek: Νότος
+original: Νότος
 roman: Auster
 domains: [Südwind, Regen]
 parentage:

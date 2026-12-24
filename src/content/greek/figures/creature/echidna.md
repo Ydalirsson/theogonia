@@ -1,6 +1,6 @@
 ---
 name: Echidna
-greek: Ἔχιδνα
+original: Ἔχιδνα
 symbols: [Schlangenleib]
 parentage:
   - parents: [keto, phorkys]

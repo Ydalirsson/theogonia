@@ -1,6 +1,6 @@
 ---
 name: Kratos
-greek: Κράτος
+original: Κράτος
 domains: [Macht, Stärke]
 parentage:
   - parents: [pallas, styx]

@@ -1,6 +1,6 @@
 ---
 name: Europa
-greek: Εὐρώπη
+original: Εὐρώπη
 symbols: [Stier]
 parentage:
   - parents: [agenor]

@@ -1,6 +1,6 @@
 ---
 name: Helios
-greek: Ἥλιος
+original: Ἥλιος
 roman: Sol
 icon: sonne
 domains: [Sonne]

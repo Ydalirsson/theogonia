@@ -1,0 +1,49 @@
+---
+/** Woher die antiken Jahreszahlen im Zeitstrahl stammen und wo sie sich widersprechen. */
+import { DATING_KEYS, DATINGS } from '../../lib/dating';
+import { urlsFor } from '../../lib/url';
+
+const { figureUrl } = urlsFor('greek');
+---
+
+<section class="menu mt-24">
+  <div class="meander"></div>
+  <div class="grid gap-x-14 gap-y-10 px-5 pt-10 pb-12 sm:px-12 md:grid-cols-2">
+    <div>
+      <h2 class="font-display text-3xl leading-tight text-aegean">Woher kommen die Zahlen?</h2>
+      <dl class="mt-5 space-y-4">
+        {
+          DATING_KEYS.map((key) => (
+            <div>
+              <dt class="font-bold text-aegean">{DATINGS[key].label}</dt>
+              <dd class="text-stone-700">{DATINGS[key].text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="mt-4 text-stone-700">
+        Historisch belegt ist davon nichts. Die Zahlen zeigen, wie die Griechen selbst sich ihre Vorzeit vorgestellt
+        haben.
+      </p>
+    </div>
+    <div>
+      <h2 class="font-display text-3xl leading-tight text-aegean">Wo es nicht aufgeht</h2>
+      <ul class="mt-5 space-y-4 text-stone-700">
+        <li>
+          Von <a class="underline" href={figureUrl('kadmos')}>Kadmos</a> bis zum Krieg um Theben sind es laut Chronik
+          267 Jahre, im Stammbaum aber nur fünf Generationen. Das wären über 50 Jahre für jede.
+        </li>
+        <li>
+          <a class="underline" href={figureUrl('pan')}>Pan</a> ist für Herodot jünger als der Trojanische Krieg. Als
+          Enkel des Zeus müsste er viel früher geboren sein.
+        </li>
+        <li>
+          <a class="underline" href={figureUrl('zeus')}>Zeus</a> ist Vater des{' '}
+          <a class="underline" href={figureUrl('perseus')}>Perseus</a> und auch von dessen Urenkel{' '}
+          <a class="underline" href={figureUrl('herakles')}>Herakles</a>. Als Unsterblicher kann er das.
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="meander"></div>
+</section>

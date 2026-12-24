@@ -1,6 +1,6 @@
 ---
 name: Eris
-greek: Ἔρις
+original: Ἔρις
 roman: Discordia
 domains: [Streit, Zwietracht]
 symbols: [Goldener Apfel]
