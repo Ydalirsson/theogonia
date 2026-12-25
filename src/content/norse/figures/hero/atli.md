@@ -6,7 +6,7 @@ parentage:
   - parents: [budli]
     otherParent: ungenannt
     source: voelsunga-saga
-    ref: "25"
+    ref: "25 und 27"
 ---
 
 Atli lädt Gudruns Brüder ein, um ihnen den Schatz Fafnirs abzunehmen, und lässt sie töten. Gudrun ersticht ihn dafür im Schlaf.

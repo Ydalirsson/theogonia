@@ -4,6 +4,10 @@ original: Skjöldr
 parentage:
   - parents: [odin]
     otherParent: ungenannt
+    source: prosa-edda
+    ref: "Skáldskaparmál 42"
+  - parents: [odin]
+    otherParent: ungenannt
     source: ynglinga-saga
     ref: "5"
 ---

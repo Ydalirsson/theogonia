@@ -115,6 +115,8 @@ export function FigureSymbol({ icon }: { icon: SymbolKey }) {
 
 /** Ab dieser Länge wird der Name auf den Karten kleiner gesetzt, damit er hineinpasst. */
 const LONG_NAME = 13;
+/** Noch längere Namen brauchen die kleinste Schrift, auch auf den großen Karten. */
+const LONGEST_NAME = 18;
 
 /**
  * Karte einer Figur. Ein Klick fixiert ihre Hervorhebung, erst ein Doppelklick öffnet den Eintrag.
@@ -155,6 +157,7 @@ function PersonLink({
         className,
         `person--${category.look}`,
         person.name.length > LONG_NAME && 'person--long',
+        person.name.length > LONGEST_NAME && 'person--longest',
         pinned === person.id && 'person--pinned',
         dimmed && 'graph-dimmed',
       )}

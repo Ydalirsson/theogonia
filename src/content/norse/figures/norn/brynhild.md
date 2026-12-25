@@ -6,7 +6,7 @@ parentage:
   - parents: [budli]
     otherParent: ungenannt
     source: voelsunga-saga
-    ref: "23"
+    ref: "24"
 partners:
   - id: gunnar
     source: voelsunga-saga

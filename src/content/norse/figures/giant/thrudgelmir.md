@@ -7,4 +7,4 @@ parentage:
     ref: "Vafþrúðnismál 29 und 33"
 ---
 
-Thrudgelmir hat sechs Köpfe. Gezeugt haben ihn die Füße seines Vaters, einer mit dem anderen.
+Thrudgelmir ist Ymirs Sohn und Bergelmirs Vater. Vermutlich ist er der Riese mit den sechs Köpfen, von dem dasselbe Lied erzählt: Den zeugten Ymirs Füße, einer mit dem anderen.

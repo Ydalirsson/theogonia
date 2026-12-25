@@ -4,6 +4,10 @@ original: Rerir
 parentage:
   - parents: [sigi]
     otherParent: ungenannt
+    source: prosa-edda
+    ref: "Prolog 4"
+  - parents: [sigi]
+    otherParent: ungenannt
     source: voelsunga-saga
     ref: "1"
 ---

@@ -1010,6 +1010,11 @@ a.underline:hover {
   font-size: 12.5px;
 }
 
+/* Zweimal dieselbe Klasse, damit es auch auf kompakten Karten gilt. */
+.person--longest.person--longest .person-node__name.person-node__name {
+  font-size: 11.5px;
+}
+
 /* Geschwister ohne eigene Nachkommen; Maße passend zu GROUP_* in layout.ts */
 .person-group {
   width: 140px;

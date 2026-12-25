@@ -4,6 +4,10 @@ original: Sigi
 parentage:
   - parents: [odin]
     otherParent: ungenannt
+    source: prosa-edda
+    ref: "Prolog 4"
+  - parents: [odin]
+    otherParent: ungenannt
     source: voelsunga-saga
     ref: "1"
 ---

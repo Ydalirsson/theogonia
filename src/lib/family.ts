@@ -33,7 +33,7 @@ export function citeSource({ author, title }: SourceInfo, ref?: string): string 
   const work = author ? `${author}, ${title}` : title;
   if (!ref) return work;
   // Beginnt die Stelle mit dem Namen eines Liedes oder Kapitels, gehört ein Komma davor.
-  return /^\p{L}{5,}/u.test(ref) ? `${work}, ${ref}` : `${work} ${ref}`;
+  return /^\p{Lu}\p{L}{2,}(?![\p{L}.])/u.test(ref) ? `${work}, ${ref}` : `${work} ${ref}`;
 }
 
 export interface FigureInput {

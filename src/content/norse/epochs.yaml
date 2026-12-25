@@ -143,7 +143,7 @@ helden:
     - title: Jörmunrek lässt Svanhild töten
       text: Ihre Brüder rächen sie und sterben dabei. In der Sage geschieht das nach Atlis Tod, in Wirklichkeit starb der Gotenkönig Ermanarich lange vor Attila.
       when: "geschichtlicher Kern: um 376 n. Chr."
-      figures: [joermunrek, svanhild, hamdir, soerli, erp]
+      figures: [joermunrek, randver, svanhild, hamdir, soerli, erp]
       source: Völsunga saga 40–42
 
 balder:
