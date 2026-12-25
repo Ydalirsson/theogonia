@@ -20,6 +20,7 @@ import { categoryColor, MYTHOLOGIES, scopesOf, swatchClass, type Mythology, type
 import { urlsFor } from '../../lib/url';
 import {
   ElkEdge,
+  ExitNode,
   FigureSymbol,
   GroupNode,
   HighlightContext,
@@ -28,6 +29,7 @@ import {
   PersonNode,
   UnionNode,
   type ElkEdgeType,
+  type ExitNodeType,
   type GroupNodeType,
   type PersonNodeType,
   type UnionNodeType,
@@ -41,6 +43,8 @@ interface Props {
   focus?: string;
   /** Figur, bei der das Fenster in großen Übersichten startet. */
   center?: string;
+  /** Nur die Figuren dieses Orts zeigen, mit Verweisen auf Verwandte an anderen Orten. */
+  place?: string;
   /** Generationen nach oben und unten in der Startansicht. */
   depth?: number;
   /** Ansicht aus der URL lesen und dort aktualisieren (?fokus=zeus&tiefe=2, ?bereich=heroen, ?gruppen=titan,nymph). */
@@ -51,7 +55,7 @@ interface Props {
   legendOpen?: boolean;
 }
 
-const nodeTypes = { person: PersonNode, siblings: GroupNode, union: UnionNode };
+const nodeTypes = { person: PersonNode, siblings: GroupNode, union: UnionNode, exit: ExitNode };
 const edgeTypes = { elk: ElkEdge };
 const DEPTHS = [1, 2, 3];
 /** Gilt, wenn ein Link nur die Figur nennt (?fokus=styx). */
@@ -145,14 +149,15 @@ function Graph({
   mythology,
   focus: initialFocus,
   center,
+  place,
   depth: initialDepth = DEFAULT_DEPTH,
   syncUrl = false,
   showFocusControls = false,
   legendOpen = window.innerWidth >= 1024,
 }: Props & { data: FamilyData }) {
   const { fitView, setViewport, viewportInitialized } = useReactFlow();
-  const { categories, inflected, lang } = MYTHOLOGIES[mythology];
-  const { figureUrl } = urlsFor(mythology);
+  const { categories, inflected, lang, places }: Mythology = MYTHOLOGIES[mythology];
+  const { figureUrl, placeUrl, sectionUrl } = urlsFor(mythology);
   const scopes = useMemo(() => scopesOf(MYTHOLOGIES[mythology]), [mythology]);
   const categoryKeys = useMemo(() => Object.keys(categories), [categories]);
   const personsById = useMemo(() => new Map(data.persons.map((p) => [p.id, p])), [data]);
@@ -175,7 +180,9 @@ function Graph({
   const [edges, setEdges] = useState<Edge[]>([]);
   const [status, setStatus] = useState<'layout' | 'ready' | 'error'>('layout');
   const [hovered, setHovered] = useState<string | null>(null);
-  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  /** Aus einer anderen Welt angesprungene Figur (?figur=bestla). */
+  const [arrival] = useState(() => (place ? new URLSearchParams(window.location.search).get('figur') : null));
+  const [pinnedId, setPinnedId] = useState<string | null>(arrival);
   const needsFit = useRef(false);
   const firstFit = useRef(true);
 
@@ -197,21 +204,25 @@ function Graph({
   }, [syncUrl, startView, focus, depth, groups, scope, showsAllGroups]);
 
   const subgraph = useMemo(() => {
-    const unions = filterBySources(data.unions, activeSources);
+    const attested = filterBySources(data.unions, activeSources);
     const all = focus
-      ? focusSubgraph(unions, focus, depth)
-      : { personIds: new Set(data.persons.map((p) => p.id)), unions };
+      ? focusSubgraph(attested, focus, depth)
+      : { personIds: new Set(data.persons.map((p) => p.id)), unions: attested };
     // Die Figur im Zentrum bleibt immer sichtbar, auch wenn ihre Gruppe ausgeblendet ist.
     const isHidden = (id: string) => id !== focus && !groups.has(personsById.get(id)!.category);
-    const hidden = new Set([...all.personIds].filter(isHidden));
-    return {
-      personIds: new Set([...all.personIds].filter((id) => !hidden.has(id))),
-      unions: hidePersons(all.unions, hidden),
-    };
-  }, [data, personsById, activeSources, focus, depth, groups]);
+    const isElsewhere = (id: string) => place !== undefined && personsById.get(id)!.place !== place;
+    const atPlace = hidePersons(all.unions, new Set([...all.personIds].filter(isElsewhere)), true);
+    const unions = hidePersons(atPlace, new Set([...all.personIds].filter((id) => !isElsewhere(id) && isHidden(id))));
+    const personIds = [...all.personIds].filter((id) => !isElsewhere(id) && !isHidden(id));
+
+    // An einem Ort stehen Figuren ohne Verwandtschaft in einer eigenen Liste statt verstreut im Baum.
+    const related = new Set(unions.flatMap((u) => [...u.parents, ...u.descents.map((d) => d.child)]));
+    const loose = place && related.size > 0 ? personIds.filter((id) => !related.has(id)) : [];
+    return { personIds: new Set(personIds.filter((id) => !loose.includes(id))), unions, loose };
+  }, [data, personsById, activeSources, focus, depth, groups, place]);
 
   /** Nichts ausgeblendet: Dafür liegt das Layout fertig bereit. */
-  const isEverything = focus === null && showsAllGroups && activeSources.size === data.sources.length;
+  const isEverything = !place && focus === null && showsAllGroups && activeSources.size === data.sources.length;
 
   // Übersichten und große Verwandtschaften brauchen Platz, sonst zeigen die Karten alle Angaben.
   const compact = focus === null || subgraph.personIds.size >= COMPACT_FROM;
@@ -241,7 +252,12 @@ function Graph({
     let cancelled = false;
     setStatus('layout');
     setHovered(null);
-    const input = layoutInput(data, subgraph, { compact, focus });
+    const elsewhere = (id: string) => {
+      const home = place && personsById.get(id)?.place;
+      return home && home !== place ? places?.entries[home]?.label : undefined;
+    };
+    const jumpUrl = (id: string) => placeUrl(personsById.get(id)!.place!, id);
+    const input = layoutInput(data, subgraph, { compact, focus, elsewhere });
     const name = input.personName;
 
     (isEverything ? overviewLayout(mythology, input) : liveLayout(input))
@@ -250,7 +266,7 @@ function Graph({
         const unionsById = new Map(subgraph.unions.map((u) => [u.id, u]));
 
         setNodes(
-          layout.nodes.map((n): PersonNodeType | GroupNodeType | UnionNodeType => {
+          layout.nodes.map((n): PersonNodeType | GroupNodeType | UnionNodeType | ExitNodeType => {
             const box = { id: n.id, position: { x: n.x, y: n.y }, width: n.width, height: n.height };
             if (n.kind === 'person') {
               return {
@@ -266,6 +282,14 @@ function Graph({
                 data: { persons: (n.members ?? []).map((id) => personsById.get(id)!) },
               };
             }
+            if (n.exit) {
+              const { text, persons } = n.exit;
+              return {
+                ...box,
+                type: 'exit',
+                data: { text, href: jumpUrl(persons[0]!), persons: persons.map((id) => personsById.get(id)!) },
+              };
+            }
             const union = unionsById.get(n.id);
             const parents = [...(union?.parents ?? []), ...(union?.hiddenParents ?? [])].map(name);
             if (union?.otherParent) {
@@ -277,7 +301,11 @@ function Graph({
               data: {
                 title: parents.length === 1 ? `Nur ${parents[0]}` : parents.join(' & '),
                 single: parents.length === 1,
-                tag: n.tag && { text: n.tag.text, person: n.tag.person ? personsById.get(n.tag.person) : undefined },
+                tag: n.tag && {
+                  text: n.tag.text,
+                  person: n.tag.person ? personsById.get(n.tag.person) : undefined,
+                  href: n.tag.leavesPlace && n.tag.person ? jumpUrl(n.tag.person) : undefined,
+                },
                 label: n.label,
               },
             };
@@ -313,7 +341,8 @@ function Graph({
     return () => {
       cancelled = true;
     };
-  }, [data, mythology, subgraph, focus, center, compact, isEverything, personsById]);
+    // placeUrl entsteht bei jedem Zeichnen neu, hängt aber nur von mythology ab.
+  }, [data, mythology, subgraph, focus, center, compact, isEverything, personsById, place, places]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -351,7 +380,7 @@ function Graph({
       firstFit.current = false;
       const nodeOf = (id?: string | null) =>
         nodes.find((n) => n.id === id || (n.type === 'siblings' && (n as GroupNodeType).data.persons.some((p) => p.id === id)));
-      const start = nodeOf(focus) ?? nodeOf(center) ?? nodeOf(mostConnected(subgraph.unions));
+      const start = nodeOf(focus) ?? nodeOf(arrival) ?? nodeOf(center) ?? nodeOf(mostConnected(subgraph.unions));
       if (box && start) {
         const width = box.width - padding.left - padding.right;
         const height = box.height - padding.top - padding.bottom;
@@ -416,6 +445,54 @@ function Graph({
           />
 
           <Panel ref={panelRef} position="top-left" className="flex flex-col items-start gap-2">
+            {places && (place || showFocusControls) && (
+              <div className="graph-panel flex flex-col gap-2">
+                <a className="graph-link" href={sectionUrl('stammbaum/')}>
+                  Zurück zu {places.map}
+                </a>
+                {place && (
+                  <>
+                    <label className="flex items-center gap-2">
+                      <span className="sr-only">{places.label}</span>
+                      <select
+                        className="graph-select graph-select--title"
+                        value={place}
+                        onChange={(e) => window.location.assign(placeUrl(e.target.value))}
+                      >
+                        {Object.entries(places.entries)
+                          .filter(([key]) => key === place || data.persons.some((p) => p.place === key))
+                          .map(([key, { label }]) => (
+                            <option key={key} value={key}>
+                              {label}
+                            </option>
+                          ))}
+                        <option value="alles">Alles zusammen</option>
+                      </select>
+                    </label>
+                    <p className="max-w-64 max-sm:hidden">{places.entries[place]!.text}</p>
+                  </>
+                )}
+              </div>
+            )}
+            {subgraph.loose.length > 0 && (
+              <details className="graph-panel graph-panel--loose nowheel" open={window.innerWidth >= 1024}>
+                <summary className="cursor-pointer font-semibold">Außerdem hier ({subgraph.loose.length})</summary>
+                <ul className="mt-1.5">
+                  {subgraph.loose.map((id) => {
+                    const person = personsById.get(id)!;
+                    const category = categories[person.category]!;
+                    return (
+                      <li key={id} className="flex items-center gap-2 py-0.5">
+                        <span className={swatchClass(category)} style={{ '--accent': categoryColor(category) } as CSSProperties} />
+                        <a className="graph-link" href={figureUrl(id)} aria-current={id === arrival ? 'true' : undefined}>
+                          {person.name}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            )}
             {showFocusControls && (
               <div className="graph-panel flex flex-wrap items-end gap-3">
                 <label className="flex flex-col gap-1">

@@ -1,0 +1,215 @@
+---
+/**
+ * Karte zum Stammbaum: der Weltenbaum mit den neun Welten. Jede Welt führt zu ihrem eigenen Stammbaum. Blaue Bänder
+ * zeigen, welche Welten miteinander verwandt sind; die Zahlen kommen aus den Figurendaten.
+ */
+import { loadFamily } from '../../lib/data';
+import { MYTHOLOGIES } from '../../lib/mythologies';
+import { urlsFor } from '../../lib/url';
+import { curvePath, ribbon, sample, type Curve, type Point } from './ribbon';
+
+const { figureUrl, placeUrl } = urlsFor('norse');
+const { places } = MYTHOLOGIES.norse;
+const family = await loadFamily('norse');
+const placeOf = new Map(family.persons.map((p) => [p.id, p.place!]));
+
+const [WIDTH, HEIGHT] = [1200, 1040];
+/** Mitte jeder Welt auf der Karte, von oben nach unten; in dieser Reihenfolge stehen sie auch auf dem Handy. */
+const POSITIONS: Record<string, Point> = {
+  asgard: [600, 150],
+  vanaheim: [190, 250],
+  alfheim: [1010, 250],
+  midgard: [600, 470],
+  joetunheim: [1025, 570],
+  svartalfheim: [175, 570],
+  muspelheim: [985, 895],
+  niflheim: [215, 895],
+  hel: [600, 940],
+};
+
+const worlds = Object.entries(POSITIONS).map(([key, at]) => {
+  const place = places!.entries[key];
+  if (!place) throw new Error(`Yggdrasil: Ort "${key}" fehlt in mythologies.ts`);
+  return { key, at, ...place, count: family.persons.filter((p) => p.place === key).length };
+});
+
+/* ---------- Verwandtschaft zwischen den Welten ---------- */
+
+const counts = new Map<string, number>();
+for (const u of family.unions) {
+  const children = [...new Set(u.descents.map((d) => d.child))];
+  const pairs = new Set<string>();
+  const add = (a: string, b: string) => {
+    const [x, y] = [placeOf.get(a)!, placeOf.get(b)!].sort();
+    if (x !== y) pairs.add(`${x}|${y}`);
+  };
+  for (const p of u.parents) for (const c of children) add(p, c);
+  if (u.parents.length === 2) add(u.parents[0]!, u.parents[1]!);
+  for (const pair of pairs) counts.set(pair, (counts.get(pair) ?? 0) + 1);
+}
+const bonds = [...counts].map(([pair, count]) => {
+  const [a, b] = pair.split('|') as [string, string];
+  const [from, to] = [POSITIONS[a]!, POSITIONS[b]!];
+  // Leicht gebogen, damit Bänder nicht genau auf dem Stamm oder aufeinander liegen.
+  const bend = 0.13;
+  const middle: Point = [(from[0] + to[0]) / 2 + (to[1] - from[1]) * bend, (from[1] + to[1]) / 2 - (to[0] - from[0]) * bend];
+  const curve: Curve = [middle, middle, to];
+  const center = sample(from, [curve])[11]!.at;
+  return { a, b, count, d: curvePath(from, [curve]), center };
+});
+
+/* ---------- Der Baum ---------- */
+
+const taper = (from: number, to: number) => (t: number) => from + (to - from) * t;
+const WOOD = [
+  // Stamm, von der Wurzel bis in die Krone
+  ribbon([600, 850], [[[560, 720], [640, 560], [600, 420]], [[575, 330], [615, 240], [600, 120]]], (t) => 58 - 34 * t + 26 * Math.max(0, 0.2 - t) * 5),
+  // Äste
+  ribbon([600, 400], [[[520, 330], [400, 350], [330, 290]], [[290, 262], [240, 262], [190, 250]]], taper(26, 8)),
+  ribbon([600, 380], [[[690, 320], [800, 350], [870, 290]], [[910, 262], [960, 262], [1010, 250]]], taper(26, 8)),
+  ribbon([600, 640], [[[500, 560], [420, 640], [330, 600]], [[280, 580], [230, 580], [175, 570]]], taper(28, 9)),
+  ribbon([600, 660], [[[700, 580], [780, 660], [870, 610]], [[920, 590], [970, 585], [1025, 570]]], taper(28, 9)),
+  ribbon([600, 260], [[[560, 200], [470, 210], [420, 130]], [[405, 105], [395, 85], [380, 70]]], taper(17, 3)),
+  ribbon([600, 250], [[[640, 200], [730, 210], [780, 130]], [[795, 105], [805, 85], [820, 70]]], taper(17, 3)),
+  // Wurzeln
+  ribbon([590, 800], [[[540, 880], [430, 820], [350, 870]], [[310, 895], [260, 900], [215, 895]]], taper(34, 9)),
+  ribbon([610, 800], [[[660, 880], [770, 820], [850, 870]], [[890, 895], [940, 900], [985, 895]]], taper(34, 9)),
+  ribbon([600, 800], [[[590, 850], [610, 890], [600, 940]]], taper(36, 14)),
+  ribbon([585, 815], [[[520, 900], [470, 930], [440, 1000]]], taper(18, 2)),
+  ribbon([615, 815], [[[680, 900], [730, 930], [760, 1000]]], taper(18, 2)),
+];
+/** Maserung, die den Stamm hinaufläuft */
+const GRAIN = ['M578 800C550 690 610 570 582 430', 'M606 820C590 700 640 580 606 440', 'M626 790C622 690 650 590 624 500'];
+
+/** Blätter an den oberen Ästen: Ort, Winkel und Größe */
+const LEAVES: [number, number, number, number][] = [
+  [372, 62, -120, 1], [398, 92, -170, 0.9], [404, 66, -60, 0.9], [430, 146, -160, 1], [436, 124, -40, 0.9], [492, 196, -130, 0.9],
+  [828, 62, -60, 1], [802, 92, -10, 0.9], [796, 66, -120, 0.9], [770, 146, -20, 1], [764, 124, -140, 0.9], [708, 196, -50, 0.9],
+  [350, 312, 120, 1], [372, 296, -70, 0.9], [420, 346, 110, 1], [446, 318, -80, 0.9], [500, 356, 100, 0.8],
+  [850, 312, 60, 1], [828, 296, -110, 0.9], [780, 346, 70, 1], [754, 318, -100, 0.9], [700, 356, 80, 0.8],
+  [330, 260, -100, 0.9], [870, 260, -80, 0.9], [352, 622, 110, 0.9], [410, 604, -80, 0.8], [848, 632, 70, 0.9], [790, 612, -100, 0.8],
+];
+
+/* ---------- Die Midgardschlange beißt sich in den Schwanz ---------- */
+
+const [CX, CY] = POSITIONS.midgard!;
+const [RX, RY, K] = [186, 112, 0.5523];
+const RING_START: Point = [CX + RX * 0.42, CY + RY * 0.92];
+const SERPENT = ribbon(
+  RING_START,
+  [
+    [[CX + RX * 0.2, CY + RY * 1.04], [CX - RX * 0.2, CY + RY], [CX - RX * 0.35, CY + RY * 0.94]],
+    [[CX - RX * 0.8, CY + RY * 0.8], [CX - RX, CY + RY * K], [CX - RX, CY]],
+    [[CX - RX, CY - RY * K], [CX - RX * K, CY - RY], [CX, CY - RY]],
+    [[CX + RX * K, CY - RY], [CX + RX, CY - RY * K], [CX + RX, CY]],
+    [[CX + RX, CY + RY * 0.45], [CX + RX * 0.86, CY + RY * 0.72], [CX + RX * 0.56, CY + RY * 0.87]],
+  ],
+  (t) => 11 * Math.min(1, 0.55 + (1 - t) * 1.6) * (t > 0.88 ? (1 - t) / 0.12 : 1),
+);
+const DRAGON = ribbon(
+  [404, 838],
+  [[[372, 800], [352, 842], [378, 862]], [[410, 884], [436, 916], [396, 930]], [[356, 940], [338, 918], [352, 902]]],
+  (t) => 10 * (1 - t) ** 0.7,
+);
+const names = new Map(family.persons.map((p) => [p.id, p.name]));
+const CREATURES = [
+  { id: 'midgardschlange', label: [600, 551] },
+  { id: 'nidhoegg', label: [398, 962] },
+  { id: 'ratatoesk', label: [742, 676] },
+] as const;
+---
+
+<div class="yggdrasil">
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+    <g class="yggdrasil__outline">{WOOD.map((d) => <path d={d} />)}</g>
+    <g class="yggdrasil__wood">{WOOD.map((d) => <path d={d} />)}</g>
+    <g class="yggdrasil__grain">{GRAIN.map((d) => <path d={d} />)}</g>
+    <g class="yggdrasil__leaves">
+      {LEAVES.map(([x, y, angle, size]) => (
+        <path transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`} d="M0 0C8-11 24-12 34 0C24 12 8 11 0 0ZM4 0H26" />
+      ))}
+    </g>
+    <g class="yggdrasil__bonds">
+      {bonds.map((b) => <path data-a={b.a} data-b={b.b} d={b.d} stroke-width={2.5 + b.count * 0.75} />)}
+    </g>
+
+    <path class="yggdrasil__serpent" d={SERPENT}></path>
+    <g transform={`translate(${RING_START[0]} ${RING_START[1]}) rotate(-14) scale(.52)`}>
+      <path class="runestone__red" d="M-8-26C14-36 44-34 62-18C76-6 84 8 74 16C66 22 56 16 58 8C48 4 40 6 34 10C44 14 50 22 44 30C34 38 8 32-8 26Z"></path>
+      <path class="runestone__cut" d="M6-15C14-26 36-24 42-11C32-2 14-2 6-15Z"></path>
+    </g>
+
+    {/* Nidhögg an der Wurzel */}
+    <path class="runestone__red" d="M372 858C352 836 330 834 312 846C328 848 334 856 336 866C344 860 352 862 358 872Z"></path>
+    <path class="yggdrasil__serpent" d={DRAGON}></path>
+    <g transform="translate(404 838) rotate(-42) scale(.5)">
+      <path class="runestone__red" d="M-8-26C14-36 44-34 62-18C76-6 84 8 74 16C66 22 56 16 58 8C48 4 40 6 34 10C44 14 50 22 44 30C34 38 8 32-8 26Z"></path>
+      <path class="runestone__cut" d="M6-15C14-26 36-24 42-11C32-2 14-2 6-15Z"></path>
+    </g>
+
+    {/* Ratatösk klettert den Stamm hinauf */}
+    <g transform="translate(655 690) rotate(-68)">
+      <path class="runestone__red" d="M0 0C10-14 30-16 42-8C50-18 64-16 70-6C74 0 72 6 64 8C58 10 52 8 48 6C40 14 20 14 8 10C2 26-20 34-36 22C-50 10-46-12-30-18C-22-21-14-16-16-9C-18-3-25-5-24 1C-22 8-8 8 0 0ZM56-13 58-22 63-14Z"></path>
+      <circle cx="62" cy="-4" r="2.2" fill="#f4efe8"></circle>
+      <path class="yggdrasil__legs" d="M14 9 10 18M36 9 40 18"></path>
+    </g>
+
+    {/* Der Adler in der Krone, sein Name ist nicht überliefert */}
+    <path class="runestone__red" transform="translate(600 42)" d="M0 26C-8 24-12 16-12 8C-30 14-58 8-78-14C-58-10-50-14-40-16C-26-20-14-14-7-4C-7-14-2-20 5-20C12-20 15-15 14-11L20-7 12-5C24-14 34-19 46-16C56-14 62-11 80-14C60 8 32 14 12 8C12 16 8 24 0 26Z"></path>
+  </svg>
+
+  <div class="yggdrasil__numbers" aria-hidden="true">
+    {
+      bonds
+        .filter((b) => b.count > 2)
+        .map((b) => (
+          <span style={`left: ${(b.center[0] / WIDTH) * 100}%; top: ${(b.center[1] / HEIGHT) * 100}%`} data-a={b.a} data-b={b.b}>
+            {b.count}
+          </span>
+        ))
+    }
+  </div>
+
+  <ul class="yggdrasil__creatures">
+    {
+      CREATURES.map(({ id, label }) => (
+        <li style={`left: ${(label[0] / WIDTH) * 100}%; top: ${(label[1] / HEIGHT) * 100}%`}>
+          <a href={figureUrl(id)}>{names.get(id)}</a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <ol class="yggdrasil__worlds">
+    {
+      worlds.map((w) => (
+        <li style={`left: ${(w.at[0] / WIDTH) * 100}%; top: ${(w.at[1] / HEIGHT) * 100}%`}>
+          {w.count > 0 ? (
+            <a class="world" href={placeUrl(w.key)} data-world={w.key}>
+              <strong>{w.label}</strong>
+              <span>{w.tagline}</span>
+              <span class="world__count">{w.count === 1 ? '1 Figur' : `${w.count} Figuren`}</span>
+            </a>
+          ) : (
+            <div class="world world--empty">
+              <strong>{w.label}</strong>
+              <span>{w.tagline}</span>
+              <span class="world__count">kein Name überliefert</span>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+{/* Beim Zeigen auf eine Welt bleiben nur ihre eigenen Bänder kräftig. */}
+<style
+  is:inline
+  set:html={worlds
+    .map(
+      ({ key }) =>
+        `.yggdrasil:has([data-world=${key}]:is(:hover,:focus-visible)) :is(.yggdrasil__bonds path,.yggdrasil__numbers span):not([data-a=${key}],[data-b=${key}]){opacity:.08}`,
+    )
+    .join('')}
+/>

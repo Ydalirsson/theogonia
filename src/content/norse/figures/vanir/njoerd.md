@@ -3,6 +3,7 @@ name: Njörd
 original: Njörðr
 icon: schiff
 domains: [Meer, Wind, Wohlstand]
+placeNote: lebt als Geisel in Asgard
 partners:
   - id: skadi
     source: prosa-edda

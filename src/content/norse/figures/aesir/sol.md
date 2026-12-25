@@ -3,6 +3,8 @@ name: Sol
 original: Sól
 icon: sonne
 domains: [Sonne]
+place: midgard
+placeNote: fährt über den Himmel
 parentage:
   - parents: [mundilfari]
     otherParent: ungenannt

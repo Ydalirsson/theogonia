@@ -2,6 +2,8 @@
 name: Midgardschlange
 original: Jörmungandr
 symbols: [Beißt sich in den Schwanz]
+place: midgard
+placeNote: geboren in Jötunheim, liegt im Meer um Midgard
 parentage:
   - parents: [loki, angrboda]
     source: prosa-edda

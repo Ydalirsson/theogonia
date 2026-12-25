@@ -2,6 +2,8 @@
 name: Ägirs Töchter
 original: Ægisdætr
 members: [Himinglæva, Dufa, Blodughadda, Hefring, Ud, Hrönn, Bylgja, Bara, Kolga]
+place: midgard
+placeNote: im Meer rings um Midgard
 parentage:
   - parents: [aegir, ran]
     source: prosa-edda

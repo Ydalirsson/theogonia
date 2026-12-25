@@ -2,6 +2,8 @@
 name: Ymir
 original: Ymir
 aliases: [Aurgelmir]
+place: niflheim
+placeNote: entstanden im Abgrund zwischen Eis und Feuer
 ---
 
 Ymir entsteht, als Eis und Feuer aufeinandertreffen. Aus seinem Schweiß und aus seinen Füßen wachsen die ersten Riesen.

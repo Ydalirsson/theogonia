@@ -3,6 +3,7 @@ name: Dag
 original: Dagr
 domains: [Tag]
 symbols: [Pferd Skinfaxi]
+placeNote: fährt über den Himmel
 parentage:
   - parents: [delling, nott]
     source: prosa-edda

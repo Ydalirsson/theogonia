@@ -23,6 +23,7 @@ const GROUP_PADDING = 3;
 const UNION_SIZE = { width: 12, height: 12 };
 const TAG_HEIGHT = 22;
 const LABEL_HEIGHT = 18;
+const EXIT_HEIGHT = 26;
 
 /** Ab so vielen sichtbaren Verbindungen wird eine Figur an den meisten nur noch als Markierung gezeigt. */
 const HUB_MIN_UNIONS = 5;
@@ -58,11 +59,19 @@ export interface UnionTag {
   text: string;
   /** Figur, deren Kategorie die Farbe bestimmt; fehlt bei Eltern ohne eigenen Eintrag. */
   person?: string;
+  /** Der Elternteil ist an einem anderen Ort zu Hause: Die Markierung führt dorthin. */
+  leavesPlace?: boolean;
+}
+
+/** Kinder, die an einem anderen Ort zu Hause sind. */
+export interface Exit {
+  text: string;
+  persons: string[];
 }
 
 export interface LaidOutNode {
   id: string;
-  kind: 'person' | 'group' | 'union';
+  kind: 'person' | 'group' | 'union' | 'exit';
   x: number;
   y: number;
   width: number;
@@ -71,6 +80,7 @@ export interface LaidOutNode {
   members?: string[];
   /** Nur bei Verbindungen: Eltern, die als Markierung statt als Linie dargestellt sind. */
   tag?: UnionTag;
+  exit?: Exit;
   /** Quelle am Verbindungspunkt (siehe unten); Position relativ zum Knoten. */
   label?: EdgeLabel;
 }
@@ -99,6 +109,8 @@ export interface LayoutInput {
   focus: string | null;
   sourceLabel: (sourceId: string) => string;
   personName: (personId: string) => string;
+  /** Name des Orts, wenn die Figur nicht an dem gezeigten zu Hause ist. */
+  elsewhere: (personId: string) => string | undefined;
 }
 
 export interface Layout {
@@ -110,11 +122,12 @@ export interface Layout {
 export function layoutInput(
   data: FamilyData,
   subgraph: { personIds: ReadonlySet<string>; unions: Union[] },
-  view: Pick<LayoutInput, 'compact' | 'focus'>,
+  view: Pick<LayoutInput, 'compact' | 'focus'> & { elsewhere?: LayoutInput['elsewhere'] },
 ): LayoutInput {
   const names = new Map(data.persons.map((p) => [p.id, p.name]));
   const labels = new Map(data.sources.map((s) => [s.id, sourceLabel(s)]));
   return {
+    elsewhere: () => undefined,
     ...view,
     personIds: data.persons.filter((p) => subgraph.personIds.has(p.id)).map((p) => p.id),
     unions: subgraph.unions,
@@ -166,7 +179,7 @@ function findSiblingGroups(
 /** `elk` läuft im Browser in einem eigenen Thread (layout.client.ts), beim Bauen direkt (data/overview.json.ts). */
 export async function computeLayout(
   elk: Pick<ELK, 'layout'>,
-  { personIds, unions, compact, focus, sourceLabel, personName }: LayoutInput,
+  { personIds, unions, compact, focus, sourceLabel, personName, elsewhere }: LayoutInput,
 ): Promise<Layout> {
   const visible = new Set(personIds);
 
@@ -185,15 +198,21 @@ export async function computeLayout(
   /** Eltern ohne Linie: „mit …“ neben einem sichtbaren Elternteil, sonst „von …“. */
   const tagFor = (u: Union, hub: string | undefined): UnionTag | undefined => {
     const persons = [...(hub ? [hub] : []), ...(u.hiddenParents ?? [])];
-    const names = persons.map(personName);
+    // Wohnen alle Genannten am selben anderen Ort, steht er nur einmal am Ende.
+    const homes = new Set(persons.map(elsewhere));
+    const sharedHome = homes.size === 1 ? [...homes][0] : undefined;
+    const names = persons.map((id) =>
+      elsewhere(id) && !sharedHome ? `${personName(id)} (${elsewhere(id)})` : personName(id),
+    );
     // Eltern ohne eigenen Eintrag stehen in der Gesamtansicht nur im Tooltip, das spart Platz.
     if (u.otherParent && u.otherParent !== UNNAMED_PARENT && (!compact || names.length > 0)) names.push(u.otherParent);
     if (names.length === 0) return undefined;
     const hasLine = u.parents.some((p) => p !== hub);
-    return { text: `${hasLine ? 'mit' : 'von'} ${names.join(' & ')}`, person: persons[0] };
+    const suffix = sharedHome ? ` (${sharedHome})` : '';
+    return { text: `${hasLine ? 'mit' : 'von'} ${names.join(' & ')}${suffix}`, person: persons[0], leavesPlace: persons.some((id) => elsewhere(id)) };
   };
 
-  type NodeInfo = Pick<LaidOutNode, 'kind' | 'members' | 'tag'>;
+  type NodeInfo = Pick<LaidOutNode, 'kind' | 'members' | 'tag' | 'exit'>;
   type EdgeInfo = Omit<LaidOutEdge, 'id' | 'points' | 'label'>;
   const nodeInfo = new Map<string, NodeInfo>();
   const edgeInfo = new Map<string, EdgeInfo>();
@@ -284,6 +303,22 @@ export async function computeLayout(
         { source: u.id, target: child, unionId: u.id, persons: [child], kind: 'child', contested },
         contested && !labelAtUnion ? [...labels].join(', ') : undefined,
       );
+    }
+
+    // Kinder an anderen Orten: je Ort ein Verweis am Ende der Linie. Wohnt auch kein Elternteil hier, wären es nur
+    // auswärtige Geschwister, die zeigt der Stammbaum dort.
+    const byPlace = new Map<string, string[]>();
+    for (const child of u.parents.length > 0 ? (u.hiddenChildren ?? []) : []) {
+      const place = elsewhere(child);
+      if (place) byPlace.set(place, [...(byPlace.get(place) ?? []), child]);
+    }
+    for (const [place, persons] of byPlace) {
+      const id = `x:${u.id}|${place}`;
+      const names = persons.length > 3 ? `${persons.slice(0, 2).map(personName).join(', ')} …` : persons.map(personName).join(', ');
+      const text = `${names} (${place})`;
+      nodeInfo.set(id, { kind: 'exit', exit: { text, persons } });
+      children.push({ id, width: estimateLabelWidth(text) + 22, height: EXIT_HEIGHT });
+      addEdge({ source: u.id, target: id, unionId: u.id, persons, kind: 'child', contested: false });
     }
 
     const members = groups.get(u.id);

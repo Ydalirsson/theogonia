@@ -1,6 +1,8 @@
 ---
 name: Hati
 original: Hati
+place: joetunheim
+placeNote: aus dem Eisenwald, jagt den Mond
 parentage:
   - parents: [fenrir]
     otherParent: Riesin im Eisenwald

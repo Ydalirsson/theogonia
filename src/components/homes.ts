@@ -4,6 +4,7 @@ import Amphora from './greek/Amphora.astro';
 import GreekHome from './greek/Home.astro';
 import NorseHome from './norse/Home.astro';
 import Runestone from './norse/Runestone.astro';
+import Yggdrasil from './norse/Yggdrasil.astro';
 
 type Component = typeof GreekHome;
 
@@ -12,3 +13,6 @@ export const HOMES: Record<MythologyKey, Component> = { greek: GreekHome, norse:
 
 /** Erkennungszeichen in der Auswahl auf „/“, hochkant im Verhältnis der Amphore (440 × 744). */
 export const EMBLEMS: Record<MythologyKey, Component> = { greek: Amphora, norse: Runestone };
+
+/** Karte am Anfang des Stammbaums, für Mythologien mit Orten (`places` in mythologies.ts). */
+export const MAPS: Partial<Record<MythologyKey, Component>> = { norse: Yggdrasil };

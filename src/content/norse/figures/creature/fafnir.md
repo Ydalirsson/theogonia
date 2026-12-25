@@ -1,6 +1,7 @@
 ---
 name: Fafnir
 original: Fáfnir
+place: midgard
 parentage:
   - parents: [hreidmar]
     otherParent: ungenannt

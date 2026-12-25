@@ -4,6 +4,7 @@ original: Skaði
 icon: ski
 domains: [Jagd, Winter, Berge]
 symbols: [Ski, Bogen]
+placeNote: lebt auf dem Hof ihres Vaters, Thrymheim
 parentage:
   - parents: [thiazi]
     otherParent: ungenannt

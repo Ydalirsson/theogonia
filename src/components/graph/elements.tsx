@@ -22,9 +22,10 @@ import type { EdgeLabel } from './layout';
 export type PersonNodeType = Node<{ person: Person; isFocus: boolean; compact: boolean }, 'person'>;
 export type GroupNodeType = Node<{ persons: Person[] }, 'siblings'>;
 export type UnionNodeType = Node<
-  { title: string; single: boolean; tag?: { text: string; person?: Person }; label?: EdgeLabel },
+  { title: string; single: boolean; tag?: { text: string; person?: Person; href?: string }; label?: EdgeLabel },
   'union'
 >;
+export type ExitNodeType = Node<{ text: string; href: string; persons: Person[] }, 'exit'>;
 export type ElkEdgeType = Edge<
   {
     points: ElkPoint[];
@@ -58,7 +59,7 @@ export function highlightFor(unions: Union[], id: string): Highlight {
     }
   };
   for (const u of unions) {
-    const children = u.descents.map((d) => d.child);
+    const children = [...u.descents.map((d) => d.child), ...(u.hiddenChildren ?? [])];
     if (u.id === id || u.parents.includes(id)) add(u, children);
     else if (children.includes(id)) add(u, [id]);
   }
@@ -224,13 +225,17 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
   const { highlight } = useContext(HighlightContext);
   const { onMouseEnter, onMouseLeave } = useHover(id);
   const dimmed = highlight !== null && !highlight.unions.has(id);
+  // Steht der andere Elternteil an einem anderen Ort, führt die Markierung dorthin.
+  const Tag = tag?.href ? 'a' : 'div';
 
   return (
     <>
       <HiddenHandles />
-      <div
+      <Tag
+        href={tag?.href}
         className={classes(
           tag ? 'union-tag' : 'union-node',
+          tag?.href && 'union-tag--link',
           !tag && single && 'union-node--single',
           dimmed && 'graph-dimmed',
         )}
@@ -240,7 +245,7 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
         onMouseLeave={onMouseLeave}
       >
         {tag?.text}
-      </div>
+      </Tag>
       {label && (
         <span
           className={classes('union-node__label', dimmed && 'graph-dimmed')}
@@ -249,6 +254,27 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
           {label.text}
         </span>
       )}
+    </>
+  );
+}
+
+/** Kinder an einem anderen Ort; ein Klick führt in den Stammbaum dort. */
+export function ExitNode({ data }: NodeProps<ExitNodeType>) {
+  const { text, href, persons } = data;
+  const { categories } = MYTHOLOGIES[useContext(MythologyContext)];
+  const { highlight } = useContext(HighlightContext);
+  const dimmed = highlight !== null && !persons.some((p) => highlight.persons.has(p.id));
+  return (
+    <>
+      <HiddenHandles />
+      <a
+        href={href}
+        className={classes('exit-node', dimmed && 'graph-dimmed')}
+        style={{ '--accent': categoryColor(categories[persons[0]!.category]!) } as CSSProperties}
+        draggable={false}
+      >
+        {text}
+      </a>
     </>
   );
 }

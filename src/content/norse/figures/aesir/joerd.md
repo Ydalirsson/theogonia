@@ -4,6 +4,8 @@ original: Jörð
 aliases: [Fjörgyn, Hlódyn]
 icon: erde
 domains: [Erde]
+place: joetunheim
+placeNote: die Erde selbst, Herkunft umstritten
 parentage:
   - parents: [nott]
     otherParent: Annar

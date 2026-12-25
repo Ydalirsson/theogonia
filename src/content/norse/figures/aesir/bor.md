@@ -1,6 +1,7 @@
 ---
 name: Bor
 original: Borr
+placeNote: älter als Asgard
 parentage:
   - parents: [buri]
     otherParent: ungenannt

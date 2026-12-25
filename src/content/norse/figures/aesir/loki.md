@@ -4,6 +4,8 @@ original: Loki
 aliases: [Loptr]
 domains: [List, Verwandlung]
 symbols: [Netz]
+place: joetunheim
+placeNote: lebt bei den Asen in Asgard
 parentage:
   - parents: [farbauti, laufey]
     source: prosa-edda

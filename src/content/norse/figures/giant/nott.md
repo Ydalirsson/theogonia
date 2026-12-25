@@ -3,6 +3,7 @@ name: Nott
 original: Nótt
 domains: [Nacht]
 symbols: [Pferd Hrimfaxi]
+placeNote: fährt über den Himmel
 parentage:
   - parents: [noerfi]
     otherParent: ungenannt

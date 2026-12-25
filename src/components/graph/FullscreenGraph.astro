@@ -1,0 +1,38 @@
+---
+/** Stammbaum über den ganzen Bildschirm, mit Hinweis für Browser ohne JavaScript. */
+import type { MythologyKey } from '../../lib/mythologies';
+import { urlsFor } from '../../lib/url';
+import FamilyGraph from './FamilyGraph';
+
+interface Props {
+  mythology: MythologyKey;
+  center?: string;
+  /** Nur diesen Ort zeigen. */
+  place?: string;
+}
+
+const { mythology, center, place } = Astro.props;
+const { sectionUrl } = urlsFor(mythology);
+---
+
+<div class="h-[calc(100dvh-var(--header-height))]">
+  <FamilyGraph
+    client:only="react"
+    mythology={mythology}
+    center={center}
+    place={place}
+    syncUrl={!place}
+    showFocusControls={!place}
+    legendOpen={place ? false : undefined}
+  >
+    <div slot="fallback" class="flex h-full items-center justify-center text-sm text-stone-500">
+      Stammbaum wird geladen …
+    </div>
+  </FamilyGraph>
+</div>
+<noscript>
+  <p class="p-4">
+    Der interaktive Stammbaum benötigt JavaScript. Alle Verwandtschaften stehen auch auf den
+    <a class="underline" href={sectionUrl('figuren/')}>Seiten der einzelnen Figuren</a>.
+  </p>
+</noscript>

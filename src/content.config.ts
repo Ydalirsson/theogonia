@@ -47,6 +47,10 @@ const figures = defineCollection({
     /** Mythologie und Gruppe kommen aus den Ordnernamen, nicht aus der Datei. */
     mythology: z.enum(MYTHOLOGY_KEYS),
     category: z.string(),
+    /** Ort, z. B. `asgard`; ohne Angabe der Ort der Gruppe. Siehe `places` in src/lib/mythologies.ts. */
+    place: z.string().optional(),
+    /** Was am Ort besonders oder unsicher ist, z. B. „lebt in Asgard“. */
+    placeNote: z.string().optional(),
     /** Zeichen hinter dem Namen, siehe src/lib/symbols.ts. */
     icon: z.enum(SYMBOL_KEYS).optional(),
     domains: z.array(z.string()).default([]),

@@ -2,6 +2,8 @@
 name: Fenrir
 original: Fenrir
 aliases: [Fenriswolf, Hrodvitnir]
+place: joetunheim
+placeNote: von den Göttern auf einer Insel gefesselt
 parentage:
   - parents: [loki, angrboda]
     source: prosa-edda

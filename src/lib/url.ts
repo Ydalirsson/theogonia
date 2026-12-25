@@ -1,4 +1,4 @@
-import { MYTHOLOGIES, type MythologyKey } from './mythologies';
+import { MYTHOLOGIES, type Mythology, type MythologyKey } from './mythologies';
 
 /**
  * Hängt einen Pfad an die Basis-URL der Seite an (wichtig für GitHub Pages,
@@ -11,11 +11,16 @@ export function withBase(path = ''): string {
 
 /** Adressen innerhalb einer Mythologie, z. B. /griechisch/figuren/zeus/. */
 export function urlsFor(mythology: MythologyKey) {
-  const sectionUrl = (path = '') => withBase(`${MYTHOLOGIES[mythology].slug}/${path}`);
+  const { slug, places }: Mythology = MYTHOLOGIES[mythology];
+  const sectionUrl = (path = '') => withBase(`${slug}/${path}`);
   return {
     sectionUrl,
     figureUrl: (id: string) => sectionUrl(`figuren/${id}/`),
+    /** Stammbaum, auf Wunsch rund um eine Figur. Mit Orten ist die Startseite eine Karte, der Baum liegt darunter. */
     graphUrl: (focusId?: string) =>
-      sectionUrl(focusId ? `stammbaum/?fokus=${encodeURIComponent(focusId)}` : 'stammbaum/'),
+      sectionUrl(focusId ? `stammbaum/${places ? 'alles/' : ''}?fokus=${encodeURIComponent(focusId)}` : 'stammbaum/'),
+    /** Stammbaum eines Orts, auf Wunsch mit hervorgehobener Figur. */
+    placeUrl: (place: string, figureId?: string) =>
+      sectionUrl(`stammbaum/${place}/${figureId ? `?figur=${encodeURIComponent(figureId)}` : ''}`),
   };
 }

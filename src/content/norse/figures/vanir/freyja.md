@@ -3,6 +3,7 @@ name: Freyja
 original: Freyja
 domains: [Liebe, Krieg, Zauber]
 symbols: [Halsband Brisingamen, Katzenwagen, Falkengewand]
+placeNote: lebt in Asgard
 parentage:
   - parents: [njoerd]
     otherParent: Schwester des Njörd

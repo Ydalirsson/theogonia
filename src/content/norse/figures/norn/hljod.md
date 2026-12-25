@@ -1,6 +1,8 @@
 ---
 name: Hljod
 original: Hljóð
+place: joetunheim
+placeNote: heiratet nach Midgard
 parentage:
   - parents: [hrimnir]
     otherParent: ungenannt

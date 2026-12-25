@@ -43,6 +43,8 @@ export interface FigureInput {
   original?: string;
   /** Schlüssel einer Gruppe der Mythologie. */
   category: string;
+  /** Ort, falls die Mythologie welche hat, z. B. `asgard`. */
+  place?: string;
   icon?: SymbolKey;
   parentage: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string }[];
   partners: { id: string; source: string; ref?: string }[];
@@ -55,6 +57,8 @@ export interface Person {
   original?: string;
   /** Schlüssel einer Gruppe der Mythologie. */
   category: string;
+  /** Ort, falls die Mythologie welche hat, z. B. `asgard`. */
+  place?: string;
   icon?: SymbolKey;
 }
 
@@ -79,6 +83,8 @@ export interface Union {
   otherParent?: string;
   /** Eltern mit eigenem Eintrag, die im aktuellen Bereich ausgeblendet sind (siehe hidePersons). */
   hiddenParents?: string[];
+  /** Kinder, die an einem anderen Ort zu Hause sind; nur gesetzt, wenn hidePersons sie behalten soll. */
+  hiddenChildren?: string[];
   descents: Descent[];
   attestations: Attestation[];
 }
@@ -159,7 +165,7 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
 
   return {
     persons: figures
-      .map(({ id, name, original, category, icon }) => ({ id, name, original, category, icon }))
+      .map(({ id, name, original, category, place, icon }) => ({ id, name, original, category, place, icon }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de')),
     unions: [...unions.values()].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)),
@@ -179,22 +185,31 @@ export function filterBySources(unions: Union[], active: ReadonlySet<string>): U
 
 /**
  * Blendet Figuren aus. Ausgeblendete Eltern sichtbarer Kinder bleiben als `hiddenParents` an der
- * Verbindung stehen, damit ein Halbgott auch ohne die Götter im Bild seinen Vater nennt.
+ * Verbindung stehen, damit ein Halbgott auch ohne die Götter im Bild seinen Vater nennt. Mit `keepLinks`
+ * bleiben auch Kinder und Partner vermerkt, für die Verweise auf andere Orte.
  */
-export function hidePersons(unions: Union[], hidden: ReadonlySet<string>): Union[] {
+export function hidePersons(unions: Union[], hidden: ReadonlySet<string>, keepLinks = false): Union[] {
   if (hidden.size === 0) return unions;
   return unions
     .map((u) => {
-      const hiddenParents = u.parents.filter((p) => hidden.has(p));
+      const hiddenParents = [...(u.hiddenParents ?? []), ...u.parents.filter((p) => hidden.has(p))];
+      const hiddenChildren = keepLinks
+        ? [...new Set(u.descents.filter((d) => hidden.has(d.child)).map((d) => d.child))]
+        : u.hiddenChildren;
       return {
         ...u,
         parents: u.parents.filter((p) => !hidden.has(p)),
         hiddenParents,
+        hiddenChildren,
         descents: u.descents.filter((d) => !hidden.has(d.child)),
-        attestations: hiddenParents.length > 0 ? [] : u.attestations,
+        attestations: hiddenParents.length > 0 && !keepLinks ? [] : u.attestations,
       };
     })
-    .filter((u) => u.descents.length > 0 || u.attestations.length > 0);
+    .filter(
+      (u) =>
+        u.descents.length > 0 ||
+        (u.parents.length > 0 && (u.attestations.length > 0 || (u.hiddenChildren?.length ?? 0) > 0)),
+    );
 }
 
 export interface Subgraph {

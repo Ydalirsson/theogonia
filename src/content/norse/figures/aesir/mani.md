@@ -3,6 +3,8 @@ name: Mani
 original: Máni
 icon: mond
 domains: [Mond]
+place: midgard
+placeNote: fährt über den Himmel
 parentage:
   - parents: [mundilfari]
     otherParent: ungenannt

@@ -1,6 +1,8 @@
 ---
 name: Sköll
 original: Sköll
+place: joetunheim
+placeNote: aus dem Eisenwald, jagt die Sonne
 parentage:
   - parents: [fenrir]
     otherParent: Riesin im Eisenwald

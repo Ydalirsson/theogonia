@@ -4,6 +4,7 @@ original: Freyr
 aliases: [Yngvi]
 domains: [Ernte, Frieden, Fruchtbarkeit]
 symbols: [Goldener Eber, Schiff Skidbladnir]
+placeNote: lebt in Asgard, ihm gehört Alfheim
 parentage:
   - parents: [njoerd]
     otherParent: Schwester des Njörd

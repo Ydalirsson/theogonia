@@ -27,6 +27,30 @@ const LOOKS = {
 export interface Category {
   label: string;
   look: keyof typeof LOOKS;
+  /** Ort, an den die Figuren dieser Gruppe gehören, wenn in der Datei kein anderer steht. */
+  place?: string;
+}
+
+/**
+ * Orte, auf die sich die Figuren verteilen, etwa die neun Welten. Hat eine Mythologie Orte, beginnt ihr Stammbaum mit
+ * einer Karte, und jeder Ort bekommt einen eigenen Stammbaum unter /stammbaum/<ort>/.
+ */
+export interface Places {
+  /** Bezeichnung in der Einzahl, z. B. `Welt`. */
+  label: string;
+  /** Name der Karte, z. B. `Yggdrasil`. */
+  map: string;
+  /** Der Schlüssel steht in der Adresse und in den Figurendateien (`place: asgard`). */
+  entries: Record<string, Place>;
+}
+
+export interface Place {
+  label: string;
+  /** Wessen Welt das ist, z. B. `Welt der Asen`. */
+  tagline: string;
+  text: string;
+  /** Figur, bei der das Fenster startet; ohne Angabe die mit den meisten Verbindungen. */
+  center?: string;
 }
 
 export interface Mythology {
@@ -50,6 +74,7 @@ export interface Mythology {
    * Der Schlüssel steht in der URL (?bereich=heroen).
    */
   scopes: Record<string, { label: string; categories: string[] }>;
+  places?: Places;
   /** Farbe der Browserleiste auf dem Handy; die übrigen Farben stehen in src/styles/global.css. */
   themeColor: string;
   /** Große Zierwörter hinter den Überschriften und „Ende“ in der Fußzeile, in alter Schrift. */
@@ -121,19 +146,76 @@ export const MYTHOLOGIES = defineMythologies({
     lang: 'non',
     center: 'odin',
     categories: {
-      aesir: { label: 'Asen', look: 'color-1' },
-      vanir: { label: 'Wanen', look: 'color-3' },
-      giant: { label: 'Riesen', look: 'color-2' },
-      dwarf: { label: 'Zwerge', look: 'neutral' },
-      norn: { label: 'Nornen & Walküren', look: 'neutral' },
+      aesir: { label: 'Asen', look: 'color-1', place: 'asgard' },
+      vanir: { label: 'Wanen', look: 'color-3', place: 'vanaheim' },
+      giant: { label: 'Riesen', look: 'color-2', place: 'joetunheim' },
+      dwarf: { label: 'Zwerge', look: 'neutral', place: 'svartalfheim' },
+      norn: { label: 'Nornen & Walküren', look: 'neutral', place: 'midgard' },
       creature: { label: 'Tiere & Ungeheuer', look: 'hatched' },
-      hero: { label: 'Helden & Könige', look: 'strong' },
-      mortal: { label: 'Menschen', look: 'dashed' },
+      hero: { label: 'Helden & Könige', look: 'strong', place: 'midgard' },
+      mortal: { label: 'Menschen', look: 'dashed', place: 'midgard' },
     },
     scopes: {
       goetter: { label: 'Götter & Riesen', categories: ['aesir', 'vanir', 'giant', 'creature'] },
       asen: { label: 'Nur Götter', categories: ['aesir', 'vanir'] },
       helden: { label: 'Helden & Menschen', categories: ['norn', 'hero', 'mortal'] },
+    },
+    // Dass es neun Welten gibt, sagen die Lieder. Welche es sind, zählt keine Quelle auf; das ist die heute übliche Liste.
+    // Für den Ort einer Figur zählt ihre Herkunft, außer eine Quelle weist ihr einen eigenen Platz zu.
+    places: {
+      label: 'Welt',
+      map: 'Yggdrasil',
+      entries: {
+        asgard: {
+          label: 'Asgard',
+          tagline: 'Welt der Asen',
+          text: 'Die Burg der Götter, verbunden mit den anderen Welten durch die Regenbogenbrücke Bifröst. Hier liegt auch Walhall.',
+          center: 'odin',
+        },
+        vanaheim: {
+          label: 'Vanaheim',
+          tagline: 'Welt der Wanen',
+          text: 'Über diese Welt erfährt man fast nichts. Ihre berühmtesten Bewohner leben seit dem Friedensschluss bei den Asen.',
+          center: 'njoerd',
+        },
+        alfheim: {
+          label: 'Alfheim',
+          tagline: 'Welt der Lichtalben',
+          text: 'Freyr bekam sie als Geschenk zum ersten Zahn. Von den Alben, die hier wohnen, ist kein einziger Name überliefert.',
+        },
+        midgard: {
+          label: 'Midgard',
+          tagline: 'Welt der Menschen',
+          text: 'Die Mitte der Welt, von den Göttern mit Ymirs Wimpern eingezäunt. Ringsum liegt das Meer mit der Midgardschlange.',
+          center: 'sigurd',
+        },
+        joetunheim: {
+          label: 'Jötunheim',
+          tagline: 'Welt der Riesen',
+          text: 'Das wilde Land jenseits der Grenze. Mit keiner anderen Welt sind die Götter so eng verwandt.',
+          center: 'loki',
+        },
+        svartalfheim: {
+          label: 'Svartalfheim',
+          tagline: 'Welt der Zwerge',
+          text: 'Hier entstehen Thors Hammer, Odins Speer und Sifs goldenes Haar. Verwandtschaft ist bei Zwergen kaum überliefert.',
+        },
+        muspelheim: {
+          label: 'Muspelheim',
+          tagline: 'Welt des Feuers',
+          text: 'Sie war schon da, bevor es Götter gab. Von hier bricht am Ende das Feuer hervor, das alles verbrennt.',
+        },
+        niflheim: {
+          label: 'Niflheim',
+          tagline: 'Welt aus Eis und Nebel',
+          text: 'Aus der Quelle Hvergelmir strömen eisige Flüsse. Wo ihr Reif auf die Hitze aus Muspelheim traf, begann das Leben.',
+        },
+        hel: {
+          label: 'Hel',
+          tagline: 'Reich der Toten',
+          text: 'Hierher kommt, wer an Krankheit oder Alter stirbt. Das Reich heißt wie seine Herrscherin.',
+        },
+      },
     },
     themeColor: '#7c2318',
     // Asen, Zeitalter, Ende – altnordisch æsir, ǫld und endir in Runen

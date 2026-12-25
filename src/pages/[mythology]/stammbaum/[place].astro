@@ -1,0 +1,33 @@
+---
+/** Stammbaum eines Orts, z. B. /nordisch/stammbaum/asgard/, und unter /alles/ der gemeinsame. */
+import FullscreenGraph from '../../../components/graph/FullscreenGraph.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { loadFamily } from '../../../lib/data';
+import { MYTHOLOGIES, MYTHOLOGY_KEYS, type Mythology, type MythologyKey } from '../../../lib/mythologies';
+
+export async function getStaticPaths() {
+  const paths = MYTHOLOGY_KEYS.map(async (mythology) => {
+    const { slug, places }: Mythology = MYTHOLOGIES[mythology];
+    if (!places) return [];
+    const { persons } = await loadFamily(mythology);
+    const inhabited = Object.keys(places.entries).filter((place) => persons.some((p) => p.place === place));
+    return [...inhabited, 'alles'].map((place) => ({ params: { mythology: slug, place }, props: { mythology, place } }));
+  });
+  return (await Promise.all(paths)).flat();
+}
+
+interface Props {
+  mythology: MythologyKey;
+  place: string;
+}
+
+const { mythology, place } = Astro.props;
+const { places, center }: Mythology = MYTHOLOGIES[mythology];
+const entry = places!.entries[place];
+const title = entry ? `${entry.label}, ${entry.tagline}` : 'Stammbaum';
+---
+
+<BaseLayout mythology={mythology} title={title} description={entry && `Stammbaum: ${title}. ${entry.text}`} bare>
+  <h1 class="sr-only">{title}</h1>
+  <FullscreenGraph mythology={mythology} center={entry ? entry.center : center} place={entry && place} />
+</BaseLayout>

@@ -2,6 +2,8 @@
 name: Hel
 original: Hel
 domains: [Totenreich]
+place: hel
+placeNote: geboren in Jötunheim
 parentage:
   - parents: [loki, angrboda]
     source: prosa-edda

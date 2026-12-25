@@ -56,12 +56,13 @@ npm run preview   # gebaute Seite lokal ansehen
     │   ├── GroupMenu.astro        Gruppen als Speisekarte
     │   ├── homes.ts               Startseite und Erkennungszeichen je Mythologie
     │   ├── graph/                 interaktiver Stammbaum, gilt für alle Mythologien
+    │   │   ├── FullscreenGraph.astro  Einbettung über den ganzen Bildschirm
     │   │   ├── FamilyGraph.tsx    React-Island mit Auswahl, Filter und Legende
     │   │   ├── elements.tsx       Knoten- und Kantentypen
     │   │   ├── layout.ts          automatisches Layout mit ELK
     │   │   └── layout.client.ts   Layout im Browser: vorberechnet laden oder live berechnen
     │   ├── greek/                 nur griechisch: Startseite, Amphore, Inschrift, antike Jahreszahlen
-    │   └── norse/                 nur nordisch: Startseite und Runenstein
+    │   └── norse/                 nur nordisch: Startseite, Runenstein und Yggdrasil
     ├── layouts/
     │   ├── Document.astro         Grundgerüst mit Kopfdaten
     │   └── BaseLayout.astro       Kopfleiste, Navigation und Fußzeile innerhalb einer Mythologie
@@ -70,7 +71,7 @@ npm run preview   # gebaute Seite lokal ansehen
     │   └── [mythology]/           dieselben Seiten je Mythologie, z. B. /griechisch/…
     │       ├── index.astro        Startseite der Mythologie
     │       ├── figuren/           Übersicht und Detailseite je Figur
-    │       ├── stammbaum.astro    Vollbild-Stammbaum (?fokus=zeus&tiefe=2)
+    │       ├── stammbaum/         Vollbild-Stammbaum (?fokus=zeus&tiefe=2) oder Karte mit einem Baum je Ort
     │       ├── zeitstrahl.astro   Zeitstrahl mit Epochen und Ereignissen
     │       └── data/              Graph-Daten und fertiges Layout als statisches JSON
     └── styles/global.css
@@ -204,6 +205,19 @@ vereinfacht `layout.ts` ihn vor der Berechnung:
 
 Die Berechnung läuft in einem Web Worker. Kartengrößen stehen in `layout.ts` **und** `global.css` und müssen
 zusammenpassen.
+
+## Orte
+
+Eine Mythologie kann ihre Figuren auf Orte verteilen, die nordische auf die neun Welten. Dann beginnt der Stammbaum mit
+einer Karte (`Yggdrasil.astro`), und jeder Ort hat einen eigenen Stammbaum, z. B. `/nordisch/stammbaum/asgard/`. Alles
+zusammen gibt es unter `/stammbaum/alles/`.
+
+- Die Orte stehen unter `places` in `mythologies.ts`, die Karte ist in `src/components/homes.ts` eingetragen.
+- Jede Gruppe hat einen Standardort. In der Figurendatei lässt er sich überschreiben, mit einem Vermerk für alles, was
+  besonders oder unsicher ist: `place: joetunheim` und `placeNote: lebt bei den Asen in Asgard`.
+- Es zählt die Herkunft, außer eine Quelle weist der Figur einen eigenen Platz zu (Hel, Midgardschlange).
+- Verwandte an anderen Orten stehen als Markierung an der Linie und führen in den Stammbaum dort. Figuren ohne
+  Verwandtschaft sammelt die Liste „Außerdem hier“.
 
 ## Gruppen
 

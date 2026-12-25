@@ -2,6 +2,7 @@
 name: Andvari
 original: Andvari
 symbols: [Ring Andvaranaut]
+placeNote: lebt als Hecht in einem Wasserfall
 parentage:
   - parents: [oin]
     otherParent: ungenannt

@@ -1,6 +1,7 @@
 ---
 name: Sleipnir
 original: Sleipnir
+place: asgard
 parentage:
   - parents: [loki, svadilfari]
     source: prosa-edda
