@@ -36,6 +36,11 @@ welt:
       when: die erste Tat der Götter
       figures: [odin, vili, ve, ymir, bergelmir]
       source: Snorri Sturluson, Prosa-Edda, Gylfaginning 7–8
+    - title: Die Zwerge entstehen
+      text: Sie kriechen als Maden in Ymirs Fleisch, bis die Götter ihnen Verstand und Menschengestalt geben. Vier von ihnen müssen den Himmel tragen.
+      when: gleich nach Ymirs Tod
+      figures: [modsognir, durin, himmelstraeger, ymir]
+      source: Snorri Sturluson, Prosa-Edda, Gylfaginning 8 und 14; Lieder-Edda, Völuspá 9–16
     - title: Sonne und Mond bekommen ihre Bahn
       text: Sol und Mani lenken die Gestirne. Zwei Wölfe jagen hinter ihnen her, deshalb bleiben sie nie stehen.
       when: seitdem gibt es Tage und Jahre
