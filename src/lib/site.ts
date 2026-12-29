@@ -1,4 +1,4 @@
 export const SITE = {
-  title: 'Götterstammbaum',
+  title: 'Theogonia',
   lang: 'de',
 } as const;

@@ -1,0 +1,29 @@
+---
+/** Fehlerseite für unbekannte Adressen. Die meisten Hoster liefern 404.html von selbst aus. */
+import Document from '../layouts/Document.astro';
+import { MYTHOLOGIES, MYTHOLOGY_KEYS } from '../lib/mythologies';
+import { SITE } from '../lib/site';
+import { urlsFor, withBase } from '../lib/url';
+---
+
+<Document title="Seite nicht gefunden" description="Diese Seite gibt es nicht." themeColor="#ffffff" noindex>
+  <header class="choice-header">
+    <p>{SITE.title}</p>
+    <h1>Diese Seite gibt es nicht</h1>
+  </header>
+  <main class="mx-auto w-full max-w-xl flex-1 px-4 py-12 text-lg">
+    <p>Vielleicht hat sich die Adresse geändert oder sie enthält einen Tippfehler. Hier geht es weiter:</p>
+    <ul class="mt-4 space-y-2">
+      <li><a class="underline" href={withBase()}>Zur Startseite</a></li>
+      {
+        MYTHOLOGY_KEYS.map((key) => (
+          <li>
+            <a class="underline" href={urlsFor(key).sectionUrl('figuren/')}>
+              {MYTHOLOGIES[key].label}: alle Figuren
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</Document>

@@ -14,7 +14,9 @@ interface Props {
 
 const { mythology, title, description = MYTHOLOGIES[mythology].description, bare = false } = Astro.props;
 const { sectionUrl } = urlsFor(mythology);
-const { themeColor, backdrop, sourceEra } = MYTHOLOGIES[mythology];
+const { label, themeColor, backdrop, sourceEra } = MYTHOLOGIES[mythology];
+/** Mit dem Namen der Mythologie, sonst hießen etwa alle drei Zeitstrahlen gleich. */
+const fullTitle = title ? `${title} · ${label}` : label;
 
 const nav = [
   { href: sectionUrl('figuren/'), label: 'Figuren' },
@@ -26,7 +28,7 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
 const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl().length) ?? '';
 ---
 
-<Document mythology={mythology} title={title} description={description} themeColor={themeColor}>
+<Document mythology={mythology} title={fullTitle} description={description} themeColor={themeColor}>
   <header class="relative overflow-hidden bg-brand text-white">
     {
       MYTHOLOGY_KEYS.length > 1 && (

@@ -10,9 +10,11 @@ interface Props {
   description: string;
   themeColor: string;
   mythology?: MythologyKey;
+  /** Von Suchmaschinen ausnehmen, z. B. die Fehlerseite. */
+  noindex?: boolean;
 }
 
-const { title, description, themeColor, mythology } = Astro.props;
+const { title, description, themeColor, mythology, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 ---
@@ -26,8 +28,15 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta name="theme-color" content={themeColor} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && !noindex && <meta property="og:url" content={canonical} />}
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
-    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
   </head>
   <body class="flex min-h-dvh flex-col text-stone-900">
     <slot />

@@ -1,4 +1,4 @@
-# Götterstammbaum
+# Theogonia
 
 Eine Info-Website über die Götter und Gestalten der griechischen, nordischen und ägyptischen Mythologie. Herzstück ist ein
 interaktiver Stammbaum, der Verwandtschaften als **Graph** darstellt – inklusive widersprüchlicher Überlieferungen
@@ -25,6 +25,15 @@ npm run dev       # Entwicklungsserver auf http://localhost:4321
 npm run check     # Typprüfung
 npm run build     # statische Seite nach dist/
 npm run preview   # gebaute Seite lokal ansehen
+```
+
+`npm run dev` ist nur zum Entwickeln gedacht. Die fertige Seite entsteht mit `npm run build` und liegt danach in `dist/`.
+Sie braucht keinen Node-Server, jeder Webserver für statische Dateien genügt. Zum Veröffentlichen die Adresse mitgeben,
+damit die Seiten ihre kanonische URL kennen:
+
+```bash
+SITE_URL=https://example.org npm run build
+SITE_URL=https://example.org BASE_PATH=/unterordner npm run build   # falls die Seite nicht unter / liegt
 ```
 
 ## Projektstruktur
@@ -71,6 +80,7 @@ npm run preview   # gebaute Seite lokal ansehen
     │   └── BaseLayout.astro       Kopfleiste, Navigation und Fußzeile innerhalb einer Mythologie
     ├── pages/
     │   ├── index.astro            Startseite mit der Auswahl der Mythologie
+    │   ├── 404.astro              Fehlerseite für unbekannte Adressen
     │   └── [mythology]/           dieselben Seiten je Mythologie, z. B. /griechisch/…
     │       ├── index.astro        Startseite der Mythologie
     │       ├── figuren/           Übersicht und Detailseite je Figur
