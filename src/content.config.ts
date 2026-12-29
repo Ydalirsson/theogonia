@@ -47,8 +47,13 @@ const figures = defineCollection({
     /** Mythologie und Gruppe kommen aus den Ordnernamen, nicht aus der Datei. */
     mythology: z.enum(MYTHOLOGY_KEYS),
     category: z.string(),
-    /** Ort, z. B. `asgard`; ohne Angabe der Ort der Gruppe. Siehe `places` in src/lib/mythologies.ts. */
-    place: z.string().optional(),
+    /** Name in Hieroglyphen, für die Zierschrift auf der Figurenseite. */
+    glyphs: z.string().optional(),
+    /**
+     * Orte, z. B. `asgard` oder `[theben, kom-ombo]`, der wichtigste zuerst; ohne Angabe der Ort der Gruppe.
+     * Siehe `places` in src/lib/mythologies.ts. Eine einzelne Angabe macht figure-loader.ts zur Liste.
+     */
+    place: z.array(z.string()).optional(),
     /** Was am Ort besonders oder unsicher ist, z. B. „lebt in Asgard“. */
     placeNote: z.string().optional(),
     /** Zeichen hinter dem Namen, siehe src/lib/symbols.ts. */
@@ -73,6 +78,8 @@ const figures = defineCollection({
           source: id,
           ref: z.string().optional(),
           note: z.string().optional(),
+          /** Nur an diesem Ort erzählt man es so; die Stammbäume anderer Orte lassen die Angabe weg. */
+          place: z.string().optional(),
         }),
       )
       .default([]),
@@ -83,6 +90,7 @@ const figures = defineCollection({
           id,
           source: id,
           ref: z.string().optional(),
+          place: z.string().optional(),
         }),
       )
       .default([]),

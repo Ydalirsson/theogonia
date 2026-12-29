@@ -43,11 +43,11 @@ export interface FigureInput {
   original?: string;
   /** Schlüssel einer Gruppe der Mythologie. */
   category: string;
-  /** Ort, falls die Mythologie welche hat, z. B. `asgard`. */
-  place?: string;
+  /** Orte, falls die Mythologie welche hat, der wichtigste zuerst. */
+  place?: string[];
   icon?: SymbolKey;
-  parentage: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string }[];
-  partners: { id: string; source: string; ref?: string }[];
+  parentage: { parents: string[]; otherParent?: string; source: string; ref?: string; note?: string; place?: string }[];
+  partners: { id: string; source: string; ref?: string; place?: string }[];
 }
 
 export interface Person {
@@ -57,8 +57,8 @@ export interface Person {
   original?: string;
   /** Schlüssel einer Gruppe der Mythologie. */
   category: string;
-  /** Ort, falls die Mythologie welche hat, z. B. `asgard`. */
-  place?: string;
+  /** Orte, falls die Mythologie welche hat, z. B. `asgard`; der wichtigste steht vorn. */
+  places?: string[];
   icon?: SymbolKey;
 }
 
@@ -68,12 +68,15 @@ export interface Descent {
   source: string;
   ref?: string;
   note?: string;
+  /** Nur an diesem Ort erzählt man es so. */
+  place?: string;
 }
 
 /** Beleg für eine Partnerschaft ohne gemeinsame Kinder. */
 export interface Attestation {
   source: string;
   ref?: string;
+  place?: string;
 }
 
 export interface Union {
@@ -143,6 +146,7 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
         source: entry.source,
         ref: entry.ref,
         note: entry.note,
+        place: entry.place,
       });
     });
 
@@ -154,7 +158,7 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
       const union = getUnion([figure.id, entry.id]);
       // Beide Seiten dürfen die Partnerschaft eintragen – nur einmal pro Quelle zählen.
       if (!union.attestations.some((a) => a.source === entry.source)) {
-        union.attestations.push({ source: entry.source, ref: entry.ref });
+        union.attestations.push({ source: entry.source, ref: entry.ref, place: entry.place });
       }
     });
   }
@@ -165,23 +169,26 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
 
   return {
     persons: figures
-      .map(({ id, name, original, category, place, icon }) => ({ id, name, original, category, place, icon }))
+      .map(({ id, name, original, category, place, icon }) => ({ id, name, original, category, places: place, icon }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de')),
     unions: [...unions.values()].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)),
   };
 }
 
-/** Behält nur Abstammungen und Partnerschaften aus den aktiven Quellen. */
-export function filterBySources(unions: Union[], active: ReadonlySet<string>): Union[] {
+function filterEvidence(unions: Union[], keep: (evidence: Descent | Attestation) => boolean): Union[] {
   return unions
-    .map((u) => ({
-      ...u,
-      descents: u.descents.filter((d) => active.has(d.source)),
-      attestations: u.attestations.filter((a) => active.has(a.source)),
-    }))
+    .map((u) => ({ ...u, descents: u.descents.filter(keep), attestations: u.attestations.filter(keep) }))
     .filter((u) => u.descents.length > 0 || u.attestations.length > 0);
 }
+
+/** Behält nur Abstammungen und Partnerschaften aus den aktiven Quellen. */
+export const filterBySources = (unions: Union[], active: ReadonlySet<string>) =>
+  filterEvidence(unions, ({ source }) => active.has(source));
+
+/** Lässt weg, was man sich nur an einem anderen Ort erzählt. */
+export const filterByPlace = (unions: Union[], shown: string) =>
+  filterEvidence(unions, ({ place }) => !place || place === shown);
 
 /**
  * Blendet Figuren aus. Ausgeblendete Eltern sichtbarer Kinder bleiben als `hiddenParents` an der

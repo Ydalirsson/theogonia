@@ -1,0 +1,155 @@
+---
+/**
+ * Bemalter Sarg in Mumiengestalt mit den Namen von fünf Generationen, von Atum bis Horus. So standen Götter und Bitten in
+ * Schriftbändern auf echten Särgen. Jeder Name führt zur Figur.
+ */
+import { loadFamily, loadFigures } from '../../lib/data';
+import { urlsFor } from '../../lib/url';
+
+/** Von oben nach unten: Atum, seine Kinder, Enkel, Urenkel und Horus. */
+const GENERATIONS = [['atum'], ['schu', 'tefnut'], ['geb', 'nut'], ['osiris', 'isis', 'seth', 'nephthys'], ['horus']];
+
+const { figureUrl } = urlsFor('egyptian');
+const family = await loadFamily('egyptian');
+const figures = new Map((await loadFigures('egyptian')).map((f) => [f.id, f.data]));
+
+/** Oberkante der ersten Zeile und Zeilenhöhe; in jeder Zeile stehen höchstens zwei Namen. */
+const [TOP, ROW] = [377, 48];
+const widthAt = (y: number) => 316 - (y - TOP) * 0.29;
+
+let line = 0;
+const rows = GENERATIONS.map((ids, generation) => {
+  const y = TOP + line * ROW;
+  const first = line;
+  line += Math.ceil(ids.length / 2);
+  const above = GENERATIONS[generation - 1] ?? [];
+  return {
+    y,
+    names: ids.map((id, i) => {
+      const top = TOP + (first + Math.floor(i / 2)) * ROW;
+      const cell = (widthAt(top + ROW) - 8) / 2;
+      const figure = figures.get(id);
+      if (!figure?.glyphs) throw new Error(`Sarg: Figur "${id}" fehlt oder hat keine Hieroglyphen`);
+      const parents = family.unions.filter((u) => u.descents.some((d) => d.child === id)).flatMap((u) => u.parents);
+      if (generation > 0 && !parents.some((p) => above.includes(p)))
+        throw new Error(`Sarg: "${id}" stammt von niemandem aus der Generation davor ab`);
+      const x = ids.length === 1 ? 220 : 220 + ((i % 2) - 0.5) * cell;
+      return { id, name: figure.name, glyphs: figure.glyphs, x, y: top, width: cell };
+    }),
+  };
+});
+const BOTTOM = TOP + line * ROW;
+
+const BODY =
+  'M220 16C264 16 294 44 299 86C303 114 322 142 330 178C336 206 354 222 374 246C394 272 398 322 391 376C383 444 362 566 347 640C342 664 345 682 354 702C358 714 348 720 336 720H104C92 720 82 714 86 702C95 682 98 664 93 640C78 566 57 444 49 376C42 322 46 272 66 246C86 222 104 206 110 178C118 142 137 114 141 86C146 44 176 16 220 16Z';
+const RINGS = [
+  { r: 142, color: '#0d5446' },
+  { r: 130, color: '#c9962f' },
+  { r: 120, color: '#27408b' },
+  { r: 109, color: '#f6efdd' },
+  { r: 100, color: '#b8432b' },
+  { r: 90, color: '#c9962f' },
+  { r: 80, color: '#0d5446' },
+];
+/** Federn eines Flügels, von oben nach unten kürzer; der andere ist gespiegelt. */
+const WING = Array.from({ length: 5 }, (_, i) => {
+  const [y, tip] = [i * 9, 150 - i * 17];
+  return `M20 ${y - 14}C${tip * 0.45} ${y - 30} ${tip * 0.8} ${y - 22} ${tip} ${y - 2}C${tip * 0.75} ${y - 6} ${tip * 0.45} ${y - 8} 20 ${y - 3}Z`;
+});
+---
+
+<div class="coffin">
+  <svg viewBox="0 0 440 744" role="group" aria-label="Bemalter Sarg: In Schriftbändern stehen die Namen von fünf Generationen, von Atum bis Horus">
+    <defs>
+      <clipPath id="sarg-form"><path d={BODY}></path></clipPath>
+      <clipPath id="sarg-brust"><path d="M0 196H440V380H0Z"></path></clipPath>
+      <pattern id="sarg-tuch" width="20" height="17" patternUnits="userSpaceOnUse">
+        <rect width="20" height="17" fill="#c9962f"></rect>
+        <rect width="20" height="8.5" fill="#27408b"></rect>
+      </pattern>
+      <linearGradient id="sarg-licht">
+        <stop offset="0" stop-color="#1b2a20" stop-opacity=".42"></stop>
+        <stop offset=".2" stop-color="#1b2a20" stop-opacity=".06"></stop>
+        <stop offset=".42" stop-color="#fff" stop-opacity=".16"></stop>
+        <stop offset=".72" stop-color="#1b2a20" stop-opacity=".05"></stop>
+        <stop offset="1" stop-color="#1b2a20" stop-opacity=".5"></stop>
+      </linearGradient>
+      <g id="sarg-auge">
+        <path fill="#fffaf0" stroke="#14261f" stroke-width="3.4" stroke-linejoin="round" d="M-15 1C-8 -8 7 -8 14 1C6 8 -8 8 -15 1Z"></path>
+        <circle r="4.6" cy=".4" fill="#14261f"></circle>
+        <path fill="none" stroke="#14261f" stroke-width="3.6" stroke-linecap="round" d="M14 1H25M-16 -13C-6 -20 10 -19 22 -12"></path>
+      </g>
+      <g id="sarg-fluegel">
+        {WING.map((d, i) => <path d={d} fill={['#0d5446', '#c9962f', '#27408b', '#b8432b', '#c9962f'][i]} />)}
+      </g>
+    </defs>
+
+    <ellipse cx="220" cy="722" rx="150" ry="11" fill="#14261f" opacity=".35"></ellipse>
+    <path d={BODY} fill="#f6efdd"></path>
+
+    <g clip-path="url(#sarg-form)">
+      {/* Hals und Halskragen */}
+      <path fill="#c9962f" d="M176 150H264V214H176Z"></path>
+      <g clip-path="url(#sarg-brust)">
+        {RINGS.map(({ r, color }) => <ellipse cx="220" cy="196" rx={r * 1.22} ry={r * 0.78} fill={color} />)}
+      </g>
+
+      {/* Kopftuch mit den beiden Bahnen, die auf die Brust fallen */}
+      <path fill="url(#sarg-tuch)" stroke="#14261f" stroke-width="3" d="M220 12C274 12 304 46 306 90C312 130 336 170 348 214L300 226L298 276C298 284 262 284 262 276L258 160H182L178 276C178 284 142 284 142 276L140 226L92 214C104 170 128 130 134 90C136 46 166 12 220 12Z"></path>
+
+      {/* Fußteil mit Lebenszeichen und Djed-Pfeilern */}
+      <rect x="60" y={BOTTOM} width="320" height="80" fill="#0d5446"></rect>
+      <g fill="none" stroke="#d9bd72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        {[-3, -1, 1, 3].map((k) => (
+          <path transform={`translate(${220 + k * 32 - 12} ${BOTTOM + 11}) scale(1.05)`} d="M12 11.5C7.5 8 7.5 2.5 12 2.5S16.5 8 12 11.5zM12 11.5V30M5.5 12.5h13" />
+        ))}
+        {[-2, 0, 2].map((k) => (
+          <path transform={`translate(${220 + k * 32 - 12} ${BOTTOM + 11}) scale(1.05)`} d="M9.5 28V12M14.5 28V12M6 30h12M6 12h12M6 9h12M6 6h12M8 6V3h8v3M9.5 9v3M14.5 9v3" />
+        ))}
+      </g>
+      {/* Trennlinien der Schriftbänder */}
+      {[...rows.map((r) => r.y), BOTTOM].map((y) => (
+        <g>
+          <rect x="30" y={y - 4} width="380" height="7" fill="#c9962f" />
+          <path d={`M30 ${y - 4}H410M30 ${y + 3}H410`} stroke="#0d5446" stroke-width="1.6" />
+        </g>
+      ))}
+    </g>
+
+    {/* Gesicht */}
+    <path fill="#d5a848" stroke="#14261f" stroke-width="3" d="M174 74C190 64 250 64 266 74C271 118 258 156 220 172C182 156 169 118 174 74Z"></path>
+    <path fill="#c9962f" stroke="#14261f" stroke-width="2.4" d="M168 62C190 50 250 50 272 62L270 78C250 67 190 67 170 78Z"></path>
+    <path fill="#0d5446" stroke="#14261f" stroke-width="2" d="M220 66C210 58 212 42 220 34C228 42 230 58 220 66Z"></path>
+    <use href="#sarg-auge" transform="translate(242 105)"></use>
+    <use href="#sarg-auge" transform="translate(198 105) scale(-1 1)"></use>
+    <path fill="none" stroke="#14261f" stroke-width="2.6" stroke-linecap="round" d="M217 102C216 116 211 124 213 128C217 132 224 132 227 128M206 145C214 149 226 149 234 145M212 151C217 154 223 154 228 151"></path>
+    {/* Götterbart */}
+    <path fill="#27408b" stroke="#14261f" stroke-width="2.6" d="M211 170H229L233 226C234 240 226 246 219 243C212 240 208 234 208 226Z"></path>
+    <path stroke="#d9bd72" stroke-width="2.4" d="M211 184H230M210 197H231M210 210H232M209 223H233"></path>
+
+    {/* Geflügelter Skarabäus mit der Sonne */}
+    <g transform="translate(220 322)">
+      <use href="#sarg-fluegel"></use>
+      <use href="#sarg-fluegel" transform="scale(-1 1)"></use>
+      <circle cy="-30" r="17" fill="#b8432b" stroke="#14261f" stroke-width="2.6"></circle>
+      <path fill="none" stroke="#14261f" stroke-width="3.4" stroke-linecap="round" d="M-12 -8L-18 -22M12 -8L18 -22M-15 24L-24 40M15 24L24 40"></path>
+      <path fill="#0d5446" stroke="#14261f" stroke-width="2.6" d="M-10 -10C-8 -18 8 -18 10 -10C20 -4 21 26 0 36C-21 26 -20 -4 -10 -10Z"></path>
+      <path fill="none" stroke="#d9bd72" stroke-width="2" d="M-15 4H15M0 4V34"></path>
+    </g>
+
+    <path d={BODY} fill="url(#sarg-licht)" stroke="none" pointer-events="none"></path>
+    <path d={BODY} fill="none" stroke="#14261f" stroke-width="4" pointer-events="none"></path>
+
+    {
+      rows.map(({ names }) =>
+        names.map((n) => (
+          <a href={figureUrl(n.id)}>
+            <rect class="hit" x={n.x - n.width / 2} y={n.y + 3} width={n.width} height={ROW - 6} />
+            <text class="coffin__glyphs" x={n.x} y={n.y + 21} aria-hidden="true">{n.glyphs}</text>
+            <text class="coffin__name" x={n.x} y={n.y + 42}>{n.name}</text>
+          </a>
+        )),
+      )
+    }
+  </svg>
+</div>

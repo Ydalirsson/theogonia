@@ -15,7 +15,7 @@ import {
   type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
+import { filterByPlace, filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 import { categoryColor, MYTHOLOGIES, scopesOf, swatchClass, type Mythology, type MythologyKey } from '../../lib/mythologies';
 import { urlsFor } from '../../lib/url';
 import {
@@ -204,13 +204,14 @@ function Graph({
   }, [syncUrl, startView, focus, depth, groups, scope, showsAllGroups]);
 
   const subgraph = useMemo(() => {
-    const attested = filterBySources(data.unions, activeSources);
+    const known = filterBySources(data.unions, activeSources);
+    const attested = place ? filterByPlace(known, place) : known;
     const all = focus
       ? focusSubgraph(attested, focus, depth)
       : { personIds: new Set(data.persons.map((p) => p.id)), unions: attested };
     // Die Figur im Zentrum bleibt immer sichtbar, auch wenn ihre Gruppe ausgeblendet ist.
     const isHidden = (id: string) => id !== focus && !groups.has(personsById.get(id)!.category);
-    const isElsewhere = (id: string) => place !== undefined && personsById.get(id)!.place !== place;
+    const isElsewhere = (id: string) => place !== undefined && !personsById.get(id)!.places?.includes(place);
     const atPlace = hidePersons(all.unions, new Set([...all.personIds].filter(isElsewhere)), true);
     const unions = hidePersons(atPlace, new Set([...all.personIds].filter((id) => !isElsewhere(id) && isHidden(id))));
     const personIds = [...all.personIds].filter((id) => !isElsewhere(id) && !isHidden(id));
@@ -253,10 +254,10 @@ function Graph({
     setStatus('layout');
     setHovered(null);
     const elsewhere = (id: string) => {
-      const home = place && personsById.get(id)?.place;
-      return home && home !== place ? places?.entries[home]?.label : undefined;
+      const homes = place ? (personsById.get(id)?.places ?? []) : [];
+      return place && homes.length > 0 && !homes.includes(place) ? places?.entries[homes[0]!]?.label : undefined;
     };
-    const jumpUrl = (id: string) => placeUrl(personsById.get(id)!.place!, id);
+    const jumpUrl = (id: string) => placeUrl(personsById.get(id)!.places![0]!, id);
     const input = layoutInput(data, subgraph, { compact, focus, elsewhere });
     const name = input.personName;
 
@@ -448,7 +449,7 @@ function Graph({
             {places && (place || showFocusControls) && (
               <div className="graph-panel flex flex-col gap-2">
                 <a className="graph-link" href={sectionUrl('stammbaum/')}>
-                  Zurück zu {places.map}
+                  {places.back}
                 </a>
                 {place && (
                   <>
@@ -460,7 +461,7 @@ function Graph({
                         onChange={(e) => window.location.assign(placeUrl(e.target.value))}
                       >
                         {Object.entries(places.entries)
-                          .filter(([key]) => key === place || data.persons.some((p) => p.place === key))
+                          .filter(([key]) => key === place || data.persons.some((p) => p.places?.includes(key)))
                           .map(([key, { label }]) => (
                             <option key={key} value={key}>
                               {label}

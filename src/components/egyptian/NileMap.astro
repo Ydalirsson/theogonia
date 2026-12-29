@@ -1,0 +1,214 @@
+---
+/**
+ * Karte zum Stammbaum: der Nil von den Stromschnellen bis zum Meer mit seinen Götterstädten. Norden ist oben. Lage und
+ * Biegungen stimmen ungefähr, die Abstände sind für die Lesbarkeit gestreckt.
+ */
+import { loadFamily } from '../../lib/data';
+import { MYTHOLOGIES } from '../../lib/mythologies';
+import { urlsFor } from '../../lib/url';
+import { ribbon, type Curve, type Point } from '../ribbon';
+
+const { placeUrl } = urlsFor('egyptian');
+const { places } = MYTHOLOGIES.egyptian;
+const { persons } = await loadFamily('egyptian');
+const names = new Map(persons.map((p) => [p.id, p.name]));
+
+const [WIDTH, HEIGHT] = [1200, 1480];
+
+/**
+ * Orte von Norden nach Süden, so stehen sie auch auf dem Handy: Mitte der Karte, Stelle am Fluss (nur bei Städten) und die
+ * Figuren, die dort das Sagen haben.
+ */
+const SPOTS: { key: string; at: Point; river?: Point; faces: string[] }[] = [
+  { key: 'delta', at: [228, 190], river: [470, 190], faces: ['bastet', 'neith', 'serapis'] },
+  { key: 'heliopolis', at: [972, 350], river: [628, 338], faces: ['atum', 're', 'geb', 'nut'] },
+  { key: 'memphis', at: [228, 420], river: [584, 418], faces: ['ptah', 'sachmet', 'nefertem'] },
+  { key: 'hermopolis', at: [972, 580], river: [532, 588], faces: ['thot', 'nun', 'heh', 'kek'] },
+  { key: 'abydos', at: [228, 850], river: [497, 745], faces: ['osiris', 'isis', 'horus'] },
+  { key: 'theben', at: [972, 960], river: [642, 928], faces: ['amun', 'mut', 'chons'] },
+  { key: 'esna', at: [228, 1065], river: [573, 1035], faces: ['chnum', 'menhit', 'neith'] },
+  { key: 'edfu', at: [972, 1170], river: [598, 1142], faces: ['horus', 'hathor', 'ihi'] },
+  { key: 'kom-ombo', at: [228, 1280], river: [642, 1246], faces: ['sobek', 'hathor', 'chons'] },
+  { key: 'elephantine', at: [972, 1385], river: [625, 1356], faces: ['chnum', 'satis', 'anuket'] },
+  { key: 'duat', at: [228, 640], faces: ['apophis', 'ammit', 'sokar'] },
+  { key: 'land', at: [972, 770], faces: ['bes', 'taweret', 'renenutet'] },
+  { key: 'fremde', at: [972, 130], faces: ['baal', 'anat', 'dedun'] },
+];
+
+const spots = SPOTS.map((spot) => {
+  const place = (places!.entries as Record<string, { label: string; tagline: string }>)[spot.key];
+  if (!place) throw new Error(`Nilkarte: Ort "${spot.key}" fehlt in mythologies.ts`);
+  const residents = persons.filter((p) => p.places!.includes(spot.key));
+  const faces = spot.faces.map((id) => {
+    if (!residents.some((p) => p.id === id)) throw new Error(`Nilkarte: "${id}" wohnt nicht in "${spot.key}"`);
+    return names.get(id)!;
+  });
+  return { ...spot, ...place, faces: new Intl.ListFormat('de').format(faces), count: residents.length };
+});
+
+/* ---------- Der Fluss, von Süden nach Norden ---------- */
+
+const SOURCE: Point = [655, 1500];
+const NILE: Curve[] = [
+  [[648, 1450], [618, 1410], [625, 1356]],
+  [[630, 1310], [652, 1290], [642, 1246]],
+  [[634, 1205], [600, 1190], [598, 1142]],
+  [[596, 1100], [576, 1080], [573, 1035]],
+  [[570, 990], [612, 975], [642, 928]],
+  [[672, 885], [730, 868], [708, 830]],
+  [[690, 800], [610, 808], [565, 812]],
+  [[512, 816], [494, 790], [497, 745]],
+  [[502, 690], [530, 645], [532, 588]],
+  [[534, 530], [578, 485], [584, 418]],
+  [[588, 390], [602, 360], [602, 322]],
+];
+const MOUTH: Point = [602, 326];
+const ARMS: Curve[] = [
+  [[588, 250], [470, 230], [432, 116]],
+  [[596, 250], [560, 200], [548, 96]],
+  [[608, 250], [640, 200], [662, 94]],
+  [[616, 250], [740, 230], [778, 114]],
+];
+const VALLEY = ribbon(SOURCE, NILE, (t) => 26 + 14 * t);
+const RIVER = ribbon(SOURCE, NILE, (t) => 9 + 5 * t);
+const DELTA = 'M602 372C560 330 440 220 384 128C430 96 500 92 548 84C590 78 630 76 662 82C716 88 780 96 826 124C768 220 646 330 602 372Z';
+const zigzag = (x: number, y: number, n: number) => `M${x} ${y}${'l9 -8l9 8'.repeat(n)}`;
+
+const PYRAMIDS = [
+  [452, 372, 46],
+  [505, 372, 34],
+  [414, 372, 24],
+] as const;
+const PALMS: [number, number, number][] = [
+  [462, 610, 1],
+  [440, 632, 0.8],
+  [560, 905, 0.9],
+  [536, 930, 0.75],
+  [530, 1190, 0.85],
+  [668, 1100, 0.85],
+];
+const PAPYRUS: [number, number, number][] = [
+  [500, 170, 1],
+  [518, 186, 0.8],
+  [604, 170, 1],
+  [622, 188, 0.8],
+  [708, 172, 1],
+  [692, 190, 0.8],
+];
+---
+
+<div class="place-map nile" style={`--ratio: ${WIDTH} / ${HEIGHT}`}>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+    {/* Mittelmeer */}
+    <defs>
+      <linearGradient id="nil-ufer">
+        <stop offset="0" stop-color="#000"></stop>
+        <stop offset=".2" stop-color="#fff"></stop>
+        <stop offset=".8" stop-color="#fff"></stop>
+        <stop offset="1" stop-color="#000"></stop>
+      </linearGradient>
+      <mask id="nil-meer"><rect width="1200" height="180" fill="url(#nil-ufer)"></rect></mask>
+    </defs>
+    <path mask="url(#nil-meer)" fill="#8fb6cf" d="M0 0H1200V96C1130 132 1040 88 950 116C900 134 866 138 826 124C780 96 716 88 662 82C630 76 590 78 548 84C500 92 430 96 384 128C340 146 290 104 210 118C130 132 60 92 0 108Z"></path>
+    <g fill="none" stroke="#27408b" stroke-width="3" stroke-linejoin="round" opacity=".55">
+      <path d={zigzag(360, 44, 5)}></path><path d={zigzag(560, 30, 5)}></path><path d={zigzag(730, 52, 5)}></path><path d={zigzag(470, 66, 4)}></path>
+    </g>
+
+    {/* Schwarzes Land: der schmale fruchtbare Streifen */}
+    <g fill="#bfd0a0"><path d={DELTA}></path><path d={VALLEY}></path></g>
+    <path fill="#8fb6cf" d="M500 492C478 482 446 488 440 504C436 520 470 528 494 520C508 514 512 500 500 492Z"></path>
+    <path fill="none" stroke="#8fb6cf" stroke-width="5" d="M498 508C516 520 522 540 530 566"></path>
+    <g fill="#8fb6cf" stroke="#0d5446" stroke-width="2">
+      {ARMS.map((arm) => <path d={ribbon(MOUTH, [arm], (t) => 10 - 3 * t)} />)}
+      <path d={RIVER}></path>
+    </g>
+    <path fill="#8fb6cf" d="M590 312H614V346H590Z"></path>
+
+    {/* Stromschnellen bei Assuan */}
+    <g fill="#c9a58c" stroke="#0d5446" stroke-width="2">
+      <path d="M612 1392l10-8 9 9-6 8zM632 1410l12-5 5 10-11 5zM618 1424l9-6 8 8-9 6zM640 1440l9-4 5 8-9 4z"></path>
+    </g>
+
+    {/* Leinen von den Karten zu den Städten */}
+    {spots.map(({ at, river }) => river && <path class="nile__lead" d={`M${at[0]} ${at[1]}H${at[0] < 600 ? river[0] - Math.abs(at[1] - river[1]) : river[0] + Math.abs(at[1] - river[1])}L${river[0]} ${river[1]}`} />)}
+
+    <g stroke="#0d5446" stroke-width="2.5" stroke-linejoin="round">
+      {PYRAMIDS.map(([x, y, s]) => (
+        <g>
+          <path fill="#e4cf95" d={`M${x - s} ${y}L${x} ${y - s * 1.25}L${x + s} ${y}Z`} />
+          <path fill="#c9a24a" d={`M${x} ${y - s * 1.25}L${x + s} ${y}H${x + s * 0.28}Z`} />
+        </g>
+      ))}
+      {/* Obelisk von Heliopolis */}
+      <path fill="#e4cf95" d="M676 326L680 252L688 238L696 252L700 326Z"></path><path fill="#c9962f" d="M680 252L688 238L696 252Z"></path><path fill="#e4cf95" d="M670 326H706V335H670Z"></path>
+      {/* Tempeltor von Karnak */}
+      <path transform="translate(22 6)" fill="#e4cf95" d="M690 948L697 884H733L737 912H755L759 884H795L802 948H759V924H733V948Z"></path>
+      <path transform="translate(22 6)" fill="#c9962f" d="M694 884H736V876H694ZM756 884H798V876H756ZM735 912H757V904H735Z"></path>
+    </g>
+    <g transform="translate(22 6)" fill="none" stroke="#b8432b" stroke-width="3"><path d="M708 876V850M784 876V850"></path><path fill="#b8432b" d="M708 852l16 5-16 5zM784 852l16 5-16 5z"></path></g>
+
+    {/* Palmen und Papyrus */}
+    <g fill="none" stroke-linecap="round">
+      {PALMS.map(([x, y, s]) => (
+        <g transform={`translate(${x} ${y}) scale(${s})`}>
+          <path stroke="#8a6a35" stroke-width="5" d="M0 0C3 -16 2 -30 -2 -44" />
+          <path stroke="#0d5446" stroke-width="4.5" d="M-2 -44C-14 -58 -26 -52 -30 -40M-2 -44C-10 -64 -20 -68 -30 -64M-2 -44C-2 -64 6 -72 14 -72M-2 -44C10 -58 22 -58 28 -50M-2 -44C10 -48 20 -42 24 -32" />
+        </g>
+      ))}
+      {PAPYRUS.map(([x, y, s]) => (
+        <g transform={`translate(${x} ${y}) scale(${s})`}>
+          <path stroke="#0d5446" stroke-width="3" d="M0 0C-1 -14 0 -24 0 -32" />
+          <path fill="#1d9a86" stroke="#0d5446" stroke-width="2" d="M0 -32C-6 -40 -12 -46 -15 -54C-6 -58 6 -58 15 -54C12 -46 6 -40 0 -32Z" />
+        </g>
+      ))}
+    </g>
+
+    {/* Boot unterwegs nach Süden: Der Wind weht vom Meer, deshalb mit Segel */}
+    <g transform="translate(556 672)" stroke="#0d5446" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#fbf6e8" d="M-2 -8V-62C20 -58 30 -34 26 -12Z"></path><path fill="none" d="M-2 0V-66"></path>
+      <path fill="#c9962f" d="M-42 -18C-38 6 -18 12 0 12S38 6 44 -20C36 -8 20 -2 0 -2S-34 -6 -42 -18Z"></path>
+    </g>
+
+    {/* Krokodil bei Kom Ombo */}
+    <path transform="translate(742 1262)" fill="#5f8a4f" stroke="#0d5446" stroke-width="2.5" stroke-linejoin="round" d="M-62 6C-46 -8 -34 -12 -18 -12L-12 -20L-4 -13L4 -20L11 -13L19 -20L26 -12C38 -11 46 -10 54 -14C64 -12 78 -6 96 -4C98 0 96 3 92 4L60 5C52 8 42 9 34 9L38 18H26L22 10H-14L-12 19H-24L-26 9C-40 8 -52 8 -62 6Z"></path>
+    <circle cx="794" cy="1254" r="2.6" fill="#14261f"></circle>
+
+    {/* Im Osten geht die Sonne auf, im Westen unter */}
+    <g transform="translate(1140 462)">
+      <circle r="27" fill="#c9962f" stroke="#0d5446" stroke-width="2.5"></circle>
+      <path fill="none" stroke="#c9962f" stroke-width="4" stroke-linecap="round" d="M0 -38V-52M-27 -27L-37 -37M27 -27L37 -37M-38 0H-52M38 0H52M-27 27L-37 37M27 27L37 37M0 38V52"></path>
+    </g>
+    <g transform="translate(228 546)">
+      <path fill="#b8432b" stroke="#0d5446" stroke-width="2.5" d="M-30 0A30 30 0 0 1 30 0Z"></path>
+      <path stroke="#0d5446" stroke-width="3" stroke-linecap="round" d="M-62 0H62"></path>
+    </g>
+
+    {spots.map(({ river }) => river && <circle class="nile__city" cx={river[0]} cy={river[1]} r="9" />)}
+  </svg>
+
+  <ol class="place-map__places">
+    {
+      spots.map((s) => (
+        <li style={`left: ${(s.at[0] / WIDTH) * 100}%; top: ${(s.at[1] / HEIGHT) * 100}%`}>
+          <a class:list={['world', s.key === 'duat' && 'world--night']} href={placeUrl(s.key)}>
+            <strong>{s.label}</strong>
+            <span>{s.tagline}</span>
+            <span class="world__faces">{s.faces}</span>
+            <span class="world__count">{s.count} Figuren</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<div class="mx-auto mt-12 grid max-w-4xl gap-x-12 gap-y-4 leading-relaxed text-stone-700 md:grid-cols-2">
+  <p>
+    <b class="text-brand">Dieselben Götter, andere Eltern:</b> In Theben ist Chons der Sohn von Amun und Mut, in Kom Ombo
+    der von Sobek und Hathor. Jede Stadt zeigt hier ihre eigene Fassung. Alle zusammen stehen im gemeinsamen Stammbaum.
+  </p>
+  <p>
+    <b class="text-brand">Oben ist unten:</b> Der Nil fließt von Süden nach Norden, auf dieser Karte also aufwärts. Für die
+    Ägypter lag Oberägypten deshalb im Süden, dort, wo das Wasser herkommt.
+  </p>
+</div>

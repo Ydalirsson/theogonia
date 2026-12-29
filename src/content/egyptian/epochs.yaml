@@ -1,0 +1,259 @@
+# Zeitstrahl der ägyptischen Mythologie, Aufbau wie in greek/epochs.yaml. Antike Chronisten, die Mythen datieren, gibt es
+# hier nicht. Jahreszahlen der historischen Zeit sind heutige Schätzungen und stehen deshalb als Worte unter `when`.
+
+urwasser:
+  order: 1
+  title: Vor dem ersten Morgen
+  short: Urwasser
+  span: vor der Zeit
+  text: Am Anfang gibt es nur dunkles Wasser. Wie daraus die Welt wird, erzählt jede große Stadt anders, und jede stellt ihren eigenen Gott an den Anfang.
+  events:
+    - title: Acht Wesen treiben im Dunkeln
+      text: "In Hermopolis sind es vier Paare: Wasser, Endlosigkeit, Finsternis und Verborgenes. Sie haben Frosch- und Schlangenköpfe und warten."
+      when: bevor es Licht gibt
+      figures: [nun, naunet, heh, hauhet, kek, kauket, amun, amaunet]
+      source: Sargtexte, Spruch 76; Inschriften aus Theben
+    - title: Ein Hügel taucht auf
+      text: In Heliopolis steht Atum plötzlich auf dem ersten trockenen Fleck. Ein Reiher landet neben ihm, und sein Schrei ist das erste Geräusch.
+      when: der erste Augenblick
+      figures: [atum, benu]
+      source: Pyramidentexte, Spruch 600 (§ 1652)
+    - title: Ptah denkt sich die Welt aus
+      text: In Memphis war Ptah noch früher da. Er plant alles im Herzen und spricht es aus. Auch Atum ist nur einer seiner Gedanken.
+      when: in Memphis noch vor Atum
+      figures: [ptah, atum, tatenen]
+      source: Schabaka-Stein, Zeile 48–61
+    - title: Neith spricht sieben Worte
+      text: In Esna erschafft eine Göttin die Welt, ganz allein. Aus ihr kommt die Sonne und auch deren schlimmster Feind.
+      when: in Esna vor allen anderen
+      figures: [neith, re, apophis]
+      source: Tempelinschriften aus Esna
+
+trennung:
+  order: 2
+  title: Himmel und Erde trennen sich
+  short: Erste Götter
+  span: die ersten Generationen
+  text: Aus einem werden zwei, aus zweien vier. Damit überhaupt Platz zum Leben ist, muss jemand den Himmel hochheben.
+  events:
+    - title: Atum bekommt Zwillinge
+      text: "Er spuckt oder niest sie aus: Schu ist die Luft, Tefnut die Feuchtigkeit."
+      when: eine Generation nach Atum
+      figures: [atum, schu, tefnut]
+      source: Pyramidentexte, Spruch 527 (§ 1248) und Spruch 600 (§ 1652)
+    - title: Schu hebt den Himmel hoch
+      text: Seine Kinder Geb und Nut liegen eng umschlungen da. Er stemmt sich dazwischen, seitdem berühren sich Erde und Himmel nur noch am Horizont.
+      when: zwei Generationen nach Atum
+      figures: [schu, geb, nut]
+      source: Sargtexte, Spruch 76
+    - title: Aus Tränen werden Menschen
+      text: "Das Auge des Sonnengottes weint, und die Tropfen verwandeln sich. Auf Ägyptisch klingen „Träne“ und „Mensch“ fast gleich."
+      when: als das Auge zu Atum zurückkehrt
+      figures: [atum, re]
+      source: Papyrus Bremner-Rhind, 26,21–29,6
+    - title: Chnum setzt sich an die Töpferscheibe
+      text: "In Esna erzählt man es anders: Dort formt Chnum jeden Menschen einzeln aus Lehm, mit Knochen, Adern und Haut."
+      when: bis heute bei jeder Geburt
+      figures: [chnum, heket]
+      source: Tempelinschriften aus Esna
+
+sonnenkoenig:
+  order: 3
+  title: Der Sonnengott regiert die Erde
+  short: König Re
+  span: als Götter und Menschen zusammenlebten
+  text: Re ist der erste König. Er wohnt unter den Menschen, wird alt und fängt an zu zittern.
+  events:
+    - title: Das Auge der Sonne läuft davon
+      text: Tefnut streitet mit ihrem Vater und zieht als Löwin nach Nubien. Thot verkleidet sich als Affe und lockt sie mit Geschichten zurück.
+      when: während Res Herrschaft
+      figures: [tefnut, re, thot, schu]
+      source: Mythos vom Sonnenauge (Papyrus Leiden I 384)
+    - title: Isis erfährt den geheimen Namen
+      text: Aus Erde und dem Speichel des alten Re formt sie eine Schlange, die ihn beißt. Heilen will sie ihn nur, wenn er ihr seinen wahren Namen verrät.
+      when: als Re alt wird
+      figures: [isis, re]
+      source: Papyrus Turin 1993
+    - title: Die Menschheit entgeht knapp dem Ende
+      text: Die Menschen verschwören sich. Re schickt sein Auge als Löwin, und sie hört nicht mehr auf zu töten. Siebentausend Krüge rot gefärbtes Bier machen sie betrunken und retten den Rest.
+      when: nach der Verschwörung
+      figures: [sachmet, hathor, re, nun]
+      source: Buch von der Himmelskuh, Teil 1
+    - title: Re verlässt die Erde
+      text: Müde steigt er auf den Rücken von Nut, die sich in eine Kuh verwandelt. Schu stützt sie, und Thot vertritt Re nachts als Mond.
+      when: danach
+      figures: [re, nut, schu, thot]
+      source: Buch von der Himmelskuh, Teil 2–4
+
+osiris:
+  order: 4
+  title: Osiris wird ermordet
+  short: Der Mord
+  span: die Herrschaft von Osiris
+  text: Den Thron erben erst Schu, dann Geb, dann Osiris. Eine zusammenhängende Fassung dieser Geschichte hat nur der Grieche Plutarch aufgeschrieben.
+  events:
+    - title: Fünf Tage extra
+      text: Nut darf an keinem Tag des Jahres gebären. Thot gewinnt dem Mond beim Brettspiel fünf neue Tage ab, und an jedem kommt ein Kind zur Welt.
+      when: an den letzten fünf Tagen des Jahres
+      figures: [nut, thot, osiris, haroeris, seth, isis, nephthys]
+      source: Plutarch, Über Isis und Osiris 12
+    - title: Eine Truhe nach Maß
+      text: Seth lädt zum Fest und verspricht eine kostbare Truhe dem, der genau hineinpasst. Als Osiris sich hineinlegt, schlagen 72 Verschwörer den Deckel zu und werfen sie in den Nil.
+      when: im 28. Jahr seiner Herrschaft, nach Plutarch
+      figures: [seth, osiris]
+      source: Plutarch, Über Isis und Osiris 13
+    - title: Isis sucht und findet ihn
+      text: Die Truhe ist bis Byblos getrieben und in einen Baum eingewachsen. Isis holt sie zurück, doch Seth entdeckt den Toten und zerreißt ihn in vierzehn Teile.
+      when: in den Monaten danach
+      figures: [isis, osiris, seth]
+      source: Plutarch, Über Isis und Osiris 14–18
+    - title: Die erste Mumie
+      text: Isis und Nephthys sammeln die Teile ein, Anubis wickelt sie zusammen. Osiris lebt wieder, aber nur noch im Reich der Toten. Vorher zeugt er mit Isis noch einen Sohn.
+      when: bevor er ins Totenreich geht
+      figures: [anubis, isis, nephthys, osiris, horus]
+      source: Pyramidentexte, Spruch 366 (§ 632–633); Plutarch, Über Isis und Osiris 18
+
+streit:
+  order: 5
+  title: Horus gegen Seth
+  short: Der Streit
+  span: achtzig Jahre
+  text: Wem gehört der Thron, dem Sohn oder dem Bruder? Das Göttergericht kann sich nicht entscheiden, und so versuchen es beide mit Kraft und Tricks.
+  events:
+    - title: Ein Kind im Schilf
+      text: Isis versteckt Horus in den Sümpfen des Deltas. Als ihn ein Skorpion sticht, schreit sie so laut, dass die Sonne stehen bleibt, bis Thot ihn geheilt hat.
+      when: in seiner Kindheit
+      figures: [horus, isis, thot, wadjet]
+      source: Metternichstele
+    - title: Neith schreibt einen Brief
+      text: "Sie verlangt: Horus soll König sein. Seth soll das Doppelte seines Besitzes bekommen und dazu Anat und Astarte. Sonst lasse sie den Himmel einstürzen."
+      when: zu Beginn des Prozesses
+      figures: [neith, banebdjedet, seth, anat, astarte]
+      source: Der Streit zwischen Horus und Seth 2–3
+    - title: Zwei Nilpferde
+      text: Beide verwandeln sich und wollen drei Monate unter Wasser bleiben. Isis wirft eine Harpune, trifft erst den eigenen Sohn und lässt dann aus Mitleid ihren Bruder laufen.
+      when: im Lauf der achtzig Jahre
+      figures: [horus, seth, isis]
+      source: Der Streit zwischen Horus und Seth 8–9
+    - title: Horus verliert seine Augen
+      text: Seth reißt sie ihm aus und vergräbt sie. Hathor heilt ihn mit Gazellenmilch. Das heile Auge, Udjat, wird zum beliebtesten Amulett Ägyptens.
+      when: kurz darauf
+      figures: [horus, seth, hathor]
+      source: Der Streit zwischen Horus und Seth 10
+    - title: Ein Brief aus dem Totenreich
+      text: Osiris droht, seine Boten zu schicken, wenn sein Sohn kein Recht bekommt. Das wirkt sofort. Horus wird König, und Seth darf bei Re als Donner am Himmel brüllen.
+      when: nach achtzig Jahren
+      figures: [osiris, horus, seth, re]
+      source: Der Streit zwischen Horus und Seth 14–16
+
+koenige:
+  order: 6
+  title: Pharaonen, Kinder der Götter
+  short: Pharaonen
+  span: ab etwa 3000 v. Chr.
+  text: Ab hier lässt sich vieles datieren. Jeder König ist Horus auf dem Thron, und manche werden ihren göttlichen Vater sehr genau benennen.
+  events:
+    - title: Menschen übernehmen den Thron
+      text: In einer Königsliste stehen erst Götter mit Regierungszeiten von vielen Hundert Jahren, dann Halbgötter, dann König Menes. Ein Bruch dazwischen ist nicht erkennbar.
+      when: um 3000 v. Chr.
+      figures: [horus, thot, maat]
+      source: Turiner Königspapyrus
+    - title: Imhotep baut die erste Pyramide
+      text: Er stapelt für König Djoser sechs Stufen übereinander. Zweitausend Jahre später verehrt man ihn als Gott.
+      when: um 2650 v. Chr.
+      figures: [imhotep, ptah]
+      source: Sockel einer Djoser-Statue aus Sakkara; Hungersnotstele auf Sehel
+    - title: Drillinge vom Sonnengott
+      text: Rededjet bringt drei künftige Könige zur Welt. Tatsächlich ließen die Herrscher der 5. Dynastie eigene Sonnentempel bauen.
+      when: um 2500 v. Chr.
+      figures: [rededjet, rededjets-soehne, re, isis, nephthys, mesechenet, heket, chnum]
+      source: Papyrus Westcar 9–11
+    - title: Hatschepsut, Tochter des Amun
+      text: Eine Frau wird Pharao und lässt ihre göttliche Zeugung an die Tempelwand malen.
+      when: um 1470 v. Chr.
+      figures: [hatschepsut, amun, chnum, heket]
+      source: Tempel der Hatschepsut in Deir el-Bahari, Geburtshalle
+    - title: Die Sphinx verspricht eine Krone
+      text: Ein Prinz schläft in ihrem Schatten ein. Er soll sie vom Sand befreien, dann werde er König. Er wird es, als Thutmosis IV.
+      when: um 1400 v. Chr.
+      figures: [harmachis, hauron]
+      source: Traumstele zwischen den Pranken der Sphinx
+    - title: Ein König schafft die Götter ab
+      text: Echnaton lässt nur noch Aton gelten. Es hält keine zwanzig Jahre, dann stellt Tutanchamun alles wieder her.
+      when: um 1350 v. Chr.
+      figures: [aton, amun, mnevis]
+      source: Grenzstelen von Amarna; Restaurationsstele des Tutanchamun
+
+nacht:
+  order: 7
+  title: Was jede Nacht geschieht
+  short: Jede Nacht
+  span: jeden Tag von vorn
+  text: Für die Ägypter war die Schöpfung nie abgeschlossen. Zwölf Stunden lang fährt die Sonne durch die Unterwelt, und nie steht sicher fest, dass sie ankommt.
+  events:
+    - title: Die Sonne geht unter
+      text: Re ist alt geworden und trägt nun einen Widderkopf. Im Westen fährt seine Barke in die Erde ein, oder Nut verschluckt ihn.
+      when: erste Stunde der Nacht
+      figures: [re, amentet, nut, aker]
+      source: Amduat, erste Stunde; Nutbuch
+    - title: Re trifft Osiris
+      text: In der tiefsten Finsternis werden beide für einen Moment eins. Davon bekommt die Sonne neue Kraft, und die Toten erwachen.
+      when: sechste Stunde, Mitternacht
+      figures: [re, osiris, nun]
+      source: Amduat, sechste Stunde
+    - title: Apophis greift an
+      text: Die Schlange hat das Wasser ausgetrunken, die Barke sitzt fest. Isis lähmt sie mit Zaubern, Selket fesselt sie. In anderen Texten stößt Seth ihr den Speer in den Leib.
+      when: siebte Stunde
+      figures: [apophis, seth, isis, selket, mehen]
+      source: Amduat, siebte Stunde; Totenbuch, Spruch 108
+    - title: Das Herz auf der Waage
+      text: Vor Osiris wird jeder Tote geprüft. Anubis wiegt, Thot schreibt, Ammit wartet.
+      when: nach dem Tod jedes Menschen
+      figures: [osiris, anubis, thot, maat, ammit, totenrichter]
+      source: Totenbuch, Spruch 125
+    - title: Der Skarabäus schiebt die Sonne hoch
+      text: Re ist wieder jung und heißt jetzt Chepri. Schu hebt ihn an den Himmel, und der Tag beginnt.
+      when: zwölfte Stunde, Sonnenaufgang
+      figures: [chepri, re, schu]
+      source: Amduat, zwölfte Stunde
+
+ende:
+  order: 8
+  title: Alles wird wieder Wasser
+  short: Das Ende
+  span: nach Millionen von Jahren
+  text: Auch die Ägypter kannten ein Ende. Sie sprachen nur selten davon.
+  events:
+    - title: Atum nimmt alles zurück
+      text: Er wird die Welt zerstören und wieder zu Urwasser machen. Übrig bleiben nur er und Osiris, verwandelt in Schlangen, die kein Mensch kennt und kein Gott sieht.
+      when: am Ende der Zeit
+      figures: [atum, osiris, nun]
+      source: Totenbuch, Spruch 175
+
+stille:
+  order: 9
+  title: Die Tempel verstummen
+  short: Letzte Zeichen
+  span: 391 bis 1822 n. Chr.
+  text: Nach über 3000 Jahren bringt das Christentum die Tempel zum Schweigen. Danach kann vierzehn Jahrhunderte lang niemand mehr lesen, was an ihren Wänden steht.
+  events:
+    - title: Das Serapeum fällt
+      text: Christen zerstören den Tempel des Serapis in Alexandria, einen der berühmtesten der antiken Welt.
+      when: um 391 n. Chr.
+      figures: [serapis]
+      source: Rufinus, Kirchengeschichte 11.23
+    - title: Die letzten Hieroglyphen
+      text: Ein Priester namens Esmet-Achom ritzt in Philae eine Inschrift für den nubischen Gott Mandulis. Eine jüngere kennt man nicht.
+      when: 24. August 394 n. Chr.
+      figures: [mandulis, isis]
+      source: Inschrift des Esmet-Achom auf Philae
+    - title: Isis verliert ihren Tempel
+      text: Auf der Insel Philae wird sie noch verehrt, als Rom schon lange christlich ist. Dann lässt Kaiser Justinian auch diesen Tempel schließen.
+      when: um 535 n. Chr.
+      figures: [isis, osiris]
+      source: Prokop, Perserkriege 1.19
+    - title: Jemand kann es wieder lesen
+      text: Jean-François Champollion entziffert die Hieroglyphen mithilfe des Steins von Rosette. Seitdem erzählen die alten Götter wieder selbst.
+      when: "1822"
+      figures: [thot, seschat]
+      source: Champollion, Brief an M. Dacier

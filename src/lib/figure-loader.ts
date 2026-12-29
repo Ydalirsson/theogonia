@@ -23,18 +23,26 @@ function placeOf(entry: string): { mythology: string; category: string } {
   return { mythology, category };
 }
 
-/** Ort aus der Datei oder von der Gruppe; Mythologien ohne Orte haben keinen. */
-function worldOf(entry: string, mythology: string, category: string, given: unknown): string | undefined {
+/** Orte aus der Datei oder von der Gruppe; Mythologien ohne Orte haben keine. */
+function homesOf(entry: string, mythology: string, category: string, data: Record<string, unknown>): string[] | undefined {
   const { places, categories } = MYTHOLOGIES[mythology as MythologyKey] as Mythology;
+  // Auch einzelne Verwandtschaftsangaben können zu einem Ort gehören.
+  const told = [data.parentage, data.partners].flatMap((list) =>
+    Array.isArray(list) ? list.flatMap((item: { place?: unknown }) => item.place ?? []) : [],
+  );
   if (!places) {
-    if (given) throw new Error(`${entry}: „place“ gibt es nur, wenn die Mythologie in mythologies.ts Orte hat`);
+    if (data.place || told.length > 0) {
+      throw new Error(`${entry}: „place“ gibt es nur, wenn die Mythologie in mythologies.ts Orte hat`);
+    }
     return undefined;
   }
-  const place = given ?? categories[category]!.place;
-  if (typeof place !== 'string' || !Object.hasOwn(places.entries, place)) {
-    throw new Error(`${entry}: „place: ${place ?? '(fehlt)'}“ ist kein Ort. Erlaubt: ${Object.keys(places.entries).join(', ')}`);
+  const homes = [data.place ?? categories[category]!.place ?? '(fehlt)'].flat();
+  for (const place of [...homes, ...told]) {
+    if (typeof place !== 'string' || !Object.hasOwn(places.entries, place)) {
+      throw new Error(`${entry}: „place: ${place}“ ist kein Ort. Erlaubt: ${Object.keys(places.entries).join(', ')}`);
+    }
   }
-  return place;
+  return homes as string[];
 }
 
 export function figureLoader(base: string): Loader {
@@ -71,7 +79,7 @@ export function figureLoader(base: string): Loader {
           }
           const entry = relative(resolve(base), figure.filePath!).split(sep).join('/');
           const { mythology, category } = placeOf(entry);
-          const place = worldOf(entry, mythology, category, figure.data.place);
+          const place = homesOf(entry, mythology, category, figure.data);
           return context.parseData({ ...figure, data: { ...figure.data, mythology, category, ...(place && { place }) } });
         },
       }),

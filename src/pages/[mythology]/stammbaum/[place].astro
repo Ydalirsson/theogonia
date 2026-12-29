@@ -10,7 +10,7 @@ export async function getStaticPaths() {
     const { slug, places }: Mythology = MYTHOLOGIES[mythology];
     if (!places) return [];
     const { persons } = await loadFamily(mythology);
-    const inhabited = Object.keys(places.entries).filter((place) => persons.some((p) => p.place === place));
+    const inhabited = Object.keys(places.entries).filter((place) => persons.some((p) => p.places?.includes(place)));
     return [...inhabited, 'alles'].map((place) => ({ params: { mythology: slug, place }, props: { mythology, place } }));
   });
   return (await Promise.all(paths)).flat();

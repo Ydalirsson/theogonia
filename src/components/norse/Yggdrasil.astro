@@ -6,12 +6,12 @@
 import { loadFamily } from '../../lib/data';
 import { MYTHOLOGIES } from '../../lib/mythologies';
 import { urlsFor } from '../../lib/url';
-import { curvePath, ribbon, sample, type Curve, type Point } from './ribbon';
+import { curvePath, ribbon, sample, type Curve, type Point } from '../ribbon';
 
 const { figureUrl, placeUrl } = urlsFor('norse');
 const { places } = MYTHOLOGIES.norse;
 const family = await loadFamily('norse');
-const placeOf = new Map(family.persons.map((p) => [p.id, p.place!]));
+const placeOf = new Map(family.persons.map((p) => [p.id, p.places![0]!]));
 
 const [WIDTH, HEIGHT] = [1200, 1040];
 /** Mitte jeder Welt auf der Karte, von oben nach unten; in dieser Reihenfolge stehen sie auch auf dem Handy. */
@@ -30,7 +30,7 @@ const POSITIONS: Record<string, Point> = {
 const worlds = Object.entries(POSITIONS).map(([key, at]) => {
   const place = places!.entries[key];
   if (!place) throw new Error(`Yggdrasil: Ort "${key}" fehlt in mythologies.ts`);
-  return { key, at, ...place, count: family.persons.filter((p) => p.place === key).length };
+  return { key, at, ...place, count: family.persons.filter((p) => p.places!.includes(key)).length };
 });
 
 /* ---------- Verwandtschaft zwischen den Welten ---------- */
@@ -119,7 +119,7 @@ const CREATURES = [
 ] as const;
 ---
 
-<div class="yggdrasil">
+<div class="place-map yggdrasil" style={`--ratio: ${WIDTH} / ${HEIGHT}`}>
   <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
     <g class="yggdrasil__outline">{WOOD.map((d) => <path d={d} />)}</g>
     <g class="yggdrasil__wood">{WOOD.map((d) => <path d={d} />)}</g>
@@ -180,7 +180,7 @@ const CREATURES = [
     }
   </ul>
 
-  <ol class="yggdrasil__worlds">
+  <ol class="place-map__places">
     {
       worlds.map((w) => (
         <li style={`left: ${(w.at[0] / WIDTH) * 100}%; top: ${(w.at[1] / HEIGHT) * 100}%`}>
@@ -201,6 +201,18 @@ const CREATURES = [
       ))
     }
   </ol>
+</div>
+
+<div class="mx-auto mt-10 grid max-w-4xl gap-x-12 gap-y-4 leading-relaxed text-stone-700 md:grid-cols-2">
+  <p>
+    <b class="text-brand">Blaue Bänder</b> zeigen Verwandtschaft zwischen den Welten, je dicker, desto enger. Die
+    Götter und ihre Feinde, die Riesen, sind am engsten verwandt.
+  </p>
+  <p>
+    <b class="text-brand">Neun Welten</b> erwähnen schon die Lieder. Welche es sind, zählt aber keine Quelle auf,
+    dies ist die heute übliche Liste. Für den Platz einer Figur zählt ihre Herkunft: Loki steht deshalb bei den
+    Riesen, obwohl er in Asgard lebt.
+  </p>
 </div>
 
 {/* Beim Zeigen auf eine Welt bleiben nur ihre eigenen Bänder kräftig. */}

@@ -1,0 +1,133 @@
+# Quellen der ägyptischen Mythologie. Der Schlüssel ist die ID, auf die Figuren mit `source:` verweisen.
+# `year` ist nur ein Näherungswert für die chronologische Sortierung (negativ = v. Chr.).
+#
+# Zählung: Pyramidentexte nach Sprüchen und Paragrafen (Sethe), Sargtexte nach de Buck, Totenbuch nach Sprüchen, Papyri nach
+# Kolumne und Zeile, Plutarch nach Kapiteln. Göttertriaden der einzelnen Städte kennen wir aus Inschriften, die über
+# Jahrhunderte entstanden sind; sie stehen je Stadt als eine Quelle hier.
+pyramidentexte:
+  title: Pyramidentexte
+  date: ab etwa 2350 v. Chr.
+  year: -2350
+sargtexte:
+  title: Sargtexte
+  date: ab etwa 2100 v. Chr.
+  year: -2100
+medinet-madi:
+  title: Tempelinschriften aus Medinet Madi
+  label: Medinet Madi
+  date: ab etwa 1800 v. Chr.
+  year: -1800
+westcar:
+  title: Papyrus Westcar
+  date: Abschrift um 1600 v. Chr.
+  year: -1600
+totenbuch:
+  title: Totenbuch
+  date: ab etwa 1550 v. Chr.
+  year: -1550
+deir-el-bahari:
+  title: Tempel der Hatschepsut in Deir el-Bahari
+  label: Deir el-Bahari
+  date: um 1470 v. Chr.
+  year: -1470
+theben:
+  title: Inschriften aus Theben
+  label: Theben
+  date: ab etwa 1450 v. Chr.
+  year: -1450
+memphis:
+  title: Inschriften aus Memphis
+  label: Memphis
+  date: ab etwa 1400 v. Chr.
+  year: -1400
+heliopolis:
+  title: Inschriften aus Heliopolis
+  label: Heliopolis
+  date: ab etwa 1390 v. Chr.
+  year: -1390
+himmelskuh:
+  title: Buch von der Himmelskuh
+  label: Buch von der Himmelskuh
+  date: um 1330 v. Chr.
+  year: -1330
+nutbuch:
+  title: Nutbuch
+  date: um 1290 v. Chr.
+  year: -1290
+abydos:
+  title: Inschriften aus Abydos und Umgebung
+  label: Abydos
+  date: ab etwa 1280 v. Chr.
+  year: -1280
+deir-el-medina:
+  title: Gedenksteine aus Deir el-Medina
+  label: Deir el-Medina
+  date: um 1250 v. Chr.
+  year: -1250
+horus-und-seth:
+  title: Der Streit zwischen Horus und Seth
+  label: Streit der Götter
+  date: um 1145 v. Chr.
+  year: -1145
+bubastis:
+  title: Inschriften aus Bubastis
+  label: Bubastis
+  date: ab etwa 900 v. Chr.
+  year: -900
+schabaka-stein:
+  title: Schabaka-Stein
+  date: um 710 v. Chr.
+  year: -710
+mendes:
+  title: Inschriften aus Mendes
+  label: Mendes
+  date: ab etwa 600 v. Chr.
+  year: -600
+hermopolis:
+  title: Inschriften aus Hermopolis
+  label: Hermopolis
+  date: ab etwa 550 v. Chr.
+  year: -550
+bremner-rhind:
+  title: Papyrus Bremner-Rhind
+  date: um 310 v. Chr.
+  year: -310
+elephantine:
+  title: Tempelinschriften aus Elephantine
+  label: Elephantine
+  date: "ab dem Neuen Reich, meist ab 300 v. Chr."
+  year: -300
+alexandria:
+  title: Inschriften aus Alexandria
+  label: Alexandria
+  date: ab etwa 280 v. Chr.
+  year: -280
+edfu:
+  title: Tempelinschriften aus Edfu
+  label: Edfu
+  date: "237–57 v. Chr."
+  year: -237
+hungersnotstele:
+  title: Hungersnotstele auf Sehel
+  date: um 190 v. Chr.
+  year: -190
+kom-ombo:
+  title: Tempelinschriften aus Kom Ombo
+  label: Kom Ombo
+  date: ab etwa 150 v. Chr.
+  year: -150
+dendera:
+  title: Tempelinschriften aus Dendera
+  label: Dendera
+  date: ab 54 v. Chr.
+  year: -54
+esna:
+  title: Tempelinschriften aus Esna
+  label: Esna
+  date: "1.–3. Jahrhundert n. Chr."
+  year: 100
+plutarch:
+  author: Plutarch
+  title: Über Isis und Osiris
+  date: um 120 n. Chr.
+  year: 120

@@ -4,7 +4,6 @@ import FullscreenGraph from '../../../components/graph/FullscreenGraph.astro';
 import { MAPS } from '../../../components/homes';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { MYTHOLOGIES, mythologyPaths, type Mythology, type MythologyKey } from '../../../lib/mythologies';
-import { runes } from '../../../lib/scripts';
 import { urlsFor } from '../../../lib/url';
 
 export const getStaticPaths = mythologyPaths;
@@ -14,7 +13,7 @@ interface Props {
 }
 
 const { mythology } = Astro.props;
-const { places, center }: Mythology = MYTHOLOGIES[mythology];
+const { places, center, backdrop }: Mythology = MYTHOLOGIES[mythology];
 const { placeUrl } = urlsFor(mythology);
 const Map = MAPS[mythology];
 ---
@@ -23,13 +22,11 @@ const Map = MAPS[mythology];
   places && Map ? (
     <BaseLayout mythology={mythology} title={places.map}>
       <Fragment slot="band">
-        <span class="backdrop-word" aria-hidden="true" lang="non">
-          {runes('Yggdrasill').join('')}
-        </span>
+        <span class="backdrop-word" aria-hidden="true" lang={backdrop.lang}>{places.backdrop}</span>
         <div class="relative mx-auto max-w-6xl px-4 pt-8 pb-10">
           <h1 class="font-display text-5xl leading-none sm:text-7xl">{places.map}</h1>
           <p class="mt-4 max-w-xl text-lg leading-relaxed">
-            Der Weltenbaum trägt neun Welten, und jede hat ihren eigenen Stammbaum. Wähle eine aus.
+            {places.intro}
           </p>
           <a
             href={placeUrl('alles')}
@@ -41,17 +38,6 @@ const Map = MAPS[mythology];
       </Fragment>
       <div class="mx-auto max-w-6xl px-4 pt-6 pb-16">
         <Map />
-        <div class="mx-auto mt-10 grid max-w-4xl gap-x-12 gap-y-4 leading-relaxed text-stone-700 md:grid-cols-2">
-          <p>
-            <b class="text-brand">Blaue Bänder</b> zeigen Verwandtschaft zwischen den Welten, je dicker, desto enger. Die
-            Götter und ihre Feinde, die Riesen, sind am engsten verwandt.
-          </p>
-          <p>
-            <b class="text-brand">Neun Welten</b> erwähnen schon die Lieder. Welche es sind, zählt aber keine Quelle auf,
-            dies ist die heute übliche Liste. Für den Platz einer Figur zählt ihre Herkunft: Loki steht deshalb bei den
-            Riesen, obwohl er in Asgard lebt.
-          </p>
-        </div>
       </div>
     </BaseLayout>
   ) : (

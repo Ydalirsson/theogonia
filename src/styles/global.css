@@ -109,6 +109,34 @@
   unicode-range: U+16A0-16F8;
 }
 
+@font-face {
+  font-family: 'Macondo';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/macondo-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/*
+ * Hieroglyphen: Der ganze Satz ist groß (390 KB) und wird nur geladen, wenn ein Zeichen in der kleinen Datei fehlt. Sie
+ * enthält die Zeichen, die in den Figurendateien vorkommen, und hat Vorrang, weil sie zuletzt steht.
+ */
+@font-face {
+  font-family: 'Noto Sans Egyptian Hieroglyphs';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-egyptian-hieroglyphs-400-normal.woff2') format('woff2');
+  unicode-range: U+13000-1345F;
+}
+
+@font-face {
+  font-family: 'Noto Sans Egyptian Hieroglyphs';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/noto-sans-egyptian-hieroglyphs-used-400-normal.woff2') format('woff2');
+  unicode-range: U+1303C, U+13077, U+13079, U+1308B, U+13093, U+1309D, U+130A7, U+130BB, U+130C0, U+130C3, U+130D2, U+130DD, U+130DE, U+130E3, U+130E7, U+130E9, U+130EC, U+130ED, U+13102, U+1310B, U+1311C, U+1311D, U+1311F, U+13121, U+13124, U+13125, U+1313F, U+13143, U+13150, U+13153, U+13158, U+1315D, U+13163, U+13168, U+1316D, U+13171, U+13184, U+13187, U+1318B, U+1318F, U+13191, U+13197, U+13199, U+131A3, U+131B7, U+131C5, U+131CB, U+131CD, U+131D1, U+131D3, U+131E0, U+131EC, U+131EE, U+131EF, U+131F3, U+131FA, U+131FC, U+131FE, U+13209, U+1320C, U+1320E, U+13210, U+13216, U+13217, U+13219, U+1321E, U+13260, U+13261, U+1327B, U+13283, U+13296, U+132A8, U+132AA, U+132B5, U+132B9, U+132BD, U+132C0, U+132C7, U+132CA, U+132CB, U+132F4, U+132F7, U+13302, U+13333, U+13334, U+13338, U+1333B, U+13343, U+13358, U+1336F, U+1337F, U+13394, U+1339B, U+1339F, U+133A1, U+133AF, U+133B8, U+133BC, U+133C2, U+133C3, U+133CC, U+133CE, U+133CF, U+133E0, U+133E4, U+133ED, U+133FA, U+133FB, U+133FC, U+133FD, U+133FE, U+133FF, U+13400, U+13401, U+13402, U+1340D, U+13411, U+13419, U+1342A;
+}
+
 @theme {
   /*
    * Caesar Dressing sieht aus wie ein Tavernenschild und steht nur in Überschriften und auf der Amphore. Sie kennt
@@ -229,6 +257,61 @@
   bottom: 0;
   font-size: clamp(4.5rem, 15vw, 12.5rem);
   -webkit-text-stroke: 0.035em;
+}
+
+/*
+ * Ägyptisch: Malachitgrün auf Papyrus. Grün stand für Wachstum und Wiedergeburt, Osiris hat deshalb grüne Haut. Die drei
+ * Gruppenfarben Lapislazuli, Türkis und Gold sind auf Farbsehschwäche geprüft.
+ */
+[data-mythology='egyptian'] {
+  --font-display: 'Macondo', 'Noto Sans Egyptian Hieroglyphs', fantasy;
+  --font-script: 'Noto Sans Egyptian Hieroglyphs', sans-serif;
+
+  --color-brand: #0d5446;
+  --color-brand-light: #1f6b5b;
+  --color-brand-pale: #d9bd72;
+  --color-accent: #9a3a1f;
+
+  --color-stone-50: #f8f5ec;
+  --color-stone-100: #efeadc;
+  --color-stone-200: #ddd5bf;
+  --color-stone-300: #c5bb9f;
+  --color-stone-400: #9a9075;
+  --color-stone-500: #665f4a;
+  --color-stone-600: #4e4938;
+  --color-stone-700: #3a372a;
+  --color-stone-800: #29281f;
+  --color-stone-900: #14261f;
+  --color-stone-950: #0b1713;
+
+  --cat-1: #27408b;
+  --cat-2: #1d9a86;
+  --cat-3: #b9770c;
+  --cat-neutral: #bdb396;
+
+  --page-color: #eee8d9;
+  --ledge-shade: #d8ceb4;
+  --ledge-edge: #c4b896;
+  --page-image: url('../assets/papyrus.svg') center top / 600px;
+  --ornament: url('../assets/farbleiter.svg');
+
+  --graph-node-border: #cfc6ac;
+}
+
+/* Hieroglyphen sind nur Umrisse und brauchen als Zierschrift mehr Strichstärke. */
+[data-mythology='egyptian'] .backdrop-word {
+  bottom: 0.1em;
+  font-size: clamp(4rem, 13vw, 10.5rem);
+  -webkit-text-stroke: 0.012em;
+}
+
+[data-mythology='egyptian'] :is(.epoch__numeral, .epoch-link [aria-hidden]) {
+  -webkit-text-stroke: 0.05em;
+}
+
+[data-mythology='egyptian'] .epoch__numeral {
+  font-size: 1.75rem;
+  -webkit-text-stroke: 0.02em;
 }
 
 /* Auf schmalen Geräten steht die Navigation unter dem Titel. */
@@ -498,7 +581,7 @@ a.underline:hover {
 
 @media (width >= 60rem) {
   .choices {
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   }
 }
 
@@ -509,6 +592,13 @@ a.underline:hover {
   grid-row: span 3;
   grid-template-rows: subgrid;
   background: var(--page-color) var(--page-image);
+}
+
+/* Bei ungerader Anzahl bekommt die letzte auf schmalen Geräten eine eigene Reihe. */
+@media (width < 60rem) {
+  .choice:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .choice__stage {
@@ -522,7 +612,7 @@ a.underline:hover {
 .choice__emblem {
   position: relative;
   z-index: 1;
-  width: clamp(8rem, calc((100dvh - 25.5rem) * 0.59), min(24rem, 38vw));
+  width: clamp(8rem, calc((100dvh - 25.5rem) * 0.59), min(24rem, 27vw));
   margin-bottom: -22px;
 }
 
@@ -635,27 +725,27 @@ a.underline:hover {
   letter-spacing: 6px;
 }
 
-/* ---------- Yggdrasil ---------- */
+/* ---------- Karten mit den Orten einer Mythologie ---------- */
 
-.yggdrasil {
+.place-map {
   position: relative;
 }
 
-.yggdrasil > svg,
+.place-map > svg,
 .yggdrasil__numbers,
 .yggdrasil__creatures {
   display: none;
 }
 
-/* Auf schmalen Geräten hängen die Welten untereinander am Stamm. */
-.yggdrasil__worlds {
+/* Auf schmalen Geräten hängen die Orte untereinander am Stamm oder am Fluss. */
+.place-map__places {
   position: relative;
   display: grid;
   gap: 0.75rem;
   padding-left: 2.25rem;
 }
 
-.yggdrasil__worlds::before {
+.place-map__places::before {
   content: '';
   position: absolute;
   top: 0.5rem;
@@ -664,7 +754,7 @@ a.underline:hover {
   width: 14px;
   border: 3px solid var(--color-brand);
   border-radius: 7px;
-  background: #f4efe8;
+  background: var(--map-line, #f4efe8);
 }
 
 .world {
@@ -696,6 +786,15 @@ a.underline:hover {
   border-style: dashed;
 }
 
+.world--night {
+  background: var(--color-stone-900);
+  color: var(--color-stone-200);
+}
+
+.world--night :is(strong, .world__count) {
+  color: #fff;
+}
+
 a.world:is(:hover, :focus-visible) {
   background: var(--color-brand);
   color: #fff;
@@ -707,28 +806,28 @@ a.world:is(:hover, :focus-visible) :is(strong, .world__count) {
 }
 
 @media (width >= 64rem) {
-  .yggdrasil {
-    aspect-ratio: 1200 / 1040;
+  .place-map {
+    aspect-ratio: var(--ratio);
   }
 
-  .yggdrasil > svg {
+  .place-map > svg {
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
   }
 
-  .yggdrasil__worlds {
+  .place-map__places {
     position: static;
     display: block;
     padding: 0;
   }
 
-  .yggdrasil__worlds::before {
+  .place-map__places::before {
     display: none;
   }
 
-  .yggdrasil__worlds li,
+  .place-map__places li,
   .yggdrasil__numbers span,
   .yggdrasil__creatures li {
     position: absolute;
@@ -820,7 +919,82 @@ a.world:is(:hover, :focus-visible) :is(strong, .world__count) {
   stroke-linejoin: round;
 }
 
-/* Sims, auf dem Amphore und Runenstein stehen */
+/* ---------- Ägyptischer Sarg und Nilkarte ---------- */
+
+.inscription--glyphs {
+  --cell: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.5;
+}
+
+/* Hieroglyphen sind verschieden breit, ein festes Raster gibt es hier nicht. */
+.inscription--glyphs a {
+  display: inline-block;
+  margin-right: 0.55em;
+  white-space: nowrap;
+}
+
+.coffin svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.coffin a {
+  fill: var(--color-brand);
+  outline: none;
+}
+
+.coffin a:is(:hover, :focus-visible) {
+  fill: var(--color-accent);
+}
+
+.coffin text {
+  text-anchor: middle;
+}
+
+.coffin__glyphs {
+  font: 400 22px var(--font-script);
+  stroke: var(--color-brand);
+  stroke-width: 0.45;
+}
+
+.coffin__name {
+  font: 400 16.5px var(--font-display);
+}
+
+.coffin .hit {
+  fill: transparent;
+}
+
+.nile {
+  --map-line: #8fb6cf;
+}
+
+.nile__lead {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 2.5;
+}
+
+.nile__city {
+  fill: #fff;
+  stroke: var(--color-brand);
+  stroke-width: 4;
+}
+
+.nile .world__faces {
+  margin-top: 0.15rem;
+  color: var(--color-brand);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.nile :is(.world--night, a.world:hover, a.world:focus-visible) .world__faces {
+  color: #fff;
+}
+
+/* Sims, auf dem Amphore, Runenstein und Sarg stehen */
 .ledge {
   height: 34px;
   background: linear-gradient(#fdfefe, var(--ledge-shade));

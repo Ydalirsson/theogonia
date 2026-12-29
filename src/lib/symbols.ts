@@ -84,6 +84,28 @@ export const SYMBOLS = {
     body: '<path d="M12 21v-9M12 12C5 13 3 8 3 4c6 0 9 3 9 8zM12 12c7 1 9-4 9-8-6 0-9 3-9 8z"/><g fill="currentColor" stroke="none"><circle cx="9.5" cy="16.5" r="1.7"/><circle cx="14.5" cy="16.5" r="1.7"/></g>',
   },
   schiff: { label: `${ATTRIBUTE} Schiff`, body: '<path d="M2 11c1 6 4 8 10 8s9-2 10-8M12 19V3M12 4h6v7h-6"/>' },
+  udjat: {
+    label: `${ATTRIBUTE} Horusauge`,
+    body: '<path d="M2 10.5C7 5.5 15 5 21.5 10 15 15 7 15 2 10.5zM2.5 6.5C8 3 16 2.5 21 5.5M10 14v6.5M14 13.5c.5 3.5 3 5.5 6 5-1.8-.3-2-2-.8-2.6"/><circle cx="11.5" cy="10" r="2.6" fill="currentColor"/>',
+  },
+  anch: {
+    label: `${ATTRIBUTE} Anch, das Zeichen für Leben`,
+    body: '<path d="M12 11.5C7.5 8 7.5 2.5 12 2.5S16.5 8 12 11.5zM12 11.5V22M5.5 12.5h13"/>',
+  },
+  djed: { label: `${ATTRIBUTE} Djed-Pfeiler`, body: '<path d="M9.5 22V12M14.5 22V12M6 22h12M6 12h12M6 9h12M6 6h12M8 6V3h8v3M9.5 9v3M14.5 9v3"/>' },
+  thron: { label: `${ATTRIBUTE} Thron`, body: '<path d="M5 21v-8h7V3h5v18z"/>' },
+  uas: { label: `${ATTRIBUTE} Was-Zepter`, body: '<path d="M11.5 19V7M11.5 7H8L5 4.5 10 3l3-1-1.5 5M8.5 22l3-3 3 3"/>' },
+  feder: { label: `${ATTRIBUTE} Straußenfeder`, body: '<path d="M9 22V9c0-4.5 3-7 6-6 3 1 2.5 4.5-.5 4.5M14.5 7.5C16.5 11 16 17 13 21M9 12h6M9 16h5.8"/>' },
+  skarabaeus: {
+    label: `${ATTRIBUTE} Skarabäus`,
+    body: '<path d="M7 13a5 5 0 0 1 10 0v2a5 6 0 0 1-10 0zM7 13h10M12 13v8M9.5 8.3a2.6 2.6 0 0 1 5 0M7 11 4 8.5V5.5M17 11l3-2.5v-3M7 15l-4 1M17 15l4 1M8 19l-3 2.5M16 19l3 2.5"/><circle cx="12" cy="3.3" r="1.6"/>',
+  },
+  lotos: {
+    label: `${ATTRIBUTE} Lotosblüte`,
+    body: '<path d="M12 3.5c3 4 3 9 0 13-3-4-3-9 0-13zM12 16.5C6.5 16.5 3.5 13 2.5 7.5 7 8 10.5 11 12 16.5zM12 16.5c5.5 0 8.5-3.5 9.5-9-4.5.5-8 3.5-9.5 9zM12 16.5V22"/>',
+  },
+  sistrum: { label: `${ATTRIBUTE} Sistrum`, body: '<path d="M8.5 13.5C5 9.5 6 2.5 12 2.5s7 7 3.5 11zM4.5 6.5h15M4.5 10h15M12 13.5V22M9.5 22h5"/>' },
+  federkrone: { label: `${ATTRIBUTE} Doppelfederkrone`, body: '<path d="M11 15.5V3C7.5 3 6 8 6 15.5zM13 15.5V3c3.5 0 5 5 5 12.5zM4.5 15.5h15v5h-15z"/>' },
   ski: { label: `${ATTRIBUTE} Ski`, body: '<path d="M6 22V6c0-2 1-4 3-4M12 22V6c0-2 1-4 3-4M19 8v14M17 19h4"/>' },
   aeskulapstab: {
     label: `${ATTRIBUTE} Äskulapstab`,

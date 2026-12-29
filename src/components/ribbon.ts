@@ -1,4 +1,4 @@
-/** Bänder mit wechselnder Breite entlang von Bézierkurven: Schlangenleiber, Äste und Wurzeln. */
+/** Bänder mit wechselnder Breite entlang von Bézierkurven: Schlangenleiber, Äste, Flüsse. */
 export type Point = [x: number, y: number];
 /** Zwei Kontrollpunkte und der Endpunkt; der Anfang ist das Ende der vorigen Kurve. */
 export type Curve = [Point, Point, Point];

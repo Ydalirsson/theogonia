@@ -1,6 +1,6 @@
 # Götterstammbaum
 
-Eine Info-Website über die Götter, Titanen und Gestalten der griechischen Mythologie. Herzstück ist ein
+Eine Info-Website über die Götter und Gestalten der griechischen, nordischen und ägyptischen Mythologie. Herzstück ist ein
 interaktiver Stammbaum, der Verwandtschaften als **Graph** darstellt – inklusive widersprüchlicher Überlieferungen
 mit Belegstellen aus den antiken Quellen.
 
@@ -35,6 +35,7 @@ npm run preview   # gebaute Seite lokal ansehen
 └── src/
     ├── content.config.ts          Schema der Content Collections
     ├── content/
+    │   ├── egyptian/              ägyptische Mythologie, aufgebaut wie greek/
     │   ├── norse/                 nordische Mythologie, aufgebaut wie greek/
     │   └── greek/                 griechische Mythologie
     │       ├── figures/           Figuren, ein Ordner je Gruppe
@@ -62,7 +63,9 @@ npm run preview   # gebaute Seite lokal ansehen
     │   │   ├── layout.ts          automatisches Layout mit ELK
     │   │   └── layout.client.ts   Layout im Browser: vorberechnet laden oder live berechnen
     │   ├── greek/                 nur griechisch: Startseite, Amphore, Inschrift, antike Jahreszahlen
-    │   └── norse/                 nur nordisch: Startseite, Runenstein und Yggdrasil
+    │   ├── norse/                 nur nordisch: Startseite, Runenstein und Yggdrasil
+    │   ├── egyptian/              nur ägyptisch: Startseite, Sarg und Nilkarte
+    │   └── ribbon.ts              Bänder entlang von Kurven, für Schlangen, Äste und den Nil
     ├── layouts/
     │   ├── Document.astro         Grundgerüst mit Kopfdaten
     │   └── BaseLayout.astro       Kopfleiste, Navigation und Fußzeile innerhalb einer Mythologie
@@ -154,13 +157,13 @@ heute und zu Trojas Fall wird beim Build berechnet.
 
 ## Eine Mythologie hinzufügen
 
-1. In `src/lib/mythologies.ts` einen Eintrag anlegen, z. B. `egyptian`: Adresse (`aegyptisch`), Gruppen mit ihrem
+1. In `src/lib/mythologies.ts` einen Eintrag anlegen, z. B. `celtic`: Adresse (`keltisch`), Gruppen mit ihrem
    Aussehen, Startfigur des Stammbaums, Texte und Zierschrift. `norse` ist ein gutes Vorbild.
-2. Den Ordner `src/content/egyptian/` anlegen, aufgebaut wie `greek`: `figures/<gruppe>/<id>.md`, `sources.yaml` und
+2. Den Ordner `src/content/celtic/` anlegen, aufgebaut wie `greek`: `figures/<gruppe>/<id>.md`, `sources.yaml` und
    `epochs.yaml`. Verweise gelten nur innerhalb einer Mythologie, gleiche IDs in verschiedenen sind erlaubt.
-3. Eine Startseite und ein Erkennungszeichen gestalten, z. B. `src/components/egyptian/Home.astro`, und in
+3. Eine Startseite und ein Erkennungszeichen gestalten, z. B. `src/components/celtic/Home.astro`, und in
    `src/components/homes.ts` eintragen.
-4. In `src/styles/global.css` unter `[data-mythology='egyptian']` Farben, Schriften, Hintergrund und Zierband
+4. In `src/styles/global.css` unter `[data-mythology='celtic']` Farben, Schriften, Hintergrund und Zierband
    festlegen. Was dort fehlt, sieht aus wie im griechischen Teil.
 
 Figurenliste, Detailseiten, Stammbaum und Zeitstrahl entstehen dann von selbst, und die Mythologie erscheint im
@@ -208,16 +211,28 @@ zusammenpassen.
 
 ## Orte
 
-Eine Mythologie kann ihre Figuren auf Orte verteilen, die nordische auf die neun Welten. Dann beginnt der Stammbaum mit
-einer Karte (`Yggdrasil.astro`), und jeder Ort hat einen eigenen Stammbaum, z. B. `/nordisch/stammbaum/asgard/`. Alles
-zusammen gibt es unter `/stammbaum/alles/`.
+Eine Mythologie kann ihre Figuren auf Orte verteilen, die nordische auf die neun Welten, die ägyptische auf die
+Götterstädte am Nil. Dann beginnt der Stammbaum mit einer Karte (`Yggdrasil.astro`, `NileMap.astro`), und jeder Ort hat
+einen eigenen Stammbaum, z. B. `/nordisch/stammbaum/asgard/`. Alles zusammen gibt es unter `/stammbaum/alles/`.
 
 - Die Orte stehen unter `places` in `mythologies.ts`, die Karte ist in `src/components/homes.ts` eingetragen.
 - Jede Gruppe hat einen Standardort. In der Figurendatei lässt er sich überschreiben, mit einem Vermerk für alles, was
   besonders oder unsicher ist: `place: joetunheim` und `placeNote: lebt bei den Asen in Asgard`.
-- Es zählt die Herkunft, außer eine Quelle weist der Figur einen eigenen Platz zu (Hel, Midgardschlange).
+- Eine Figur kann an mehreren Orten zu Hause sein, der wichtigste steht vorn: `place: [theben, kom-ombo]`.
+- Erzählt man eine Verwandtschaft nur an einem Ort so, bekommt die einzelne Angabe unter `parentage` oder `partners`
+  ebenfalls ein `place`. Die Stammbäume anderer Orte lassen sie weg, der gemeinsame zeigt alles. So ist Chons in Theben
+  das Kind von Amun und Mut, in Kom Ombo das von Sobek und Hathor.
+- In der nordischen Mythologie zählt die Herkunft, außer eine Quelle weist der Figur einen eigenen Platz zu (Hel,
+  Midgardschlange).
 - Verwandte an anderen Orten stehen als Markierung an der Linie und führen in den Stammbaum dort. Figuren ohne
   Verwandtschaft sammelt die Liste „Außerdem hier“.
+
+## Hieroglyphen
+
+Ägyptische Figuren können unter `glyphs` ihren Namen in Hieroglyphen haben. Geladen wird zuerst eine kleine Schriftdatei
+mit den Zeichen, die in den Figurendateien vorkommen. Fehlt darin eines, holt der Browser den vollen Satz nach, neue
+Zeichen funktionieren also ohne weiteres Zutun. Wer die kleine Datei erneuern will, braucht `fonttools` (`pyftsubset` mit
+`--unicodes`) und trägt die Zeichen in `global.css` bei `unicode-range` nach.
 
 ## Gruppen
 
