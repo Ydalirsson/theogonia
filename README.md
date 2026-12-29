@@ -48,7 +48,7 @@ npm run preview   # gebaute Seite lokal ansehen
     │   ├── figure-loader.ts       liest die Figuren; Ordner = Mythologie und Gruppe, Dateiname = ID
     │   ├── mythologies.ts         alle Mythologien: Adresse, Gruppen, Farben und Bereiche
     │   ├── dating.ts              antike Zeitrechnungen und Jahreszahlen des Zeitstrahls
-    │   ├── scripts.ts             Namen in griechischen Großbuchstaben und Runen, nur als Gestaltung
+    │   ├── scripts.ts             Namen in griechischen Großbuchstaben und Runen (älteres Futhark), nur als Gestaltung
     │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
     │   ├── site.ts                Titel und Beschreibung der Seite
     │   └── url.ts                 Links innerhalb einer Mythologie, mit Basis-Pfad

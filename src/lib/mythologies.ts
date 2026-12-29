@@ -4,7 +4,7 @@
  * Eine neue Mythologie braucht einen Eintrag hier, einen Ordner mit Figuren, Quellen und Epochen und eine
  * Startseite samt Erkennungszeichen in src/components/homes.ts. Figurenliste, Stammbaum und Zeitstrahl entstehen von selbst.
  */
-import { greekCapitals, runes } from './scripts';
+import { FUTHARK_ROW, greekCapitals, runes } from './scripts';
 
 /**
  * Aussehen einer Gruppe.
@@ -218,8 +218,8 @@ export const MYTHOLOGIES = defineMythologies({
       },
     },
     themeColor: '#7c2318',
-    // Asen, Zeitalter, Ende – altnordisch æsir, ǫld und endir in Runen
-    backdrop: { figures: 'ᛅᛋᛁᚱ', timeline: 'ᚢᛚᛏ', end: 'ᛁᚾᛏᛁᚱ', lang: 'non' },
+    // Asen, Zeitalter, Ende
+    backdrop: { figures: runes('æsir').join(''), timeline: runes('ǫld').join(''), end: runes('endir').join(''), lang: 'non' },
     transcribe: runes,
     sourceEra: 'mittelalterlichen',
     timeline: {
@@ -227,8 +227,8 @@ export const MYTHOLOGIES = defineMythologies({
         'Jahreszahlen nennt hier niemand. Dafür steht das Ende schon fest, mit allen Zweikämpfen. Dazwischen reichen die Heldensagen bis in die Zeit der Völkerwanderung.',
       description:
         'Die nordische Mythologie als Zeitstrahl: von Ymir und dem ersten Eis über Sigurd und Balders Tod bis Ragnarök und der neuen Welt danach.',
-      // Auf nordischen Runenkalendern dienten die Runen in dieser Reihenfolge als Zahlen.
-      numerals: ['ᚠ', 'ᚢ', 'ᚦ', 'ᚬ', 'ᚱ', 'ᚴ', 'ᚼ', 'ᚾ', 'ᛁ'],
+      // Gezählt wird mit den ersten Runen der Reihe, eine je Epoche.
+      numerals: FUTHARK_ROW,
     },
   },
 });

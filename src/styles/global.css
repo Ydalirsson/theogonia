@@ -221,8 +221,13 @@
   --graph-node-border: #cdc3b9;
 }
 
-/* Die Runenschrift gibt es nur in einer Stärke, große Zierrunen brauchen mehr Gewicht. */
+/*
+ * Die Runenschrift gibt es nur in einer Stärke, große Zierrunen brauchen mehr Gewicht. Sie stehen immer ganz im Bild:
+ * Unten abgeschnitten sähe die S-Rune ᛊ aus wie der Blitz, den die SS benutzt hat.
+ */
 [data-mythology='norse'] .backdrop-word {
+  bottom: 0;
+  font-size: clamp(4.5rem, 15vw, 12.5rem);
   -webkit-text-stroke: 0.035em;
 }
 
