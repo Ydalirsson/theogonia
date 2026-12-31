@@ -1,6 +1,7 @@
 ---
-name: Midgardschlange
+name: Jörmungand
 original: Jörmungandr
+german: Midgardschlange
 symbols: [Beißt sich in den Schwanz]
 place: midgard
 placeNote: geboren in Jötunheim, liegt im Meer um Midgard

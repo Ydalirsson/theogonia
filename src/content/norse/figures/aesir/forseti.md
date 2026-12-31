@@ -1,6 +1,8 @@
 ---
 name: Forseti
 original: Forseti
+german: Fosite
+germanNote: friesisch, vermutlich derselbe Gott
 domains: [Recht, Schlichtung]
 parentage:
   - parents: [balder, nanna]

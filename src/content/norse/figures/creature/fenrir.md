@@ -1,7 +1,9 @@
 ---
 name: Fenrir
 original: Fenrir
-aliases: [Fenriswolf, Hrodvitnir]
+german: Fenriswolf
+germanReplaces: Wolf Fenrir
+aliases: [Hrodvitnir]
 place: joetunheim
 placeNote: von den Göttern auf einer Insel gefesselt
 parentage:

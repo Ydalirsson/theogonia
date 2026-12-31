@@ -7,6 +7,8 @@ import { withBase } from '../lib/url';
 
 interface Props {
   title?: string;
+  /** Titel mit deutschem Namen, wenn der Schalter so steht. */
+  germanTitle?: string;
   description: string;
   themeColor: string;
   mythology?: MythologyKey;
@@ -14,8 +16,9 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, themeColor, mythology, noindex = false } = Astro.props;
-const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const { title, germanTitle, description, themeColor, mythology, noindex = false } = Astro.props;
+const withSite = (text: string) => `${text} · ${SITE.title}`;
+const pageTitle = title ? withSite(title) : SITE.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 ---
 
@@ -26,7 +29,14 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content={themeColor} />
-    <title>{pageTitle}</title>
+    <title data-german={germanTitle && withSite(germanTitle)}>{pageTitle}</title>
+    {/* Gewählte Namensform, bevor etwas zu sehen ist (siehe naming.client.ts). */}
+    <script is:inline>
+      document.documentElement.dataset.names = 'nordic';
+      try {
+        if (localStorage.getItem('names') === 'german') document.documentElement.dataset.names = 'german';
+      } catch {}
+    </script>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />

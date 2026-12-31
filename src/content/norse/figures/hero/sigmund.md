@@ -1,6 +1,8 @@
 ---
 name: Sigmund
 original: Sigmundr
+german: Siegmund
+germanNote: im Nibelungenlied
 symbols: [Schwert Gram]
 parentage:
   - parents: [voelsung, hljod]

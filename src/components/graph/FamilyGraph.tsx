@@ -17,6 +17,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { filterByPlace, filterBySources, focusSubgraph, hidePersons, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 import { categoryColor, MYTHOLOGIES, scopesOf, swatchClass, type Mythology, type MythologyKey } from '../../lib/mythologies';
+import { inBoth, nameIn, swapNames } from '../../lib/names';
 import { urlsFor } from '../../lib/url';
 import {
   ElkEdge,
@@ -28,6 +29,7 @@ import {
   MythologyContext,
   PersonNode,
   UnionNode,
+  useNaming,
   type ElkEdgeType,
   type ExitNodeType,
   type GroupNodeType,
@@ -161,6 +163,12 @@ function Graph({
   const scopes = useMemo(() => scopesOf(MYTHOLOGIES[mythology]), [mythology]);
   const categoryKeys = useMemo(() => Object.keys(categories), [categories]);
   const personsById = useMemo(() => new Map(data.persons.map((p) => [p.id, p])), [data]);
+  const naming = useNaming();
+  /** Für Auswahlfeld und Listen: nach der gezeigten Namensform sortiert. */
+  const byName = (ids: string[]) =>
+    ids
+      .map((id) => ({ id, name: nameIn(personsById.get(id)!, naming) }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
 
   const startView = useMemo<View>(
     () => ({
@@ -241,6 +249,7 @@ function Graph({
     [subgraph, active, pinned],
   );
   const activePerson = active ? personsById.get(active) : undefined;
+  const activeName = activePerson && nameIn(activePerson, naming);
 
   useEffect(() => {
     if (!pinned) return;
@@ -292,16 +301,18 @@ function Graph({
               };
             }
             const union = unionsById.get(n.id);
-            const parents = [...(union?.parents ?? []), ...(union?.hiddenParents ?? [])].map(name);
-            if (union?.otherParent) {
-              parents.push(union.otherParent === UNNAMED_PARENT ? 'anderer Elternteil ungenannt' : union.otherParent);
-            }
+            const parents = [...(union?.parents ?? []), ...(union?.hiddenParents ?? [])];
+            const other = union?.otherParent === UNNAMED_PARENT ? 'anderer Elternteil ungenannt' : union?.otherParent;
+            const single = parents.length === 1 && !other;
             return {
               ...box,
               type: 'union',
               data: {
-                title: parents.length === 1 ? `Nur ${parents[0]}` : parents.join(' & '),
-                single: parents.length === 1,
+                title: inBoth((form) => {
+                  const names = [...parents.map((id) => name(id, form)), ...(other ? [other] : [])].join(' & ');
+                  return single ? `Nur ${names}` : names;
+                }),
+                single,
                 tag: n.tag && {
                   text: n.tag.text,
                   person: n.tag.person ? personsById.get(n.tag.person) : undefined,
@@ -470,7 +481,7 @@ function Graph({
                         <option value="alles">Alles zusammen</option>
                       </select>
                     </label>
-                    <p className="max-w-64 max-sm:hidden">{places.entries[place]!.text}</p>
+                    <p className="max-w-64 max-sm:hidden">{swapNames(places.entries[place]!.text, data.wordPairs, naming)}</p>
                   </>
                 )}
               </div>
@@ -479,14 +490,13 @@ function Graph({
               <details className="graph-panel graph-panel--loose nowheel" open={window.innerWidth >= 1024}>
                 <summary className="cursor-pointer font-semibold">Außerdem hier ({subgraph.loose.length})</summary>
                 <ul className="mt-1.5">
-                  {subgraph.loose.map((id) => {
-                    const person = personsById.get(id)!;
-                    const category = categories[person.category]!;
+                  {byName(subgraph.loose).map(({ id, name }) => {
+                    const category = categories[personsById.get(id)!.category]!;
                     return (
                       <li key={id} className="flex items-center gap-2 py-0.5">
                         <span className={swatchClass(category)} style={{ '--accent': categoryColor(category) } as CSSProperties} />
                         <a className="graph-link" href={figureUrl(id)} aria-current={id === arrival ? 'true' : undefined}>
-                          {person.name}
+                          {name}
                         </a>
                       </li>
                     );
@@ -527,9 +537,9 @@ function Graph({
                       ))}
                     </optgroup>
                     <optgroup label="Einzelne Figur">
-                      {data.persons.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
+                      {byName([...personsById.keys()]).map(({ id, name }) => (
+                        <option key={id} value={id}>
+                          {name}
                         </option>
                       ))}
                     </optgroup>
@@ -638,9 +648,9 @@ function Graph({
             <Panel position="bottom-center" className={pinned ? undefined : 'graph-info'} aria-hidden={!pinned}>
               <div className="graph-panel flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>
-                  <strong>{activePerson.name}</strong>
+                  <strong>{activeName}</strong>
                   {activePerson.icon && <FigureSymbol icon={activePerson.icon} />}
-                  {activePerson.original && activePerson.original !== activePerson.name && <span lang={lang}> · {activePerson.original}</span>} ·{' '}
+                  {activePerson.original && activePerson.original !== activeName && <span lang={lang}> · {activePerson.original}</span>} ·{' '}
                   {categories[activePerson.category]!.label}
                 </span>
                 {pinned && (

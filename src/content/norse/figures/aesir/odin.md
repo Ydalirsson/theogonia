@@ -1,7 +1,9 @@
 ---
 name: Odin
 original: Óðinn
-aliases: [Allvater, Wotan, Hárr]
+german: Wotan
+germanNote: althochdeutsch Wuotan
+aliases: [Allvater, Hárr]
 icon: speer
 domains: [Weisheit, Krieg, Dichtung, Tote]
 symbols: [Speer Gungnir, Raben, Achtbeiniges Pferd]

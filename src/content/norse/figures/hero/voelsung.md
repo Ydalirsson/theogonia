@@ -1,6 +1,7 @@
 ---
-name: Wölsung
+name: Völsung
 original: Völsungr
+german: Wölsung
 parentage:
   - parents: [rerir]
     otherParent: ungenannt
@@ -8,4 +9,4 @@ parentage:
     ref: "2"
 ---
 
-Wölsungs Mutter trägt ihn sechs Winter lang, bis er herausgeschnitten wird. Er küsst sie, bevor sie stirbt. In seiner Halle steht ein lebender Baum, in den Odin ein Schwert stößt: Nur Sigmund kann es herausziehen.
+Völsungs Mutter trägt ihn sechs Winter lang, bis er herausgeschnitten wird. Er küsst sie, bevor sie stirbt. In seiner Halle steht ein lebender Baum, in den Odin ein Schwert stößt: Nur Sigmund kann es herausziehen.

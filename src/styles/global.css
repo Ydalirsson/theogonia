@@ -336,6 +336,75 @@
   }
 }
 
+/* ---------- Schalter für deutsche Namen ---------- */
+
+/* Beide Formen stehen in der Seite, eine ist ausgeblendet. */
+:root:not([data-names='german']) .name-german,
+:root[data-names='german'] .name-nordic {
+  display: none;
+}
+
+/* Er steht rechts oben: neben den Mythologien, auf schmalen Geräten neben dem Titel. */
+.name-switch {
+  position: absolute;
+  top: calc(var(--mythology-height) * -1);
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  height: var(--mythology-height);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.name-switch > span {
+  margin-right: 0.5rem;
+}
+
+.name-switch button {
+  padding-inline: 0.5rem;
+  border: 1px solid var(--color-brand-pale);
+  cursor: pointer;
+}
+
+.name-switch button + button {
+  border-left: 0;
+}
+
+.name-switch button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+:root:not([data-names='german']) [data-naming='nordic'],
+:root[data-names='german'] [data-naming='german'] {
+  background: #fff;
+  color: var(--color-stone-900);
+  font-weight: 700;
+}
+
+/* Ohne JavaScript setzt niemand data-names. */
+:root:not([data-names]) .name-switch {
+  display: none;
+}
+
+@media (width < 35rem) {
+  .name-switch {
+    top: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .name-switch button {
+    padding-inline: 0.375rem;
+  }
+}
+
+/* Neben dem Titel ist kein Platz mehr für die Beschriftung; für Screenreader gilt sie weiter. */
+@media (width < 21.5rem) {
+  .name-switch > span {
+    display: none;
+  }
+}
+
 body {
   /* Ziffern auf einer Höhe statt mit Unterlängen, besser für Belegstellen. */
   font-variant-numeric: lining-nums;
@@ -1377,6 +1446,11 @@ a.world:is(:hover, :focus-visible) :is(strong, .world__count) {
 /* Zweimal dieselbe Klasse, damit es auch auf kompakten Karten gilt. */
 .person--longest.person--longest .person-node__name.person-node__name {
   font-size: 11.5px;
+}
+
+/* Der längste Name, „Siegmund (Siegfrieds Sohn)“ */
+.person--tight.person--tight.person--tight .person-node__name.person-node__name {
+  font-size: 10px;
 }
 
 /* Geschwister ohne eigene Nachkommen; Maße passend zu GROUP_* in layout.ts */

@@ -14,6 +14,7 @@
  * Dieses Modul ist reines TypeScript ohne Astro-Importe, damit es sowohl beim
  * Build als auch im Browser (Graph-Komponente) genutzt werden kann.
  */
+import { swapNames, type Named, type WordPair } from './names';
 import type { SymbolKey } from './symbols';
 
 export interface SourceInfo {
@@ -39,6 +40,9 @@ export function citeSource({ author, title }: SourceInfo, ref?: string): string 
 export interface FigureInput {
   id: string;
   name: string;
+  /** Deutsche Form und der Wortlaut, den sie im Fließtext ersetzt (siehe content.config.ts). */
+  german?: string;
+  germanReplaces?: string;
   /** Name in der Originalsprache. */
   original?: string;
   /** Schlüssel einer Gruppe der Mythologie. */
@@ -50,9 +54,8 @@ export interface FigureInput {
   partners: { id: string; source: string; ref?: string; place?: string }[];
 }
 
-export interface Person {
+export interface Person extends Named {
   id: string;
-  name: string;
   /** Name in der Originalsprache. */
   original?: string;
   /** Schlüssel einer Gruppe der Mythologie. */
@@ -96,6 +99,8 @@ export interface FamilyData {
   persons: Person[];
   unions: Union[];
   sources: SourceInfo[];
+  /** Namen, die im Fließtext dem Schalter für deutsche Namen folgen. */
+  wordPairs: WordPair[];
 }
 
 /** Wert von `otherParent`, wenn die Quelle den zweiten Elternteil nicht nennt. */
@@ -167,9 +172,27 @@ export function buildFamily(figures: FigureInput[], sources: SourceInfo[]): Fami
     throw new Error(`Fehler in den Figurendaten:\n  - ${errors.join('\n  - ')}`);
   }
 
+  const wordPairs = figures.flatMap(({ name, german, germanReplaces }): WordPair[] =>
+    german ? [[germanReplaces ?? name, german]] : [],
+  );
+  /** Auch Zusätze folgen dem Schalter: Aus „Vali (Lokis Sohn)“ wird „Vali (Loges Sohn)“. */
+  const derived = (name: string) => {
+    const german = swapNames(name, wordPairs, 'german');
+    return german === name ? undefined : german;
+  };
+
   return {
+    wordPairs,
     persons: figures
-      .map(({ id, name, original, category, place, icon }) => ({ id, name, original, category, places: place, icon }))
+      .map(({ id, name, german = derived(name), original, category, place, icon }) => ({
+        id,
+        name,
+        german,
+        original,
+        category,
+        places: place,
+        icon,
+      }))
       .sort((a, b) => a.name.localeCompare(b.name, 'de')),
     unions: [...unions.values()].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id)),

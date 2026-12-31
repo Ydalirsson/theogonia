@@ -3,6 +3,7 @@
 import { loadFamily } from '../lib/data';
 import { categoryColor, MYTHOLOGIES, swatchClass, type MythologyKey } from '../lib/mythologies';
 import { urlsFor } from '../lib/url';
+import Name from './Name.astro';
 
 interface Props {
   mythology: MythologyKey;
@@ -40,10 +41,7 @@ const groups = Object.entries(MYTHOLOGIES[mythology].categories)
                 <span class="font-display text-xl lining-nums tabular-nums sm:text-[1.375rem]">{g.persons.length}</span>
               </span>
               <span class="mt-1 block text-pretty text-stone-600">
-                {g.persons
-                  .slice(0, 5)
-                  .map((p) => p.name)
-                  .join(', ')}
+                {g.persons.slice(0, 5).map((p, i) => <>{i > 0 && ', '}<Name {...p} /></>)}
                 {g.persons.length > 5 && '\u00a0…'}
               </span>
             </a>

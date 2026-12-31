@@ -1,6 +1,8 @@
 ---
 name: Frigg
 original: Frigg
+german: Frija
+germanNote: im zweiten Merseburger Zauberspruch
 icon: venus
 domains: [Ehe, Mutterschaft, Schicksal]
 parentage:

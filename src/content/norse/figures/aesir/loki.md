@@ -1,6 +1,8 @@
 ---
 name: Loki
 original: Loki
+german: Loge
+germanNote: bei Richard Wagner
 aliases: [Loptr]
 domains: [List, Verwandlung]
 symbols: [Netz]

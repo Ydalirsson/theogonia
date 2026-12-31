@@ -1,6 +1,8 @@
 ---
 name: Hjördis
 original: Hjördís
+german: Sieglinde
+germanNote: Siegfrieds Mutter im Nibelungenlied
 parentage:
   - parents: [eylimi]
     otherParent: ungenannt

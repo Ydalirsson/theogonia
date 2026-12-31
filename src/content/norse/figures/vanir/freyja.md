@@ -1,6 +1,8 @@
 ---
 name: Freyja
 original: Freyja
+german: Freia
+germanNote: bei Richard Wagner
 domains: [Liebe, Krieg, Zauber]
 symbols: [Halsband Brisingamen, Katzenwagen, Falkengewand]
 placeNote: lebt in Asgard

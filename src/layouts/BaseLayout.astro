@@ -1,20 +1,23 @@
 ---
 import { SITE } from '../lib/site';
-import { MYTHOLOGIES, MYTHOLOGY_KEYS, type MythologyKey } from '../lib/mythologies';
+import { MYTHOLOGIES, MYTHOLOGY_KEYS, type Mythology, type MythologyKey } from '../lib/mythologies';
 import { urlsFor, withBase } from '../lib/url';
+import NameSwitch from '../components/NameSwitch.astro';
 import Document from './Document.astro';
 
 interface Props {
   mythology: MythologyKey;
   title?: string;
+  /** Titel mit deutschem Namen, wenn der Schalter so steht. */
+  germanTitle?: string;
   description?: string;
   /** Ohne Fußzeile, z. B. für die Vollbild-Ansicht des Stammbaums. */
   bare?: boolean;
 }
 
-const { mythology, title, description = MYTHOLOGIES[mythology].description, bare = false } = Astro.props;
+const { mythology, title, germanTitle, description = MYTHOLOGIES[mythology].description, bare = false } = Astro.props;
 const { sectionUrl } = urlsFor(mythology);
-const { label, themeColor, backdrop, sourceEra } = MYTHOLOGIES[mythology];
+const { label, themeColor, backdrop, sourceEra, germanNames }: Mythology = MYTHOLOGIES[mythology];
 /** Mit dem Namen der Mythologie, sonst hießen etwa alle drei Zeitstrahlen gleich. */
 const fullTitle = title ? `${title} · ${label}` : label;
 
@@ -28,7 +31,13 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
 const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl().length) ?? '';
 ---
 
-<Document mythology={mythology} title={fullTitle} description={description} themeColor={themeColor}>
+<Document
+  mythology={mythology}
+  title={fullTitle}
+  germanTitle={germanTitle && `${germanTitle} · ${label}`}
+  description={description}
+  themeColor={themeColor}
+>
   <header class="relative overflow-hidden bg-brand text-white">
     {
       MYTHOLOGY_KEYS.length > 1 && (
@@ -56,6 +65,7 @@ const rubric = nav.find((item) => isCurrent(item.href))?.href.slice(sectionUrl()
     }
     <div class="site-bar relative mx-auto max-w-6xl px-4">
       <a href={sectionUrl()} class="font-display text-2xl leading-none sm:text-3xl">{SITE.title}</a>
+      {germanNames && <NameSwitch />}
       <nav aria-label="Hauptnavigation">
         <ul class="flex gap-5 sm:gap-6">
           {

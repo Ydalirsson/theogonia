@@ -1,0 +1,37 @@
+---
+/** Schalter zwischen skandinavischen und deutschen Namen. Ohne JavaScript ist er nicht zu sehen. */
+---
+
+<div class="name-switch" role="group" aria-labelledby="name-switch-label">
+  <span id="name-switch-label">Namen</span>
+  <button type="button" data-naming="nordic" title="Zum Beispiel Odin, Thor, Frigg">Skandinavisch</button>
+  <button type="button" data-naming="german" title="Zum Beispiel Wotan, Donar, Frija">Deutsch</button>
+</div>
+
+<script>
+  import type { Naming } from '../lib/names';
+  import { currentNaming, onNamingChange, setNaming } from '../lib/naming.client';
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.name-switch button');
+  const title = document.querySelector<HTMLTitleElement>('title[data-german]');
+  const nordicTitle = document.title;
+
+  function update() {
+    const naming = currentNaming();
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.naming === naming));
+    if (title) document.title = naming === 'german' ? title.dataset.german! : nordicTitle;
+
+    // Alphabetische Listen neu ordnen: Wotan gehört zu W.
+    for (const list of document.querySelectorAll<HTMLElement>('[data-sort-names]')) {
+      const key = (item: Element) => {
+        const { name = '', german } = (item as HTMLElement).dataset;
+        return (naming === 'german' && german) || name;
+      };
+      list.append(...[...list.children].sort((a, b) => key(a).localeCompare(key(b), 'de')));
+    }
+  }
+
+  for (const button of buttons) button.addEventListener('click', () => setNaming(button.dataset.naming as Naming));
+  onNamingChange(update);
+  update();
+</script>

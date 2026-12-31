@@ -1,7 +1,8 @@
 ---
 name: Thor
 original: Þórr
-aliases: [Donar]
+german: Donar
+germanNote: althochdeutsch
 icon: mjoelnir
 domains: [Donner, Schutz der Menschen]
 symbols: [Hammer Mjölnir, Ziegenwagen, Kraftgürtel]

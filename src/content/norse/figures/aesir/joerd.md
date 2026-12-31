@@ -1,6 +1,8 @@
 ---
 name: Jörd
 original: Jörð
+german: Erda
+germanNote: bei Richard Wagner
 aliases: [Fjörgyn, Hlódyn]
 icon: erde
 domains: [Erde]

@@ -1,7 +1,8 @@
 ---
 name: Gunnar
 original: Gunnarr
-aliases: [Gunther]
+german: Gunther
+germanNote: im Nibelungenlied
 parentage:
   - parents: [gjuki, grimhild]
     source: voelsunga-saga

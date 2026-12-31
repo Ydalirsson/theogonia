@@ -11,6 +11,7 @@
  *  - Alle Kanten einer Verbindung laufen als gemeinsamer Strang und verzweigen sich erst am Ziel.
  */
 import type { ELK, ElkExtendedEdge, ElkNode, ElkPoint, LayoutOptions } from 'elkjs/lib/elk-api';
+import { inBoth, nameIn, type Named, type Naming } from '../../lib/names';
 import { sourceLabel, UNNAMED_PARENT, type FamilyData, type Union } from '../../lib/family';
 
 /** Karte mit Originalnamen und Gruppe (Fokusansicht). */
@@ -56,7 +57,7 @@ export interface EdgeLabel {
 }
 
 export interface UnionTag {
-  text: string;
+  text: Named;
   /** Figur, deren Kategorie die Farbe bestimmt; fehlt bei Eltern ohne eigenen Eintrag. */
   person?: string;
   /** Der Elternteil ist an einem anderen Ort zu Hause: Die Markierung führt dorthin. */
@@ -65,7 +66,7 @@ export interface UnionTag {
 
 /** Kinder, die an einem anderen Ort zu Hause sind. */
 export interface Exit {
-  text: string;
+  text: Named;
   persons: string[];
 }
 
@@ -108,7 +109,7 @@ export interface LayoutInput {
   /** Figur im Fokus; ihre Verbindungen bleiben immer als Linien sichtbar. */
   focus: string | null;
   sourceLabel: (sourceId: string) => string;
-  personName: (personId: string) => string;
+  personName: (personId: string, naming: Naming) => string;
   /** Name des Orts, wenn die Figur nicht an dem gezeigten zu Hause ist. */
   elsewhere: (personId: string) => string | undefined;
 }
@@ -124,7 +125,7 @@ export function layoutInput(
   subgraph: { personIds: ReadonlySet<string>; unions: Union[] },
   view: Pick<LayoutInput, 'compact' | 'focus'> & { elsewhere?: LayoutInput['elsewhere'] },
 ): LayoutInput {
-  const names = new Map(data.persons.map((p) => [p.id, p.name]));
+  const persons = new Map(data.persons.map((p) => [p.id, p]));
   const labels = new Map(data.sources.map((s) => [s.id, sourceLabel(s)]));
   return {
     elsewhere: () => undefined,
@@ -132,11 +133,13 @@ export function layoutInput(
     personIds: data.persons.filter((p) => subgraph.personIds.has(p.id)).map((p) => p.id),
     unions: subgraph.unions,
     sourceLabel: (id) => labels.get(id) ?? id,
-    personName: (id) => names.get(id) ?? id,
+    personName: (id, naming) => nameIn(persons.get(id) ?? { name: id }, naming),
   };
 }
 
 const estimateLabelWidth = (text: string) => Math.ceil(text.length * 6.4) + 12;
+/** Platz für die längere Namensform, so passt dasselbe Layout zu beiden Stellungen des Namensschalters. */
+const estimateNamedWidth = ({ name, german = '' }: Named) => Math.max(estimateLabelWidth(name), estimateLabelWidth(german));
 
 const childrenOf = (union: Union) => [...new Set(union.descents.map((d) => d.child))];
 
@@ -201,15 +204,19 @@ export async function computeLayout(
     // Wohnen alle Genannten am selben anderen Ort, steht er nur einmal am Ende.
     const homes = new Set(persons.map(elsewhere));
     const sharedHome = homes.size === 1 ? [...homes][0] : undefined;
-    const names = persons.map((id) =>
-      elsewhere(id) && !sharedHome ? `${personName(id)} (${elsewhere(id)})` : personName(id),
-    );
     // Eltern ohne eigenen Eintrag stehen in der Gesamtansicht nur im Tooltip, das spart Platz.
-    if (u.otherParent && u.otherParent !== UNNAMED_PARENT && (!compact || names.length > 0)) names.push(u.otherParent);
-    if (names.length === 0) return undefined;
+    const namesOther = u.otherParent && u.otherParent !== UNNAMED_PARENT && (!compact || persons.length > 0);
+    if (persons.length === 0 && !namesOther) return undefined;
     const hasLine = u.parents.some((p) => p !== hub);
     const suffix = sharedHome ? ` (${sharedHome})` : '';
-    return { text: `${hasLine ? 'mit' : 'von'} ${names.join(' & ')}${suffix}`, person: persons[0], leavesPlace: persons.some((id) => elsewhere(id)) };
+    const text = inBoth((naming) => {
+      const names = persons.map((id) =>
+        elsewhere(id) && !sharedHome ? `${personName(id, naming)} (${elsewhere(id)})` : personName(id, naming),
+      );
+      if (namesOther) names.push(u.otherParent!);
+      return `${hasLine ? 'mit' : 'von'} ${names.join(' & ')}${suffix}`;
+    });
+    return { text, person: persons[0], leavesPlace: persons.some((id) => elsewhere(id)) };
   };
 
   type NodeInfo = Pick<LaidOutNode, 'kind' | 'members' | 'tag' | 'exit'>;
@@ -279,7 +286,7 @@ export async function computeLayout(
     nodeInfo.set(u.id, { kind: 'union', tag });
     children.push({
       id: u.id,
-      ...(tag ? { width: estimateLabelWidth(tag.text) + 8, height: TAG_HEIGHT } : UNION_SIZE),
+      ...(tag ? { width: estimateNamedWidth(tag.text) + 8, height: TAG_HEIGHT } : UNION_SIZE),
       ...ports(u.id),
       // Beschriftung über dem Punkt; ELK hält dafür Abstand zu Nachbarn.
       labels: unionLabel
@@ -314,10 +321,10 @@ export async function computeLayout(
     }
     for (const [place, persons] of byPlace) {
       const id = `x:${u.id}|${place}`;
-      const names = persons.length > 3 ? `${persons.slice(0, 2).map(personName).join(', ')} …` : persons.map(personName).join(', ');
-      const text = `${names} (${place})`;
+      const [shown, more] = persons.length > 3 ? [persons.slice(0, 2), ' …'] : [persons, ''];
+      const text = inBoth((naming) => `${shown.map((id) => personName(id, naming)).join(', ')}${more} (${place})`);
       nodeInfo.set(id, { kind: 'exit', exit: { text, persons } });
-      children.push({ id, width: estimateLabelWidth(text) + 22, height: EXIT_HEIGHT });
+      children.push({ id, width: estimateNamedWidth(text) + 22, height: EXIT_HEIGHT });
       addEdge({ source: u.id, target: id, unionId: u.id, persons, kind: 'child', contested: false });
     }
 

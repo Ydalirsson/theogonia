@@ -2,10 +2,14 @@
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import FigureSymbol from '../../../components/FigureSymbol.astro';
+import Name from '../../../components/Name.astro';
+import NamedText from '../../../components/NamedText.astro';
+import OriginalName from '../../../components/OriginalName.astro';
 import FamilyGraph from '../../../components/graph/FamilyGraph';
 import { loadFamily, loadFigures } from '../../../lib/data';
 import { citeSource, relationsOf, sourceLabel, UNNAMED_PARENT } from '../../../lib/family';
 import { categoryColor, MYTHOLOGIES, MYTHOLOGY_KEYS, swatchClass, type Mythology, type MythologyKey } from '../../../lib/mythologies';
+import { namedHtml, type Named, type Naming } from '../../../lib/names';
 import { SYMBOLS } from '../../../lib/symbols';
 import { urlsFor } from '../../../lib/url';
 
@@ -37,7 +41,11 @@ const inscription = figure.glyphs ?? (figure.original && transcribe?.(figure.ori
 
 const persons = new Map(family.persons.map((p) => [p.id, p]));
 const sources = new Map(family.sources.map((s) => [s.id, s]));
-const nameOf = (id: string) => persons.get(id)?.name ?? id;
+const person = persons.get(figureId)!;
+const { wordPairs } = family;
+const nameOf = (id: string): Named => persons.get(id) ?? { name: id };
+/** Der Text mit beiden Namensformen, falls es in dieser Mythologie welche gibt. */
+const namedBody = wordPairs.length > 0 && entry.rendered ? namedHtml(entry.rendered.html, wordPairs) : undefined;
 const cite = (sourceId: string, ref?: string) => {
   const s = sources.get(sourceId);
   return s ? citeSource(s, ref) : sourceId;
@@ -48,29 +56,40 @@ const authors = (ids: string[]) => [...new Set(ids.map((id) => (sources.has(id) 
 const missingParent = (otherParent: string | undefined, prefix: string) =>
   !otherParent ? ' (allein)' : otherParent === UNNAMED_PARENT ? ' (anderer Elternteil ungenannt)' : ` ${prefix} ${otherParent}`;
 
-const facts = [
+interface Fact {
+  label: string;
+  value?: string;
+  /** Nur in dieser Stellung des Namensschalters. */
+  only?: Naming;
+}
+const allFacts: Fact[] = [
+  // Die jeweils andere Form. Woher die deutsche kommt, steht in beiden Stellungen da.
+  { label: 'Deutsch', value: figure.german && [figure.german, figure.germanNote].filter(Boolean).join(', '), only: 'nordic' },
+  { label: 'Skandinavisch', value: figure.german && figure.name, only: 'german' },
+  { label: 'Deutscher Name', value: figure.germanNote, only: 'german' },
   { label: 'Einzeln', value: figure.members.join(', ') },
   { label: 'Römisch', value: figure.roman },
   { label: 'Beinamen', value: figure.aliases.join(', ') },
   { label: 'Zuständig für', value: figure.domains.join(', ') },
   { label: 'Symbole', value: figure.symbols.join(', ') },
   { label: 'Zeichen im Stammbaum', value: figure.icon && SYMBOLS[figure.icon].label },
-].filter((f) => f.value);
+];
+const facts = allFacts.filter((f) => f.value);
 ---
 
-<BaseLayout mythology={mythology} title={figure.name} description={`${figure.name} in der ${inflected} Mythologie: Abstammung, Familie und Mythen.`}>
+<BaseLayout mythology={mythology} title={person.name} germanTitle={person.german} description={`${figure.name}${figure.german ? ` (${figure.german})` : ''} in der ${inflected} Mythologie: Abstammung, Familie und Mythen.`}>
   <Fragment slot="band">
     {inscription && <span class="backdrop-word" aria-hidden="true" lang={backdrop.lang}>{inscription}</span>}
     <div class="relative mx-auto max-w-6xl px-4 pt-6 pb-12">
     <nav aria-label="Brotkrumen" class="text-sm">
-      <a href={sectionUrl('figuren/')} class="hover:underline">Figuren</a> › {figure.name}
+      <a href={sectionUrl('figuren/')} class="hover:underline">Figuren</a> › <Name {...person} />
     </nav>
 
     <div class="mt-6">
       <h1 class="font-display text-4xl leading-none break-words sm:text-7xl">
-        {figure.name}
+        <Name {...person} />
         {figure.icon && <FigureSymbol icon={figure.icon} />}
-        {figure.original && figure.original !== figure.name && <span class="ml-2 inline-block font-sans text-2xl font-normal sm:text-3xl" lang={lang}>{figure.original}</span>}
+        <OriginalName person={person} lang={lang} class="ml-2 inline-block font-sans text-2xl font-normal sm:text-3xl" />
       </h1>
       <p class="mt-4 flex items-center gap-2 text-lg">
         <span class={swatchClass(category)} style={`--accent: ${categoryColor(category)}`} />
@@ -83,7 +102,7 @@ const facts = [
   <div class="mx-auto max-w-6xl px-4 pt-10 pb-16">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <article class="prose prose-lg prose-stone max-w-[68ch]">
-        <Content />
+        {namedBody ? <Fragment set:html={namedBody} /> : <Content />}
       </article>
 
       <aside class="space-y-6 text-sm">
@@ -98,7 +117,7 @@ const facts = [
                     <a class="underline" href={placeUrl(key, figureId)}>{label}</a>
                   </>
                 ))}
-                {figure.placeNote && ` (${figure.placeNote})`}
+                {figure.placeNote && <> (<NamedText text={figure.placeNote} pairs={wordPairs} />)</>}
               </p>
             </div>
           )
@@ -107,7 +126,7 @@ const facts = [
           facts.length > 0 && (
             <dl class="space-y-2">
               {facts.map((f) => (
-                <div>
+                <div class={f.only && `name-${f.only}`}>
                   <dt class="font-semibold text-brand">{f.label}</dt>
                   <dd class="text-stone-600">{f.value}</dd>
                 </div>
@@ -128,13 +147,13 @@ const facts = [
                     {p.parents.map((id, i) => (
                       <>
                         {i > 0 && ' & '}
-                        <a class="underline" href={figureUrl(id)}>{nameOf(id)}</a>
+                        <a class="underline" href={figureUrl(id)}><Name {...nameOf(id)} /></a>
                       </>
                     ))}
                     {p.parents.length === 1 && missingParent(p.otherParent, '&')}
                     <span class="block text-stone-500">
                       {cite(p.source, p.ref)}
-                      {p.note && ` – ${p.note}`}
+                      {p.note && <> – <NamedText text={p.note} pairs={wordPairs} /></>}
                     </span>
                   </li>
                 ))}
@@ -150,7 +169,7 @@ const facts = [
               <ul class="mt-1 space-y-1">
                 {relations.partners.map((p) => (
                   <li>
-                    <a class="underline" href={figureUrl(p.id)}>{nameOf(p.id)}</a>
+                    <a class="underline" href={figureUrl(p.id)}><Name {...nameOf(p.id)} /></a>
                     <span class="text-stone-500"> ({authors(p.sources)})</span>
                   </li>
                 ))}
@@ -166,8 +185,8 @@ const facts = [
               <ul class="mt-1 space-y-1">
                 {relations.children.map((c) => (
                   <li>
-                    <a class="underline" href={figureUrl(c.id)}>{nameOf(c.id)}</a>
-                    {c.coParent ? ` mit ${nameOf(c.coParent)}` : missingParent(c.otherParent, 'mit')}
+                    <a class="underline" href={figureUrl(c.id)}><Name {...nameOf(c.id)} /></a>
+                    {c.coParent ? <> mit <Name {...nameOf(c.coParent)} /></> : missingParent(c.otherParent, 'mit')}
                     <span class="text-stone-500"> ({cite(c.source, c.ref)})</span>
                   </li>
                 ))}
@@ -184,7 +203,7 @@ const facts = [
                 {relations.siblings.map((id, i) => (
                   <>
                     {i > 0 && ', '}
-                    <a class="underline" href={figureUrl(id)}>{nameOf(id)}</a>
+                    <a class="underline" href={figureUrl(id)}><Name {...nameOf(id)} /></a>
                   </>
                 ))}
               </p>

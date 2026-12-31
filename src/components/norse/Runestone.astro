@@ -92,7 +92,7 @@ const BODY = ribbon(START, CURVES, (t) => 22.5 * (t < 0.6 ? 1 : ((1 - t) / 0.4) 
     <text class="runestone__names" dy="9">
       <textPath href="#schlange" startOffset="22">
         {names.map((p, i) => (
-          <Fragment>{i > 0 && <tspan class="runestone__divider" aria-hidden="true"> × </tspan>}<a href={figureUrl(p.id)}><tspan>{p.name}</tspan></a></Fragment>
+          <Fragment>{i > 0 && <tspan class="runestone__divider" aria-hidden="true"> × </tspan>}<a href={figureUrl(p.id)}><tspan class={p.german && 'name-nordic'}>{p.name}</tspan>{p.german && <tspan class="name-german">{p.german}</tspan>}</a></Fragment>
         ))}
       </textPath>
     </text>

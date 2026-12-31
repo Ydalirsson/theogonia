@@ -58,12 +58,16 @@ SITE_URL=https://example.org BASE_PATH=/unterordner npm run build   # falls die 
     │   ├── figure-loader.ts       liest die Figuren; Ordner = Mythologie und Gruppe, Dateiname = ID
     │   ├── mythologies.ts         alle Mythologien: Adresse, Gruppen, Farben und Bereiche
     │   ├── dating.ts              antike Zeitrechnungen und Jahreszahlen des Zeitstrahls
+    │   ├── names.ts               skandinavische und deutsche Namensform, auch im Fließtext
+    │   ├── naming.client.ts       Stellung des Namensschalters im Browser
     │   ├── scripts.ts             Namen in griechischen Großbuchstaben und Runen (älteres Futhark), nur als Gestaltung
     │   ├── symbols.ts             Zeichen hinter den Namen (Planetenzeichen, Attribute) als SVG
     │   ├── site.ts                Titel und Beschreibung der Seite
     │   └── url.ts                 Links innerhalb einer Mythologie, mit Basis-Pfad
     ├── components/
     │   ├── GroupMenu.astro        Gruppen als Speisekarte
+    │   ├── NameSwitch.astro       Schalter für deutsche Namen im Seitenkopf
+    │   ├── Name.astro             ein Name in beiden Formen (NamedText.astro: ein ganzer Text)
     │   ├── homes.ts               Startseite und Erkennungszeichen je Mythologie
     │   ├── graph/                 interaktiver Stammbaum, gilt für alle Mythologien
     │   │   ├── FullscreenGraph.astro  Einbettung über den ganzen Bildschirm
@@ -236,6 +240,26 @@ einen eigenen Stammbaum, z. B. `/nordisch/stammbaum/asgard/`. Alles zusammen gib
   Midgardschlange).
 - Verwandte an anderen Orten stehen als Markierung an der Linie und führen in den Stammbaum dort. Figuren ohne
   Verwandtschaft sammelt die Liste „Außerdem hier“.
+
+## Deutsche Namen
+
+Im nordischen Teil stellt ein Schalter im Seitenkopf die Namen um, von Odin, Thor und Sigurd auf Wotan, Donar und
+Siegfried. Er wirkt auf Listen, Texte, Zeitstrahl, Karte und Stammbaum, und der Browser merkt sich die Wahl.
+
+```yaml
+name: Freyr
+original: Freyr
+german: Froh # nur, wenn es wirklich eine andere deutsche Form gibt
+germanNote: bei Richard Wagner # optional: woher sie stammt
+```
+
+- Ohne `german` steht der Name in beiden Stellungen gleich da. Bloße Umschriften wie „Widar“ gehören nicht hinein. Steht
+  die deutsche Form schon unter `name`, `original` oder `aliases`, bricht der Build ab, damit nichts doppelt erscheint.
+- In Texten steht immer die skandinavische Form, auch im Genitiv (Odins). Die deutsche setzt der Build daneben, und
+  `global.css` blendet eine der beiden aus. Zitate in „…“ bleiben unverändert, das hilft auch bei Sätzen über einen Namen.
+- Passt die deutsche Form nicht einfach an die Stelle des Namens, nennt `germanReplaces` den Wortlaut: Aus „der Wolf
+  Fenrir“ wird „der Fenriswolf“, ein einzelnes „Fenrir“ bleibt.
+- Eine andere Mythologie bekommt den Schalter mit `germanNames: true` in `mythologies.ts`.
 
 ## Hieroglyphen
 

@@ -1,6 +1,8 @@
 ---
 name: Andvari
 original: Andvari
+german: Alberich
+germanNote: Hüter des Schatzes im Nibelungenlied
 symbols: [Ring Andvaranaut]
 placeNote: lebt als Hecht in einem Wasserfall
 parentage:

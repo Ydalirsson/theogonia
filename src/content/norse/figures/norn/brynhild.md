@@ -1,7 +1,8 @@
 ---
 name: Brynhild
 original: Brynhildr
-aliases: [Brünhild]
+german: Brünhild
+germanNote: im Nibelungenlied
 parentage:
   - parents: [budli]
     otherParent: ungenannt

@@ -1,6 +1,8 @@
 ---
 name: Jörmunrek
 original: Jörmunrekkr
+german: Ermenrich
+germanNote: in den Liedern um Dietrich von Bern
 aliases: [Ermanarich]
 ---
 

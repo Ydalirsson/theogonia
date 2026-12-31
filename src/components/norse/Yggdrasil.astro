@@ -6,6 +6,8 @@
 import { loadFamily } from '../../lib/data';
 import { MYTHOLOGIES } from '../../lib/mythologies';
 import { urlsFor } from '../../lib/url';
+import Name from '../Name.astro';
+import NamedText from '../NamedText.astro';
 import { curvePath, ribbon, sample, type Curve, type Point } from '../ribbon';
 
 const { figureUrl, placeUrl } = urlsFor('norse');
@@ -111,7 +113,7 @@ const DRAGON = ribbon(
   [[[372, 800], [352, 842], [378, 862]], [[410, 884], [436, 916], [396, 930]], [[356, 940], [338, 918], [352, 902]]],
   (t) => 10 * (1 - t) ** 0.7,
 );
-const names = new Map(family.persons.map((p) => [p.id, p.name]));
+const persons = new Map(family.persons.map((p) => [p.id, p]));
 const CREATURES = [
   { id: 'midgardschlange', label: [600, 551] },
   { id: 'nidhoegg', label: [398, 962] },
@@ -174,7 +176,7 @@ const CREATURES = [
     {
       CREATURES.map(({ id, label }) => (
         <li style={`left: ${(label[0] / WIDTH) * 100}%; top: ${(label[1] / HEIGHT) * 100}%`}>
-          <a href={figureUrl(id)}>{names.get(id)}</a>
+          <a href={figureUrl(id)}><Name {...persons.get(id)!} /></a>
         </li>
       ))
     }
@@ -210,7 +212,7 @@ const CREATURES = [
   </p>
   <p>
     <b class="text-brand">Neun Welten</b> erwähnen schon die Lieder. Welche es sind, zählt aber keine Quelle auf,
-    dies ist die heute übliche Liste. Für den Platz einer Figur zählt ihre Herkunft: Loki steht deshalb bei den
+    dies ist die heute übliche Liste. Für den Platz einer Figur zählt ihre Herkunft: <NamedText text="Loki" pairs={family.wordPairs} /> steht deshalb bei den
     Riesen, obwohl er in Asgard lebt.
   </p>
 </div>

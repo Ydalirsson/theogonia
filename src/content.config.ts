@@ -43,6 +43,12 @@ const figures = defineCollection({
     original: z.string().optional(),
     /** Römische Entsprechung, nur bei griechischen Figuren. */
     roman: z.string().optional(),
+    /** Deutsche Form des Namens, nur bei nordischen Figuren und nur, wenn sie anders lautet, z. B. Wotan für Odin. */
+    german: z.string().optional(),
+    /** Woher die deutsche Form kommt, z. B. „im Nibelungenlied“. */
+    germanNote: z.string().optional(),
+    /** Wortlaut, den die deutsche Form im Fließtext ersetzt, falls nicht einfach der Name: `Wolf Fenrir`. */
+    germanReplaces: z.string().optional(),
     aliases: z.array(z.string()).default([]),
     /** Mythologie und Gruppe kommen aus den Ordnernamen, nicht aus der Datei. */
     mythology: z.enum(MYTHOLOGY_KEYS),
@@ -94,6 +100,9 @@ const figures = defineCollection({
         }),
       )
       .default([]),
+  }).refine(({ german, name, original, aliases }) => !german || ![name, original, ...aliases].includes(german), {
+    path: ['german'],
+    message: 'Die deutsche Form steht schon unter name, original oder aliases und wäre doppelt',
   }),
 });
 

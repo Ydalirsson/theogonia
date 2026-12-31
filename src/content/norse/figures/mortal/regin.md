@@ -1,6 +1,8 @@
 ---
 name: Regin
 original: Reginn
+german: Mime
+germanNote: bei Richard Wagner
 symbols: [Schmiede]
 parentage:
   - parents: [hreidmar]

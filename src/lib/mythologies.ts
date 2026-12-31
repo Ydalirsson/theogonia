@@ -81,6 +81,8 @@ export interface Mythology {
    */
   scopes: Record<string, { label: string; categories: string[] }>;
   places?: Places;
+  /** Schalter für deutsche Namen im Seitenkopf, für Figuren mit `german` in der Datei. */
+  germanNames?: boolean;
   /** Farbe der Browserleiste auf dem Handy; die übrigen Farben stehen in src/styles/global.css. */
   themeColor: string;
   /** Große Zierwörter hinter den Überschriften und „Ende“ in der Fußzeile, in alter Schrift. */
@@ -226,6 +228,7 @@ export const MYTHOLOGIES = defineMythologies({
         },
       },
     },
+    germanNames: true,
     themeColor: '#7c2318',
     // Asen, Zeitalter, Ende
     backdrop: { figures: runes('æsir').join(''), timeline: runes('ǫld').join(''), end: runes('endir').join(''), lang: 'non' },

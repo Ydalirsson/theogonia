@@ -1,0 +1,14 @@
+---
+/** Text, in dem die Figurennamen dem Schalter im Seitenkopf folgen. */
+import { splitNames, type WordPair } from '../lib/names';
+import Name from './Name.astro';
+
+interface Props {
+  text: string;
+  pairs: WordPair[];
+}
+
+const { text, pairs } = Astro.props;
+---
+
+{splitNames(text, pairs).map((part) => <Name {...part} />)}

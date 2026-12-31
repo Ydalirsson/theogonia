@@ -1,0 +1,19 @@
+---
+/** Originalname neben dem Namen. Er erscheint nur, wenn er anders lautet als die gerade gezeigte Form. */
+import type { Person } from '../lib/family';
+
+interface Props {
+  person: Person;
+  lang: string;
+  class: string;
+}
+
+const { person: { name, german, original }, lang, class: className } = Astro.props;
+const repeatsNordic = original === name;
+---
+
+{
+  original && !(repeatsNordic && !german) && (
+    <span class:list={[className, repeatsNordic && 'name-german']} lang={lang}>{original}</span>
+  )
+}

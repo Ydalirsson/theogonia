@@ -1,6 +1,8 @@
 ---
 name: Idun
 original: Iðunn
+german: Iduna
+germanNote: seit Herder
 icon: apfel
 domains: [Jugend]
 symbols: [Äpfel]

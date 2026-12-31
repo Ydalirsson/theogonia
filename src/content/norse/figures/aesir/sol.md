@@ -1,6 +1,8 @@
 ---
 name: Sol
 original: Sól
+german: Sunna
+germanNote: im zweiten Merseburger Zauberspruch
 icon: sonne
 domains: [Sonne]
 place: midgard

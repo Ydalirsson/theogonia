@@ -7,4 +7,4 @@ parentage:
     ref: "7"
 ---
 
-Sinfjötli ist das Kind der Geschwister Sigmund und Signy und damit von beiden Seiten Wölsung. Mit seinem Vater streift er in Wolfsfellen durch den Wald. Seine Stiefmutter Borghild vergiftet ihn.
+Sinfjötli ist das Kind der Geschwister Sigmund und Signy und damit von beiden Seiten Völsung. Mit seinem Vater streift er in Wolfsfellen durch den Wald. Seine Stiefmutter Borghild vergiftet ihn.

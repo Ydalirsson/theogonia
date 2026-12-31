@@ -1,6 +1,8 @@
 ---
 name: Freyr
 original: Freyr
+german: Froh
+germanNote: bei Richard Wagner
 aliases: [Yngvi]
 domains: [Ernte, Frieden, Fruchtbarkeit]
 symbols: [Goldener Eber, Schiff Skidbladnir]

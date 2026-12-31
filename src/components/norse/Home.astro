@@ -2,14 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadFamily } from '../../lib/data';
 import { MYTHOLOGIES } from '../../lib/mythologies';
+import type { Named } from '../../lib/names';
 import { runes } from '../../lib/scripts';
 import { urlsFor } from '../../lib/url';
 import GroupMenu from '../GroupMenu.astro';
+import NamedText from '../NamedText.astro';
 import Runestone from './Runestone.astro';
 
 const { figureUrl, graphUrl, sectionUrl } = urlsFor('norse');
 const family = await loadFamily('norse');
+const { wordPairs } = family;
 const gods = family.persons.filter((p) => p.original && ['aesir', 'vanir'].includes(p.category));
+const bothNames = ({ name, german }: Named) => (german ? `${name}, deutsch ${german}` : name);
 ---
 
 <BaseLayout mythology="norse">
@@ -19,8 +23,9 @@ const gods = family.persons.filter((p) => p.original && ['aesir', 'vanir'].inclu
         {MYTHOLOGIES.norse.motto}
       </h1>
       <p class="mt-7 max-w-lg text-lg leading-relaxed text-stone-700 sm:text-xl sm:leading-relaxed">
-        Odin weiß, dass ihn der Wolf Fenrir verschlingen wird. Trotzdem sammelt er Helden, sucht Weisheit und gibt
-        dafür ein Auge. Der Stammbaum zeigt, wer mit wem verwandt ist, der Zeitstrahl, wer wen am Ende tötet.
+        <NamedText text="Odin weiß, dass ihn der Wolf Fenrir verschlingen wird." pairs={wordPairs} /> Trotzdem sammelt
+        er Helden, sucht Weisheit und gibt dafür ein Auge. Der Stammbaum zeigt, wer mit wem verwandt ist, der
+        Zeitstrahl, wer wen am Ende tötet.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
         <a href={graphUrl()} class="bg-brand px-6 py-3 text-lg font-semibold text-white hover:bg-stone-900">
@@ -45,12 +50,13 @@ const gods = family.persons.filter((p) => p.original && ['aesir', 'vanir'].inclu
     <div class="mx-auto max-w-6xl px-4">
       <p class="max-w-md leading-relaxed">
         Fünf Generationen auf einem Runenstein: Die Namen laufen durch den Leib der Schlange, vom ersten Gott Buri bis
-        zu Odins Enkeln. Jeder Name führt zu seiner Figur.
+        zu <NamedText text="Odins" pairs={wordPairs} /> Enkeln. Jeder Name führt zu seiner Figur.
       </p>
       <p class="inscription inscription--runes mt-10">
         {
+          // Hinweistexte kann der Schalter nicht umstellen, sie nennen deshalb beide Namen.
           gods.map((p) => (
-            <a href={figureUrl(p.id)} aria-label={p.name} title={p.name}>
+            <a href={figureUrl(p.id)} aria-label={bothNames(p)} title={bothNames(p)}>
               {runes(p.original!).map((rune) => (
                 <span aria-hidden="true">{rune}</span>
               ))}
@@ -72,17 +78,17 @@ const gods = family.persons.filter((p) => p.original && ['aesir', 'vanir'].inclu
     </h2>
     <div class="max-w-[62ch] text-lg leading-relaxed text-stone-700">
       <p>
-        <a class="underline" href={figureUrl('odin')}>Odins</a> Mutter ist eine Riesin. Seinen Sohn{' '}
-        <a class="underline" href={figureUrl('vidar')}>Vidar</a> hat er mit einer Riesin, und auch Freyr und Njörd
-        heiraten welche. Am Ende stehen sich trotzdem beide Seiten zur letzten Schlacht gegenüber.
+        <a class="underline" href={figureUrl('odin')}><NamedText text="Odins" pairs={wordPairs} /></a> Mutter ist eine Riesin. Seinen Sohn{' '}
+        <a class="underline" href={figureUrl('vidar')}>Vidar</a> hat er mit einer Riesin, und auch{' '}
+        <NamedText text="Freyr und Njörd" pairs={wordPairs} /> heiraten welche. Am Ende stehen sich trotzdem beide Seiten zur letzten Schlacht gegenüber.
       </p>
       <p class="mt-4">
-        Am verwickeltsten ist die Familie von <a class="underline" href={figureUrl('loki')}>Loki</a>. Er ist Vater eines
-        Wolfs, einer Schlange und der Herrin der Toten. Und er ist Mutter: Als Stute bringt er Odins achtbeiniges Pferd
-        zur Welt.
+        Am verwickeltsten ist die Familie von <a class="underline" href={figureUrl('loki')}><NamedText text="Loki" pairs={wordPairs} /></a>. Er ist Vater eines
+        Wolfs, einer Schlange und der Herrin der Toten. Und er ist Mutter: Als Stute bringt er{' '}
+        <NamedText text="Odins" pairs={wordPairs} /> achtbeiniges Pferd zur Welt.
       </p>
       <a href={graphUrl('loki')} class="mt-5 inline-block font-semibold text-brand underline">
-        Lokis Familie im Stammbaum ansehen
+        <NamedText text="Lokis" pairs={wordPairs} /> Familie im Stammbaum ansehen
       </a>
     </div>
   </section>

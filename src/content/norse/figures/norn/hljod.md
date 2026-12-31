@@ -10,4 +10,4 @@ parentage:
     ref: "2"
 ---
 
-Hljod überbringt König Rerir in Gestalt einer Krähe den Apfel, der ihm endlich ein Kind verschafft. Später heiratet sie genau dieses Kind, König Wölsung, und hat mit ihm elf Kinder.
+Hljod überbringt König Rerir in Gestalt einer Krähe den Apfel, der ihm endlich ein Kind verschafft. Später heiratet sie genau dieses Kind, König Völsung, und hat mit ihm elf Kinder.

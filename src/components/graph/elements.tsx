@@ -1,7 +1,7 @@
 /**
  * Knoten- und Kantentypen für React Flow.
  */
-import { createContext, useContext, type CSSProperties, type MouseEvent } from 'react';
+import { createContext, useContext, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react';
 import {
   BaseEdge,
   EdgeLabelRenderer,
@@ -15,6 +15,8 @@ import {
 import type { ElkPoint } from 'elkjs/lib/elk-api';
 import type { Person, Union } from '../../lib/family';
 import { categoryColor, MYTHOLOGIES, MYTHOLOGY_KEYS, type MythologyKey } from '../../lib/mythologies';
+import { nameIn, type Named } from '../../lib/names';
+import { currentNaming, onNamingChange } from '../../lib/naming.client';
 import { SYMBOLS, type SymbolKey } from '../../lib/symbols';
 import { urlsFor } from '../../lib/url';
 import type { EdgeLabel } from './layout';
@@ -22,10 +24,10 @@ import type { EdgeLabel } from './layout';
 export type PersonNodeType = Node<{ person: Person; isFocus: boolean; compact: boolean }, 'person'>;
 export type GroupNodeType = Node<{ persons: Person[] }, 'siblings'>;
 export type UnionNodeType = Node<
-  { title: string; single: boolean; tag?: { text: string; person?: Person; href?: string }; label?: EdgeLabel },
+  { title: Named; single: boolean; tag?: { text: Named; person?: Person; href?: string }; label?: EdgeLabel },
   'union'
 >;
-export type ExitNodeType = Node<{ text: string; href: string; persons: Person[] }, 'exit'>;
+export type ExitNodeType = Node<{ text: Named; href: string; persons: Person[] }, 'exit'>;
 export type ElkEdgeType = Edge<
   {
     points: ElkPoint[];
@@ -89,6 +91,9 @@ function useHover(id: string) {
   };
 }
 
+/** Stellung des Namensschalters im Seitenkopf. */
+export const useNaming = () => useSyncExternalStore(onNamingChange, currentNaming);
+
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
 /** Handles braucht React Flow, um Kanten zuzuordnen; den Verlauf berechnet aber ELK. */
@@ -118,6 +123,8 @@ export function FigureSymbol({ icon }: { icon: SymbolKey }) {
 const LONG_NAME = 13;
 /** Noch längere Namen brauchen die kleinste Schrift, auch auf den großen Karten. */
 const LONGEST_NAME = 18;
+/** Darüber passt auch die nicht mehr. */
+const TIGHT_NAME = 24;
 
 /**
  * Karte einer Figur. Ein Klick fixiert ihre Hervorhebung, erst ein Doppelklick öffnet den Eintrag.
@@ -138,6 +145,7 @@ function PersonLink({
   const mythology = useContext(MythologyContext);
   const { highlight, pinned, togglePinned } = useContext(HighlightContext);
   const hover = useHover(person.id);
+  const name = nameIn(person, useNaming());
   const { categories, lang } = MYTHOLOGIES[mythology];
   const category = categories[person.category]!;
   const href = urlsFor(mythology).figureUrl(person.id);
@@ -157,8 +165,9 @@ function PersonLink({
       className={classes(
         className,
         `person--${category.look}`,
-        person.name.length > LONG_NAME && 'person--long',
-        person.name.length > LONGEST_NAME && 'person--longest',
+        name.length > LONG_NAME && 'person--long',
+        name.length > LONGEST_NAME && 'person--longest',
+        name.length > TIGHT_NAME && 'person--tight',
         pinned === person.id && 'person--pinned',
         dimmed && 'graph-dimmed',
       )}
@@ -170,10 +179,10 @@ function PersonLink({
       {...hover}
     >
       <span className="person-node__name">
-        {person.name}
+        {name}
         {person.icon && <FigureSymbol icon={person.icon} />}
       </span>
-      {person.original && person.original !== person.name && (
+      {person.original && person.original !== name && (
         <span className={detail('person-node__original')} lang={lang}>
           {person.original}
         </span>
@@ -222,6 +231,7 @@ export function GroupNode({ data }: NodeProps<GroupNodeType>) {
 export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
   const { title, single, tag, label } = data;
   const { categories } = MYTHOLOGIES[useContext(MythologyContext)];
+  const naming = useNaming();
   const { highlight } = useContext(HighlightContext);
   const { onMouseEnter, onMouseLeave } = useHover(id);
   const dimmed = highlight !== null && !highlight.unions.has(id);
@@ -240,11 +250,11 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
           dimmed && 'graph-dimmed',
         )}
         style={tag?.person && ({ '--accent': categoryColor(categories[tag.person.category]!) } as CSSProperties)}
-        title={title}
+        title={nameIn(title, naming)}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
       >
-        {tag?.text}
+        {tag && nameIn(tag.text, naming)}
       </Tag>
       {label && (
         <span
@@ -261,6 +271,7 @@ export function UnionNode({ id, data }: NodeProps<UnionNodeType>) {
 /** Kinder an einem anderen Ort; ein Klick führt in den Stammbaum dort. */
 export function ExitNode({ data }: NodeProps<ExitNodeType>) {
   const { text, href, persons } = data;
+  const naming = useNaming();
   const { categories } = MYTHOLOGIES[useContext(MythologyContext)];
   const { highlight } = useContext(HighlightContext);
   const dimmed = highlight !== null && !persons.some((p) => highlight.persons.has(p.id));
@@ -273,7 +284,7 @@ export function ExitNode({ data }: NodeProps<ExitNodeType>) {
         style={{ '--accent': categoryColor(categories[persons[0]!.category]!) } as CSSProperties}
         draggable={false}
       >
-        {text}
+        {nameIn(text, naming)}
       </a>
     </>
   );

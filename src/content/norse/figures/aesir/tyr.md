@@ -1,7 +1,8 @@
 ---
 name: Tyr
 original: Týr
-aliases: [Ziu]
+german: Ziu
+germanNote: althochdeutsch
 icon: mars
 domains: [Kampf, Recht]
 parentage:

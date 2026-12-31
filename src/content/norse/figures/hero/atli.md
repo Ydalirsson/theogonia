@@ -1,7 +1,9 @@
 ---
 name: Atli
 original: Atli
-aliases: [Etzel, Attila]
+german: Etzel
+germanNote: im Nibelungenlied
+aliases: [Attila]
 parentage:
   - parents: [budli]
     otherParent: ungenannt

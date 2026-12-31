@@ -1,6 +1,8 @@
 ---
 name: Fafnir
 original: Fáfnir
+german: Fafner
+germanNote: bei Richard Wagner
 place: midgard
 parentage:
   - parents: [hreidmar]

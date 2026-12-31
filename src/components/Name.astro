@@ -1,0 +1,10 @@
+---
+/** Ein Name in beiden Formen, der Schalter im Seitenkopf blendet eine davon aus. */
+import type { Named } from '../lib/names';
+
+type Props = Named;
+
+const { name, german } = Astro.props;
+---
+
+{german ? <><span class="name-nordic">{name}</span><span class="name-german">{german}</span></> : name}
